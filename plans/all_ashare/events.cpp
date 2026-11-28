@@ -561,6 +561,7 @@ struct Book {
     }
   }
 };
+#ifndef POCKETAGENT_REUSE_EVENT_BOOK
 int main(int argc, char **argv) {
   if (argc < 5 || argc > 7)
     return 1;
@@ -644,3 +645,4 @@ int main(int argc, char **argv) {
   fclose(f);
   return 0;
 }
+#endif

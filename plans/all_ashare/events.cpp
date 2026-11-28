@@ -17,6 +17,7 @@ struct Point {
   double o = 0, h = 0, l = 0, c = 0, tr = 0, v = 0;
 };
 struct Feature {
+  bool twoWeakWeeks = false;
   bool present = false, trad = false, ready = false, eup = false, A = false,
        B = false, gapSetup = false;
   int weeks = 0;
@@ -25,6 +26,7 @@ struct Feature {
          ictstop = 0, limit = 0;
 };
 struct State {
+  bool twoWeakWeeks = false;
   int count = 0, weeks = 0, sweep = -1;
   double sl = 0, line = 0, atr = 0, efi[3] = {}, lastfi = 0, e13 = 0, e26 = 0,
          w13 = 0, w26 = 0, fast[5] = {}, slow[5] = {}, dea[5] = {},
@@ -81,12 +83,15 @@ struct State {
         double dif = fast[k] - slow[k];
         dea[k] = weeks == 1 ? dif : .2 * dif + .8 * dea[k];
         double x = dif - dea[k];
+        if (k == 0)
+          twoWeakWeeks = weeks >= 3 && !up[k] && x <= hist[k];
         up[k] = weeks > 1 && x > hist[k];
         hist[k] = x;
       }
     }
     y.weeks = weeks;
     copy(up, up + 5, y.wk);
+    y.twoWeakWeeks = twoWeakWeeks;
     y.eup = eup;
     y.ready = weeks >= 27 && count >= 13 && atr > 0 && eup && y.trad;
     double lower = min(e13, e26), upper = max(e13, e26);
@@ -129,6 +134,7 @@ struct State {
   }
 };
 struct Cfg {
+  bool requireTwoWeakWeeks = false;
   string name;
   int family = 0;
   bool wEntry = true, wExit = true, pull = true, trigger = true,
@@ -136,7 +142,16 @@ struct Cfg {
   int macd = 0, force = 1, R = 2, comb = 0;
   bool close = false, lowfirst = false, priorExit = false;
 };
-vector<Cfg> configs() {
+vector<Cfg> configs(bool weeklyComparison) {
+  if (weeklyComparison) {
+    Cfg full, confirmed, noExit;
+    full.name = "triple_full";
+    confirmed.name = "triple_two_weak";
+    confirmed.requireTwoWeakWeeks = true;
+    noExit.name = "triple_exit_off";
+    noExit.wExit = false;
+    return {full, confirmed, noExit};
+  }
   vector<Cfg> v;
   for (string n : {"full", "entry_off", "exit_off", "both_off", "loss_exit",
                    "no_pullback", "no_trigger", "fast10", "fast14", "slow24",
@@ -387,6 +402,7 @@ struct Book {
       bool blocked =
           stress && f.trad && abs(b.h - b.l) < 1e-9 && b.o < prevmark[j] * .953;
       if (c.family == 0 && c.wExit && !p.wk[c.macd] &&
+          (!c.requireTwoWeakWeeks || p.twoWeakWeeks) &&
           (!c.lossExit || p.c <= q.ep))
         q.pending = true;
       bool switchOpen =
@@ -546,12 +562,17 @@ struct Book {
   }
 };
 int main(int argc, char **argv) {
-  if (argc != 5 && argc != 6)
+  if (argc < 5 || argc > 7)
     return 1;
-  if (argc == 6) {
-    if (string(argv[5]) != "reverse")
+  bool weeklyComparison = false;
+  for (int arg = 5; arg < argc; ++arg) {
+    const string option = argv[arg];
+    if (option == "reverse")
+      reversePriority = true;
+    else if (option == "weekly-comparison")
+      weeklyComparison = true;
+    else
       return 1;
-    reversePriority = true;
   }
   string folder = argv[1], startDate = argv[2], endDate = argv[3],
          outp = argv[4];
@@ -582,7 +603,7 @@ int main(int argc, char **argv) {
          "turnover,stale60_weight\n";
   fills << "date,strategy,stress,symbol,side,price,units,net_return\n";
   single << "strategy,trades,wins,mean_net_trade\n";
-  auto cfg = configs();
+  auto cfg = configs(weeklyComparison);
   vector<Book> books;
   for (auto c : cfg) {
     books.emplace_back(c, false, false, n, &fills, &sy);

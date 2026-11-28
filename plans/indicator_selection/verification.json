@@ -1,0 +1,375 @@
+{
+  "stock_files": 5563,
+  "input_hashes": {
+    "universe.csv": "fd39a0135b0018978971f79e12a0adb8609a39b198531f4ff1088e5f2f092c7d",
+    "all\\bars.bin": "dfa029925d32bc28c66c85ba785a3a8058d5a132586e0cc12dbfe130511febc6",
+    "all\\calendar.txt": "6f225c1120607759eb3e8228f107ab5682b4f9b188fb1c149ab2b2fc53d5817c",
+    "all\\names.txt": "c3b9261f75fba92edbf7e13b7268b8fb5e5cbfc053c18ca3c2a838113de6ef08",
+    "all\\index.json": "ed5839fd6fa713d5b85ff5b271a9e59c227c9ab1c02ccd552ee54d4afe30b38d",
+    "all\\close.npy": "ca1bf0a17d7644c8c69cdc8b23ae6927f066cb687b5f7fdabccc3193b5655311",
+    "all\\flags.npy": "0951f8379f4b56e286ec4845b4b5fa01aee387894ed73a68276480d862caaf85",
+    "all\\high.npy": "f65132c6e237e1e1f58b7a558d6b1ad037bae70a014fbafa88a892f40fe524b6",
+    "all\\low.npy": "df9c1f945e86d0d93e983991b2773b6cdf6f17793179d4e2d115d2a820764167",
+    "all\\open.npy": "329e139559460a7be83710727ce37b38a2abd091a3f09465e5bc7afd70d2f07e",
+    "all\\volume.npy": "881be3cabc0ebc7b313758696c76d47b5b2719eab9015a50cb008443b26051b1"
+  },
+  "official_index_input_sha256": "7761c8ceabbe9ebf173010ef235854bc4f8297a0d96107cd92ed910db964ee88",
+  "protocol_sha256": "1ef26ee49de32ab574bb189764a1220ab34ac7c4893d49cc6b62a1691e14894a",
+  "original_case": {
+    "instrument_windows": 32,
+    "accounts_checked": 1152,
+    "max_error": 4.884981308350689e-15,
+    "example_daily_nav": 242
+  },
+  "signals_and_quarters": {
+    "prefix_to": "2021-12-31",
+    "prefix_hashes": {
+      "signals": "f794b05f83767bcaf7a57c852a0b155b9b7c6fb972ee9425f977aec3b3ce315c",
+      "cum": "598d34c9f5fdc9110033e0b9d9aabea74c45ac1e0ff4072669440606876722b2",
+      "quarter": "f9dd321f955fd087578ad6ee5b29b9b6069186ae205b18fcd68691a67421b927"
+    },
+    "signal_symbols": 46,
+    "daily_signal_values": 1065912,
+    "quarter_checks": [
+      {
+        "date": "2013-12-31",
+        "symbol_rules": 4062,
+        "max_error": 5.10702591327572e-15
+      },
+      {
+        "date": "2021-12-31",
+        "symbol_rules": 10332,
+        "max_error": 5.10702591327572e-15
+      },
+      {
+        "date": "2025-09-30",
+        "symbol_rules": 13620,
+        "max_error": 5.10702591327572e-15
+      },
+      {
+        "date": "2026-09-30",
+        "symbol_rules": 13764,
+        "max_error": 5.10702591327572e-15
+      }
+    ]
+  },
+  "ledger": [
+    {
+      "run": "early",
+      "policies": 318,
+      "nav_checks": 620100,
+      "fill_checks": 416423,
+      "board_lot_buys": 17871,
+      "max_absolute_rmb_error": 4.48198989033699e-09
+    },
+    {
+      "run": "main",
+      "policies": 318,
+      "nav_checks": 377466,
+      "fill_checks": 273604,
+      "board_lot_buys": 10773,
+      "max_absolute_rmb_error": 2.0954757928848267e-09
+    },
+    {
+      "run": "continuous",
+      "policies": 318,
+      "nav_checks": 997566,
+      "fill_checks": 688134,
+      "board_lot_buys": 27804,
+      "max_absolute_rmb_error": 6.00994098931551e-09
+    },
+    {
+      "run": "meta",
+      "policies": 2,
+      "nav_checks": 4808,
+      "fill_checks": 1198,
+      "board_lot_buys": 0,
+      "max_absolute_rmb_error": 1.1350493878126144e-09
+    },
+    {
+      "run": "meta_main",
+      "policies": 2,
+      "nav_checks": 2374,
+      "fill_checks": 626,
+      "board_lot_buys": 0,
+      "max_absolute_rmb_error": 5.238689482212067e-10
+    }
+  ],
+  "independent_orders": [
+    {
+      "policy": "long_ma/efficiency/plain/10",
+      "orders": 724,
+      "days": 1187,
+      "max_error": 2.9103830456733704e-10
+    },
+    {
+      "policy": "dual_ma/low_vol/risk/10",
+      "orders": 576,
+      "days": 1187,
+      "max_error": 8.767528925091028e-10
+    },
+    {
+      "policy": "macd/low_vol/plain/10",
+      "orders": 753,
+      "days": 1187,
+      "max_error": 6.402842700481415e-10
+    },
+    {
+      "policy": "short_ma/low_vol/combined/10",
+      "orders": 232,
+      "days": 1187,
+      "max_error": 4.802132025361061e-10
+    },
+    {
+      "policy": "boll/efficiency/combined/10_lots",
+      "orders": 102,
+      "days": 1187,
+      "max_error": 4.802132025361061e-10
+    },
+    {
+      "policy": "kdj/past_rule/plain/20",
+      "orders": 2110,
+      "days": 1187,
+      "max_error": 8.003553375601768e-11
+    },
+    {
+      "policy": "dual_ma/past_rule/combined/10_stress",
+      "orders": 194,
+      "days": 1187,
+      "max_error": 4.802132025361061e-10
+    },
+    {
+      "policy": "long_ma/random_8/plain/10",
+      "orders": 729,
+      "days": 1187,
+      "max_error": 5.093170329928398e-10
+    },
+    {
+      "policy": "macd/pool/plain/10_stress",
+      "orders": 1443,
+      "days": 1187,
+      "max_error": 1.1641532182693481e-10
+    },
+    {
+      "policy": "short_ma/low_vol/weekly/10",
+      "orders": 492,
+      "days": 1187,
+      "max_error": 4.94765117764473e-10
+    },
+    {
+      "policy": "kdj/efficiency/gate/10",
+      "orders": 952,
+      "days": 1187,
+      "max_error": 6.984919309616089e-10
+    },
+    {
+      "policy": "long_ma/low_vol/plain/10_lots",
+      "orders": 684,
+      "days": 1187,
+      "max_error": 5.529727786779404e-10
+    },
+    {
+      "policy": "macd/past_rule/plain/0",
+      "orders": 1048,
+      "days": 1187,
+      "max_error": 5.093170329928398e-10
+    },
+    {
+      "policy": "dual_ma/low_vol/combined/10_lots",
+      "orders": 176,
+      "days": 1187,
+      "max_error": 4.94765117764473e-10
+    }
+  ],
+  "prefix": {
+    "curve_identical_sha256": "9d8bdc30dd9a300f2d9ea28bebab68cb69995c4040b62958c42017cb72a3716d",
+    "fills_identical_sha256": "3e0b8aeacc38a22c53ba297419fd848f24beecd13ad7d545187235494f37f346"
+  },
+  "broker_graph": {
+    "first": "2026-02-06",
+    "last": "2026-03-18",
+    "points": 23,
+    "red_plateau": 0.4378013029315962,
+    "red_range_pp": 0.0,
+    "blue_visible": 61,
+    "blue_median_error_pp": 0.7690694450177615,
+    "local_price_range_pp": 25.7957728545964,
+    "zero_pixel": 538.3027027027027,
+    "pixels_per_unit": 331.8918918918919
+  },
+  "alternative_stop_checks": {
+    "single_control_rows": 303372,
+    "portfolio_control_rows": 166261,
+    "example_daily_nav": 242,
+    "sample_orders": 8
+  },
+  "alternative_ledger": [
+    {
+      "run": "peak_early",
+      "policies": 318,
+      "nav_checks": 620100,
+      "fill_checks": 431789,
+      "board_lot_buys": 18190,
+      "max_absolute_rmb_error": 4.190951585769653e-09
+    },
+    {
+      "run": "peak_main",
+      "policies": 318,
+      "nav_checks": 377466,
+      "fill_checks": 285948,
+      "board_lot_buys": 11011,
+      "max_absolute_rmb_error": 2.066371962428093e-09
+    },
+    {
+      "run": "peak_newrank_early",
+      "policies": 318,
+      "nav_checks": 620100,
+      "fill_checks": 433504,
+      "board_lot_buys": 18311,
+      "max_absolute_rmb_error": 4.190951585769653e-09
+    },
+    {
+      "run": "peak_newrank_main",
+      "policies": 318,
+      "nav_checks": 377466,
+      "fill_checks": 286973,
+      "board_lot_buys": 11100,
+      "max_absolute_rmb_error": 2.066371962428093e-09
+    }
+  ],
+  "alternative_order_replay": [
+    {
+      "policy": "long_ma/efficiency/plain/10",
+      "orders": 778,
+      "days": 1187,
+      "max_error": 5.820766091346741e-10
+    },
+    {
+      "policy": "dual_ma/low_vol/risk/10",
+      "orders": 576,
+      "days": 1187,
+      "max_error": 8.767528925091028e-10
+    },
+    {
+      "policy": "macd/low_vol/plain/10",
+      "orders": 751,
+      "days": 1187,
+      "max_error": 5.529727786779404e-10
+    },
+    {
+      "policy": "short_ma/low_vol/combined/10",
+      "orders": 232,
+      "days": 1187,
+      "max_error": 4.802132025361061e-10
+    },
+    {
+      "policy": "boll/efficiency/combined/10_lots",
+      "orders": 102,
+      "days": 1187,
+      "max_error": 4.802132025361061e-10
+    },
+    {
+      "policy": "kdj/past_rule/plain/20",
+      "orders": 2076,
+      "days": 1187,
+      "max_error": 1.2732925824820995e-10
+    },
+    {
+      "policy": "dual_ma/past_rule/combined/10_stress",
+      "orders": 194,
+      "days": 1187,
+      "max_error": 4.802132025361061e-10
+    },
+    {
+      "policy": "long_ma/random_8/plain/10",
+      "orders": 887,
+      "days": 1187,
+      "max_error": 5.384208634495735e-10
+    },
+    {
+      "policy": "macd/pool/plain/10_stress",
+      "orders": 1737,
+      "days": 1187,
+      "max_error": 8.731149137020111e-11
+    },
+    {
+      "policy": "short_ma/low_vol/weekly/10",
+      "orders": 492,
+      "days": 1187,
+      "max_error": 4.94765117764473e-10
+    },
+    {
+      "policy": "kdj/efficiency/gate/10",
+      "orders": 940,
+      "days": 1187,
+      "max_error": 5.529727786779404e-10
+    },
+    {
+      "policy": "long_ma/low_vol/plain/10_lots",
+      "orders": 720,
+      "days": 1187,
+      "max_error": 5.384208634495735e-10
+    },
+    {
+      "policy": "macd/past_rule/plain/0",
+      "orders": 1164,
+      "days": 1187,
+      "max_error": 5.093170329928398e-10
+    },
+    {
+      "policy": "dual_ma/low_vol/combined/10_lots",
+      "orders": 176,
+      "days": 1187,
+      "max_error": 4.94765117764473e-10
+    }
+  ],
+  "period_rows": 2264,
+  "result_hashes": {
+    "account_results.csv": "f756d8072e01adc483babe571504e06cfbb833c5dbc7b7e8288a7ff01797cea3",
+    "annual_choices.csv": "b8154f182a54d6aa535d8b5df23d122a9fbe97cd95484c55e9300721272fc755",
+    "annual_hit_rates.csv": "09d0765cdfcbc01cf0eee301f9e4d451985ce2d1dac060cc0d8a500c1e2f12e8",
+    "annual_results.csv": "e08466d9b7e9ad90d189777f8c13e04266307b593523ecb135753ecb82545757",
+    "broker_paths.csv": "1ff768b7d74ac4e5a69da36af43ee23b41816b7fc526fe620e6004678b2b838f",
+    "case_ranks.csv": "ec4a1b09d50cd7cd20b07f1ceb0357c04518b6294e1eee5bf241525e002baaa0",
+    "concentration.csv": "3be31396ed68bc29df1e641c565043000c50d628eaacc8325886c57a8b86890f",
+    "exit_ablation.csv": "53963591618815972f4796fbe3f463c97008d21d935d9c95fdb248c7126adab0",
+    "expanded_choices.csv": "b8ebb0accff3fa09c0c7105d784f2ad94b83d8b996dec1592bd60d2a8fa62821",
+    "expanded_walk.csv": "5189cd53de21ede8537fac42408f0bd4067a6d8a0d4e2ec6582421ca010aa1a1",
+    "factor_tests.csv": "ca2bcb1868f73d46c82eb980b46125d4bbd03c54d00df812e76cf227fa89ccac",
+    "passive_comparison.csv": "2b43bb5ff2bb92e1a5d8572fd9742631fd745e5acf3a057b4be6b24b57b08436",
+    "passive_stress.csv": "1e1462a6eaa3180c465a6b03a35bc6a80beb3ebfa57f67e686f443ed76dc0a4c",
+    "peak_accounts.csv": "5b4437cd23f9b08f694bef01b709aaf20a7f84286cac609c21dadc1db33dd05f",
+    "peak_case_selection.csv": "f4fa6e432e649b5dc846c494bda5408dbc1d5cbb73a949357171e8613260b350",
+    "peak_reranked.csv": "050208cf5cd0907d2163426d7d2bc1b05493e31326d8097cca2bfde5fe5e4f04",
+    "peak_stock_summary.csv": "319051d51b6ea7cabbdac3511f435e0d899ce484daf2e415f61533663e1a597d",
+    "priority_stress.csv": "30e4650804df2429f3804b05510431a3685686dd49e0c24aae069c6437a8067b",
+    "quarter_diagnostics.csv": "c9c355cac86fe00f1b8633c80535a469b9737230ac362a2b47a62192cc4a2aec",
+    "rare_summary.csv": "eab02b278b4000f4a7cc1df44de925a59e3104b29d19b63fdbf37cd80d904f3d",
+    "regimes.csv": "be98ea702c448559a161d4a06e85d2b65f00ca55162f8e6b8ce6793e64f19542",
+    "rolling_summary.csv": "df7033cb8d038bfbdf90b56db4a2db32638e47da6d0a5e967189047517bf50e8"
+  },
+  "source_hashes": {
+    "audit_inputs.py": "2f716527b9f427b6e3727cbf47b2220145e61a88f0a6decfe1812e6241583655",
+    "audit_orders.py": "da9577ed16a8172b4711f9809afc01667c40d46351aecc6ee613a781b12c4200",
+    "broker_audit.py": "e3a7a1abfb103a6c8228e8f7cb1890a7ef6e9352cb409daf4d218e53157eac82",
+    "chart.ps1": "808dc90671f02a2aa036320c7a349f07fdf30409949cb6aa4fc568e18aecf618",
+    "cross_section.py": "95ee7d3f69bf22c6bdae41dec3f9c89c4fc150ba7262f9e0073fb026a2900e20",
+    "data.py": "991d0ebde4371fb83ac6ec8d87a95410e79809565c4dfef172cbfa60217da199",
+    "evaluate.py": "42da94568f00b255e6474d001e1c7c6cba22c05fa5f2c8ebd467e28f065b88a8",
+    "exit_check.py": "4775572bcf710e08494ad11cc6cf8d95ac2e5ed23e394708760e3c14b05c3e1e",
+    "formation.py": "fb92262f0614b12f30a253ead189c56117b90345febd8b9758bee2420f61c6c4",
+    "image_pixels.py": "bd8f3477f95b326c1f14e78f6a8e46c7614c24f1a73e0aa2f0076fee7f8bd218",
+    "ledger.py": "5e58abb9592cc07cc8adae0e103ccab057dcef88072a1a51a11b4a570a8bd066",
+    "passive.py": "1933c9aa21b8a4242775b963801086a93a677359a181a39849005fcc936f8aa2",
+    "passive_stress.py": "05137fed663eaa262276efff0f03a319583759d17970e2c849ce3a694542d2a8",
+    "peak_market.py": "ff701d58bc1d07c56398e37ff62b723521eb663ba7af7e202f805e8a1a034b87",
+    "peak_rank.py": "3bfd6753e3e4b821036f3e02c973272266dc0794d9b7952c01ff1b87e81ea17f",
+    "portfolio.cpp": "3ed8ca3366df4f84fd40e344e66c15786f21997abfeff4e6597f473b2a3a0b8e",
+    "prefix_test.py": "7d048982f7ab31d9c087862ae5a17b4d1a975110d535e1835f08874a487a442e",
+    "rare_events.py": "003887cb5391cfec62ddb0a8fd20ca64e0fcc1a97077c7b7524decc8e489e00c",
+    "reproduce.py": "a625f5eb0bb0d71b102f9223b14c641333b06ce1ac0d4c6c8894c09c678e890a",
+    "robustness.py": "201de2502239485d022b8fd43362be70cc77b79e60151e72a9fe28c44cd20f6a",
+    "signals.cpp": "9e789c856f7e8a1818f99515863a044ac72066f570da93366703aea83b0743aa",
+    "wire.py": "7903110204762d9073bd346de4b4fd76fef0ba95707388e435530a8d2433a2b1"
+  }
+}

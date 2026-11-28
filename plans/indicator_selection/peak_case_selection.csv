@@ -1,0 +1,15 @@
+﻿selector,eligible,positive,doubled,doubled_dd15,local_case_selected
+pool,2263,705,39,6,True
+random_1,20,6,1,0,False
+random_2,20,6,1,0,False
+random_3,20,8,1,0,False
+random_4,20,5,0,0,False
+random_5,20,8,0,0,False
+random_6,20,3,0,0,False
+random_7,20,6,0,0,False
+random_8,20,7,0,0,False
+random_9,20,5,0,0,False
+random_10,20,5,0,0,False
+efficiency,20,8,1,0,False
+low_vol,20,7,0,0,False
+past_rule,20,10,1,0,False

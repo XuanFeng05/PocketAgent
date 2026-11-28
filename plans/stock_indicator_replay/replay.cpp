@@ -122,6 +122,7 @@ struct Account {
          exposure_sum = 0;
   int buys = 0, sells = 0, wins = 0, blocked = 0, pending = 0;
   bool forced = false;
+  double highest_close = 0.;
   void close(double px, double fee) {
     cash = units * px * (1 - fee);
     units = 0;
@@ -132,7 +133,7 @@ struct Account {
       ++wins;
   }
   void execute(const Bar &b, double prior_mark, int rule, int scenario,
-               bool quarantine) {
+               bool quarantine, bool close_peak_stop = false) {
     const double fee = costs[scenario];
     if (quarantine) {
       if (units > 0)
@@ -146,7 +147,7 @@ struct Account {
         scenario == 3 && prior_mark > 0 && std::abs(b.high - b.low) < 1e-9;
     const bool down = flat && b.open < prior_mark * .953,
                up = flat && b.open > prior_mark * 1.047;
-    const bool protect = stops[rule] > 0;
+    const bool protect = !close_peak_stop && stops[rule] > 0;
     if (units > 0) {
       const double stop = entry * (1 - stops[rule]);
       if (forced || pending < 0 || (protect && b.open <= stop)) {
@@ -171,6 +172,7 @@ struct Account {
       units = cash / (b.open * (1 + fee));
       cash = 0;
       entry = b.open;
+      highest_close = entry;
       ++buys;
       forced = protect && b.low <= entry * (1 - stops[rule]);
       pending = 0;
@@ -183,6 +185,13 @@ struct Account {
     if (units > 0)
       exposure_sum += 1;
   }
+  void observe_trailing_close(double close, int rule) {
+    if (units > 0 && stops[rule] > 0) {
+      highest_close = std::max(highest_close, close);
+      if (close <= highest_close * (1 - stops[rule]))
+        forced = true;
+    }
+  }
 };
 struct Stock {
   Indicators ind;
@@ -192,8 +201,10 @@ struct Stock {
   array<double, scenarios> hold_peak{1, 1, 1, 1}, hold_mdd{};
 };
 
+#ifndef POCKETAGENT_REUSE_STOCK_INDICATORS
 int main(int argc, char **argv) {
-  if (argc != 6)
+  const bool close_peak_stop = argc == 7 && string(argv[6]) == "close-peak";
+  if (argc != 6 && !close_peak_stop)
     return 1;
   const string folder = argv[1], start = argv[2], end = argv[3], path = argv[4],
                example = argv[5];
@@ -257,7 +268,9 @@ int main(int argc, char **argv) {
         for (int mode = 0; mode < scenarios; ++mode) {
           auto &a = s.accounts[r][mode];
           if (t > s.anchor)
-            a.execute(b, prior, r, mode, invalid);
+            a.execute(b, prior, r, mode, invalid, close_peak_stop);
+          if (close_peak_stop && trad)
+            a.observe_trailing_close(b.close, r);
           a.mark(mode == 3 && s.age >= 60 ? 0. : s.mark);
           if (trad && s.ind.signals[r] != 0)
             a.pending = s.ind.signals[r];
@@ -292,3 +305,4 @@ int main(int argc, char **argv) {
   }
   return 0;
 }
+#endif

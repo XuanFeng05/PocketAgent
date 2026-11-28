@@ -1,0 +1,55 @@
+{
+  "registered_before_full_market_returns": true,
+  "dates": {
+    "warmup": "2011-01-01",
+    "early": [
+      "2014-01-01",
+      "2021-12-31"
+    ],
+    "primary": [
+      "2022-01-01",
+      "2025-12-31"
+    ],
+    "extension": [
+      "2026-01-01",
+      "2026-11-27"
+    ]
+  },
+  "universe": "All archive SH/SZ ordinary A shares passing instrument filter, including terminated series; eligible only with past observations. A missing bar cannot trade; no lookahead use of today's index membership/terminal dates.",
+  "adjust": "Multiplicative ex-rights return-preserving adjustment (previous observed close, cash per 10, bonus/rights per 10, rights price); adjustment based on archive known through 2026-11-27; actual volume. Where price adjustment unverified on/after special reorganization/split event, block new trades from effective date; document held valuation risk.",
+  "monthly": [
+    "momentum10",
+    "buffer10",
+    "breadth10",
+    "vol12_10",
+    "defensive10",
+    "defensive5",
+    "anchor10",
+    "anchor5_matched",
+    "anchor5_own",
+    "broad_weak",
+    "recover",
+    "joint",
+    "symmetric_half",
+    "fast_reductions",
+    "equal_dynamic",
+    "cash",
+    "buy_hold_start_equal"
+  ],
+  "event_families": [
+    "triple full, entry off, exit off, both off, loss-only, no pullback, no trigger, fast10/14, slow24/28, force1/3",
+    "ICT 1R/2R",
+    "EMA/EFI OR, AND_EXPANDED, AND_BAND; next-open and signal-close; OHLC/OLHC"
+  ],
+  "comparison": "Event strategies retain original independent one-stock exposure states. Report equal-funded tradable strategy sleeve aggregation + pooled trade diagnostics, and shared five-position implementation on selected daily triggers. Monthly accounts share one cash balance; frozen monthly selectors. Explicitly distinguish aggregation and risk budgets.",
+  "cost_bps": [
+    0,
+    10,
+    20
+  ],
+  "target": {
+    "annual_return_strictly_over": 0.2,
+    "maximum_close_drawdown_at_most": 0.15
+  },
+  "limits": "Daily OHLC; first stable code tiebreak; zero cash rate; long only, fractional units, T+1; next-open executions unless specified. Baseline comparability uses original volume-only tradability; separately stress flat limit days and stale-marked stocks. Report each year and terminal date."
+}

@@ -47,6 +47,19 @@ CPU-first strategy research and backtesting. 保留原A股100股研究；在 `co
 python -m app_layer.cli.run_dashboard --host 127.0.0.1 --port 8000
 ```
 
+直接打开 [数据工作台](http://127.0.0.1:8000/index.html?section=data) 的「招商证券本地导入」。
+点「选择文件夹」选中客户端安装目录或 `vipdoc`；也可以粘贴路径后点「扫描目录」。
+扫描列出各品种的正式行情、浏览缓存、共享分时、快照和基础资料，公共或其他资料文件单列。
+点品种名称、切换周期可在导入前查看源文件、日期、行数、走势图和样本行。勾选所需品种及数据种类，再点「导入勾选项」。
+可按代码或名称筛选，也可一键勾选与本地研究池相交的品种。扫描和预览均不写入市场库。
+正式 `.day`、`.lc1`、`.lc5` 以原始价格导入独立目录 `runtime_layer/tdx_data`，重复导入按时间更新。
+「查看已导入 K 线」会切到这个目录。使用前复权的研究仍需可信的历史复权因子。
+浏览日线 `.~~~day`、共享分时 `.tnf/.tfz`、行情快照 `.tnf/.tcu` 和基础资料 `base.dbf`
+各自保存在 `cache_parts`；不同内容保留独立版本。可在数据页预览，或直接读取报告中列出的 Parquet。
+公共资料和价格单位未获验证的日线可按源格式归档至 `native_files`，预览会标明解析状态。
+共享缓存需与当天的本地日线交叉核对。逐股 CSV 记录实际行数、首尾日期、交易日期数及相邻日期最大间隔，
+缺文件和解析失败分别列出。分钟文件的首尾日期只表示已观察到的范围。
+
 访问 `http://127.0.0.1:8000/triple.html` 使用A股，或 `http://127.0.0.1:8000/triple.html?market=US` 使用美股。沿用本地修复分支的真实进度、任务边界取消、可编辑年度窗口、10案例与子报告。没有行情时不会自动下载。
 
 美股下载与合并配置见 [US_MERGE](plans/triple_screen/US_MERGE.zh-CN.md)，市场口径见 [US_SCOPE](plans/triple_screen/US_SCOPE.zh-CN.md)。100股清单为 `config/universe/us_research100.txt`，日线独立存入 `runtime_layer/data_us`；数据和运行结果不进Git。

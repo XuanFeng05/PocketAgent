@@ -5,7 +5,7 @@ const VISUAL_WINDOW_BARS = 1200;
 const VISUAL_MAX_FETCH_BARS = 9600;
 const VISUAL_MAX_BUFFER_BARS = 102400;
 const VISUAL_MAX_VISIBLE_BARS = 102400;
-const FREQUENCY_ORDER = ['5min', '15min', '30min', '60min', 'daily', 'weekly', 'monthly'];
+const FREQUENCY_ORDER = ['1min', '5min', '15min', '30min', '60min', 'daily', 'weekly', 'monthly'];
 const VISUAL_DEFAULT_FREQS = [...FREQUENCY_ORDER];
 const VISUAL_DEFAULT_ADJUSTS = ['pre', 'none', 'post'];
 

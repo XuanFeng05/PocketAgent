@@ -56,6 +56,7 @@
             </label>
             <label>Adjust<select id="visualAdjustSelect"></select></label>
             <div class="visual-periods" id="visualFreqButtons">
+              <button type="button" data-freq="1min">1min</button>
               <button type="button" data-freq="5min">5min</button>
               <button type="button" data-freq="15min">15min</button>
               <button type="button" data-freq="30min">30min</button>
@@ -244,6 +245,63 @@
           <div id="freqSummary" class="freq-chip-wrap"></div>
         </div>
 
+        <div class="card">
+          <h2>招商证券本地导入</h2>
+          <label>招商安装目录或 vipdoc 目录<input id="tdxSource" value="D:/ZHAOSHANGZHENGQUAN" /></label>
+          <div class="actions">
+            <button id="tdxChoose" type="button">选择文件夹</button>
+            <button id="tdxScan" type="button" class="secondary">扫描目录</button>
+          </div>
+          <p id="tdxScanStatus" class="muted" role="status">选择目录后可预览本地下载文件和行情缓存。</p>
+          <div id="tdxWorkspace" hidden>
+            <div class="form-grid two-cols">
+              <label>搜索代码、名称或文件<input type="search" id="tdxSearch" placeholder="例如 002290 或 禾盛新材" /></label>
+              <label>浏览范围<select id="tdxScope"><option value="securities">证券品种</option><option value="files">公共资料和其他原文件</option><option value="all">全部条目</option></select></label>
+            </div>
+            <fieldset class="tdx-kinds"><legend>要预览和导入的数据种类</legend>
+              <label><input class="tdxKind" type="checkbox" value="daily" checked /> 日线</label>
+              <label><input class="tdxKind" type="checkbox" value="1min" checked /> 1 分钟</label>
+              <label><input class="tdxKind" type="checkbox" value="5min" checked /> 5 分钟</label>
+              <label><input class="tdxKind" type="checkbox" value="daily_view" checked /> 浏览日线</label>
+              <label><input class="tdxKind" type="checkbox" value="intraday" checked /> 分时点</label>
+              <label><input class="tdxKind" type="checkbox" value="quote" checked /> 行情快照</label>
+              <label><input class="tdxKind" type="checkbox" value="fundamentals" checked /> 基础资料</label>
+              <label><input class="tdxKind" type="checkbox" value="other" checked /> 原文件</label>
+            </fieldset>
+            <div class="tdx-browser">
+              <div>
+                <div class="actions"><button id="tdxSelect" type="button" class="secondary small">勾选筛选结果</button>
+                  <button id="tdxUniverse" type="button" class="secondary small">勾选本地研究池</button>
+                  <button id="tdxClear" type="button" class="secondary small">清空勾选</button></div>
+                <div class="table-wrap tdx-list"><table><thead><tr><th>导入</th><th>品种或文件</th><th>已发现数据</th></tr></thead><tbody id="tdxItems"></tbody></table></div>
+                <div class="actions"><button id="tdxPrev" type="button" class="secondary small">上一页</button>
+                  <span id="tdxPage" class="muted"></span><button id="tdxNext" type="button" class="secondary small">下一页</button></div>
+              </div>
+              <div class="tdx-inspect"><h3 id="tdxHeading">导入前预览</h3>
+                <select id="tdxDataset" aria-label="预览数据种类" hidden></select>
+                <label id="tdxUntilLabel" hidden>预览截至（默认最新）<input type="date" id="tdxUntil" /></label>
+                <p id="tdxInfo" class="muted" role="status">点击左侧品种名称查看源数据。</p>
+                <canvas id="tdxChart" role="img" aria-label="所选数据走势图" hidden></canvas>
+                <div id="tdxSourcePreview" class="table-wrap"></div>
+              </div>
+            </div>
+            <div class="actions"><button type="button" id="tdxStart" disabled>导入勾选项（0）</button></div>
+            <p class="muted">保存到 runtime_layer/tdx_data。正式 K 线取导入时的源文件；浏览日线、共享行情和基础资料保留扫描时的快照。未解码的资料按原文件保存。</p>
+          </div>
+          <div id="tdxStatus" class="job-status" role="status"></div>
+          <div class="actions"><button type="button" id="tdxCancel" class="secondary" disabled>停止导入</button>
+            <button type="button" id="tdxOpen" class="secondary">查看已导入 K 线</button></div>
+          <details><summary>查看最近导入的缓存快照</summary>
+            <div class="form-grid two-cols">
+              <label>股票代码<input id="tdxPreviewSymbol" value="002290.SZ" /></label>
+              <label>快照种类<select id="tdxPreviewKind"><option value="daily_view">浏览日线</option>
+                <option value="intraday">分时点</option><option value="quote">行情快照</option>
+                <option value="fundamentals">基础资料</option></select></label>
+            </div>
+            <button type="button" id="tdxPreview" class="secondary">预览最近 10 条</button>
+            <div class="table-wrap" id="tdxPreviewResult"></div>
+          </details>
+        </div>
         <div class="card">
           <h2>Derived Bars</h2>
           <div class="form-grid two-cols">
@@ -728,5 +786,6 @@
   
 
   <script src="/app.js?v=20261107_data_workbench"></script>
+  <script src="/tdx.js"></script>
 </body>
 </html>

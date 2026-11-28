@@ -61,6 +61,7 @@ from app_layer.backend.research_controller import ResearchService
 from app_layer.backend.triple_controller import TripleDashboardService
 from app_layer.backend.json_utils import dumps_json
 from app_layer.backend.visualization_controller import kline_chart_payload
+from app_layer.backend.tdx_controller import TdxScans, choose_source, preview_tdx_cache, source_preview, start_tdx_import
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -72,6 +73,7 @@ class DashboardServer:
     def __init__(self, *, research_root: str | Path | None = None, triple_data_root: str | Path | None = None,
                  triple_us_data_root: str | Path | None = None) -> None:
         self.jobs = JobManager(max_workers=2)
+        self.tdx_scans = TdxScans()
         self.research = ResearchService(self.jobs, output_root=research_root)
         triple_root = (Path(research_root).resolve() / "triple_dashboard") if research_root else None
         self.triple = TripleDashboardService(self.jobs, output_root=triple_root,
@@ -166,6 +168,12 @@ class RequestHandler(BaseHTTPRequestHandler):
 
             if path == "/api/download/catalog":
                 self._send_json({"ok": True, "data": download_catalog()})
+                return
+
+            if path == "/api/data/tdx/cache":
+                query = parse_qs(parsed.query)
+                self._send_json({"ok": True, "data": preview_tdx_cache(
+                    query.get("symbol", [""])[0], query.get("dataset", [""])[0])})
                 return
 
             if path == "/api/data/inventory":
@@ -324,6 +332,11 @@ class RequestHandler(BaseHTTPRequestHandler):
 
         try:
             payload = self._read_json()
+            if path.startswith("/api/data/tdx/"):
+                origin = self.headers.get("Origin")
+                if origin and urlparse(origin).netloc != self.headers.get("Host"):
+                    self._send_error_json("请从本机工作台操作", status=403)
+                    return
 
             if path == "/api/research/start":
                 self._send_json({"ok": True, "data": self.app.research.start(payload)}, status=202)
@@ -377,6 +390,27 @@ class RequestHandler(BaseHTTPRequestHandler):
 
             if path == "/api/data/build-universe":
                 self._send_json({"ok": True, "data": build_universe(payload)})
+                return
+
+            if path == "/api/data/tdx/import":
+                inventory = self.app.tdx_scans.get(payload["scan_id"]) if "scan_id" in payload else None
+                self._send_json({"ok": True, "data": start_tdx_import(payload, self.app.jobs, inventory)}, status=202)
+                return
+
+            if path == "/api/data/tdx/choose-directory":
+                if self.client_address[0] not in {"127.0.0.1", "::1"}:
+                    raise ValueError("目录选择器仅可在本机打开，请手动填写服务端路径")
+                self._send_json({"ok": True, "data": choose_source(payload.get("source_root"))})
+                return
+
+            if path == "/api/data/tdx/scan":
+                self._send_json({"ok": True, "data": self.app.tdx_scans.scan(payload.get("source_root"))})
+                return
+
+            if path == "/api/data/tdx/preview":
+                inventory = self.app.tdx_scans.get(payload.get("scan_id"))
+                self._send_json({"ok": True, "data": source_preview(
+                    inventory, payload.get("symbol"), payload.get("dataset"), payload.get("until"))})
                 return
 
             if path == "/api/data/materialize-bars":

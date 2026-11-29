@@ -1,0 +1,81 @@
+{
+  "universe": "fd39a0135b0018978971f79e12a0adb8609a39b198531f4ff1088e5f2f092c7d",
+  "input_panels": {
+    "present": {
+      "price_wire": "dfa029925d32bc28c66c85ba785a3a8058d5a132586e0cc12dbfe130511febc6",
+      "calendar": "6f225c1120607759eb3e8228f107ab5682b4f9b188fb1c149ab2b2fc53d5817c",
+      "symbols": "c3b9261f75fba92edbf7e13b7268b8fb5e5cbfc053c18ca3c2a838113de6ef08",
+      "climate": "64540e0c1871c65e274de359f8c814f67e7a70f8bab346c97f656078348fe259"
+    },
+    "historical": {
+      "price_wire": "cfcde43f9b5904ff2c72d56a98fed07e49497e046779e0e8935c8163dd4545ba",
+      "calendar": "61021bb74a3d949d2bd4d5e3808aba14bccd3ec8dd12d2684a684a6945d9a2b3",
+      "symbols": "7781e3494bd58240f4e9f36775495c5d46dd59f52db6b9d058c929a12bf9493b",
+      "climate": "22a19ebd39a8818b76ac878609aec7f902e575242768659583697b82874be445"
+    },
+    "reserved": {
+      "price_wire": "ed20acce0447237930a16202ec3347d218ed4b8ad252b41081d1e677a9e3ca25",
+      "calendar": "577ec2f0369bea66fa8d4644b709a42df0ccf2d5ed429e72abca231f8858bd7b",
+      "symbols": "df526037b611b333637a848dbe0c6444d2c7a55dc23560e89fe5c7c52b59f5df",
+      "climate": "d55a2a714e716f41ea28dd41861c6c3f2392465250e57c98da4e0df2b8b2081d"
+    },
+    "lifetime": {
+      "price_wire": "52c2b03e5c8395eeaaece2eb2e01bc7a90d6942fee13efd8dd665916cd063ce6",
+      "calendar": "56b2ad387f209d7e82d68628e3c7851db6f4b739b2deb53d34449707ae4c4ecd",
+      "symbols": "c3b9261f75fba92edbf7e13b7268b8fb5e5cbfc053c18ca3c2a838113de6ef08",
+      "climate": "b9017f5bd5a727e6889f6248106d4e67ae3cc09210163ae4c54da166dec95bf9"
+    }
+  },
+  "reference_engine": "8f48d4786ec36d30ef98be3868186b2c305f84b12902a03f15c28ccc117ae66b",
+  "independent_checks": {
+    "candidate_validation": {
+      "independent_terminal_comparisons": 32,
+      "max_absolute_error": 8.966181166414344e-07
+    },
+    "grid_checks": {
+      "independent_accounts": 36,
+      "max_error": 4.907185768843192e-14,
+      "minute_days": 242,
+      "bars": 11616,
+      "buy_days": 23,
+      "sell_days": 24,
+      "both": 0
+    },
+    "gap_checks": {
+      "comparisons": 32,
+      "max_nav_error": 8.966181166414344e-07
+    },
+    "budget_checks": {
+      "accounts": 1280,
+      "max_error": 1.404432126150823e-14
+    }
+  },
+  "tables": {
+    "annual_fresh.csv": "0c6dfb9db252ae43c03499c2b1bcc34ab60b67a01f0e2aa8da4a90251c15e51a",
+    "before_results.csv": "09cd412edd4bda920ed40aa2a4f16364197c76ba38d9b7a7170fa2e198ee03e4",
+    "budget_results.csv": "19de9e9ec39bea4f4d8fe51a7c655264dcc6eb027065bf503e85dca058d84cb0",
+    "candidate_common.csv": "88748f0c37cb9ffa8443cef1a1b3996c63aa836e2babdad8b025f6ab4e1fd606",
+    "candidate_exclusions.csv": "95a2d2e59028b8f08f87866897665f7dc16ba6270d095bcef8ee55f3de27378c",
+    "candidate_stress.csv": "f402e2173c8fd7fd9c7970dbd9af9f304ae558131335ea6c9940c26e4149c56c",
+    "candidate_years.csv": "a8541ca94ca01589a2fa0457342ba2561724be300f389a71f9ab50e728f48ed8",
+    "capital_stress.csv": "2cf07420a5cccb2280262ab894670ff681eec88c0e971c6e5f2c3b57f5b98d70",
+    "combined_results.csv": "c54ce5563432e959da85049e4c240484da4de33504849485e7d61f088d42880b",
+    "dividend.csv": "f6a8785912d39fa8a00b82f1bb6f11f4b265852f7f48aabebcb01b5496493119",
+    "example_stocks.csv": "b2a35401505360f4e1e9ef54ddcf4c676f3a43f13e7110c777e8a474dc5b4017",
+    "gap_exclusions.csv": "96041bba60bf82220c38078c555314f86e9a0f55a7498b4988c5e220c38b6b6e",
+    "gap_results.csv": "926b5090cc1003f7dd7d834c8e2ae223cd28475db6bad61059b4635db107a9c8",
+    "gap_stress.csv": "d1b26f775f3a5af262146da08ff93178690f9c71ff9b0b9415e3b4f9ea5465ea",
+    "holiday_contributions.csv": "38efa6f9689f6196f9edb22ea54c44627e619ae56643fefae9c1d898c67d6af4",
+    "inventory_results.csv": "96aae9de8539feb49a140eebbd39426b731c764ee99d0ddf647df3928a36b180",
+    "market_halfmonths.csv": "edd8d6dba93af11b45c01a9c5375136d4f58465b365af4073f3b4e61d9f4ba63",
+    "matched_events.csv": "97043ecf120104898b8f3868a6da5873d26cc19eaad0d80de88557fa74320840",
+    "matched_summary.csv": "3d8f287b1253ef0e4d7776d8751170adb236f662bf9b296774a9911b80e571f9",
+    "paired_alternatives.csv": "08c69d899f7be1554d3d131b693611063972981483bd2a347bf5d29d8a6926d2",
+    "per_board.csv": "d8053b80142bc31b42f2926029068427915f7b04c3fa43ba59cb66c3a2449dfa",
+    "recurring_results.csv": "d583ce0c8990e12452d9702b53dd8cec159b6224f0ff0e4d2850489721ee59e7",
+    "reopen_results.csv": "a6ab7eed681600d6ae216c6a44f270945f051183a09fcc2e813824804c76660b",
+    "results.csv": "a662cec755cfea2d75db56f17f1c42f62f81f7cbedf890e50b84c81f73503a40",
+    "stagger_results.csv": "8fde6da991a14cae922d1cfc318c8aedb121ee0d197bd7d9d9273ca1f57706c0",
+    "yearly_windows.csv": "f85332f144c08116dfdbaf45d38ddd1bd61760946ea4f4ed01739518e606b34d"
+  }
+}

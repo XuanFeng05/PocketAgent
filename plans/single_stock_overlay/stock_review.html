@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单股回测对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#1a302b;font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1060px;margin:auto;padding:32px 18px}h1{font-size:clamp(26px,4vw,36px);line-height:1.25;margin:0}p{max-width:76ch}form{display:flex;align-items:end;gap:14px;flex-wrap:wrap}label{font-weight:600}input,select,button{display:block;background:#fff;color:inherit;border:1px solid #82998f;border-radius:6px;font:inherit;padding:6px 12px}button{cursor:pointer}section{margin:20px 0;background:white;border:1px solid #cdd8d0;border-radius:10px;padding:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:8px 9px;border-bottom:1px solid #dde5df;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-size:14px}small{color:#52675c}
+</style>
+<main><h1>单股回测对照</h1><p>每个账户只持有所选股票或现金。以本地沪深前复权日线计价，买卖各扣 0.10%，现金利率为零。</p>
+<form id="form"><label>股票代码<input id="code" maxlength="9" value="002290"></label>
+<label>查看指标<select id="metric"><option value="0">累计净收益</option><option value="1">最大日终回撤</option><option value="2">年化净收益</option></select></label><button>查看</button></form>
+<section><h2 id="current" aria-live="polite"></h2><div class="scroll"><table><thead><tr><th>区间</th><th>节前改动版</th><th>原版</th><th>共用资金 75%</th><th>买入持有</th><th>评估起点</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<p>原版各用一半资金做春节复市十日和市场抛售后的反弹。改动版增加春节前最后一日，以及国庆前最后一日至复市开盘。共用资金版在空仓时按当时资金的 75% 入场。持有基准从预热完成后的首次合格收盘买入。</p>
+<small>每行独立从现金起步。“中途”表示窗口开始后才满足 100 根有效日线。固定区间只对期初就绪账户显示年化，全历史按个股就绪日至截止日计算并须满一年。2026 年截至 11 月 27 日。</small></main>
+<script>
+const db=__ACCOUNTS__;
+const keys=Object.keys(db);
+const periods=["1997–2003","2004–2013","2014–2021","2022–2025","2026 年内","1997 起各股完整路径"];
+const years=[7,10,8,4,null,null];
+const byId=id=>document.getElementById(id);
+function show(){
+  const text=byId("code").value.trim().toUpperCase();
+  const stock=keys.find(k=>k===text||k.split(".")[0]===text);
+  const body=byId("rows");body.replaceChildren();
+  byId("current").textContent=stock||"本地股票库未找到此代码";
+  if(!stock)return;
+  const metric=Number(byId("metric").value);
+  periods.forEach((p,i)=>{
+    const r=db[stock][i];const tr=document.createElement("tr");
+    let annual=r?.[0]?years[i]:null;
+    if(i===5&&r?.[1])annual=(Date.parse("2026-11-27")-Date.parse(r[1]))/864e5/365.2425;
+    const values=[p];
+    for(let policy=0;policy<4;policy++){
+      let x=null;
+      if(r){const ret=r[2+2*policy];x=metric===0?ret:metric===1?r[3+2*policy]:annual>=1?(1+ret)**(1/annual)-1:null;}
+      values.push(x===null?"—":(x>0&&metric!==1?"+":"")+(x*100).toFixed(2)+"%");
+    }
+    values.push(!r?"无行情":!r[1]?"未完成预热":r[1]+(r[0]?"":"（中途）"));
+    values.forEach(s=>{const td=document.createElement("td");td.textContent=s;tr.append(td);});body.append(tr);
+  });
+}
+byId("form").onsubmit=e=>{e.preventDefault();show();};byId("metric").onchange=show;show();
+</script></html>

@@ -1,0 +1,172 @@
+[
+  {
+    "test": "archived original rules",
+    "period": "early",
+    "rows": 26892,
+    "max_error": 5.009326287108706e-13
+  },
+  {
+    "test": "archived original rules",
+    "period": "main",
+    "rows": 31650,
+    "max_error": 4.991562718714704e-13
+  },
+  {
+    "test": "archived original rules",
+    "period": "screen",
+    "rows": 30858,
+    "max_error": 5.0182080713057076e-14
+  },
+  {
+    "test": "independent archive 2011–2013 daily returns",
+    "rows": 1604573,
+    "max_error": 4.440892098500626e-16
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "early",
+    "mode": 0,
+    "rows": 22252,
+    "max_error": 1.9895196601282805e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "early",
+    "mode": 1,
+    "rows": 22252,
+    "max_error": 3.3573144264664734e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "early",
+    "mode": 2,
+    "rows": 22252,
+    "max_error": 1.9895196601282805e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "main",
+    "mode": 0,
+    "rows": 22252,
+    "max_error": 4.9960036108132044e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "main",
+    "mode": 1,
+    "rows": 22252,
+    "max_error": 5.0182080713057076e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "main",
+    "mode": 2,
+    "rows": 22252,
+    "max_error": 4.9960036108132044e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "continuous",
+    "mode": 0,
+    "rows": 22252,
+    "max_error": 4.991562718714704e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "continuous",
+    "mode": 1,
+    "rows": 22252,
+    "max_error": 4.796163466380676e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "continuous",
+    "mode": 2,
+    "rows": 22252,
+    "max_error": 4.991562718714704e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "screen",
+    "mode": 0,
+    "rows": 22252,
+    "max_error": 4.9960036108132044e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "screen",
+    "mode": 1,
+    "rows": 22252,
+    "max_error": 4.9960036108132044e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "screen",
+    "mode": 2,
+    "rows": 22252,
+    "max_error": 4.9960036108132044e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "extension",
+    "mode": 0,
+    "rows": 22252,
+    "max_error": 4.9960036108132044e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "extension",
+    "mode": 1,
+    "rows": 22252,
+    "max_error": 4.9960036108132044e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "extension",
+    "mode": 2,
+    "rows": 22252,
+    "max_error": 4.9960036108132044e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "old",
+    "mode": 0,
+    "rows": 10200,
+    "max_error": 2.4868995751603507e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "old",
+    "mode": 1,
+    "rows": 10200,
+    "max_error": 1.5987211554602254e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "old",
+    "mode": 2,
+    "rows": 10200,
+    "max_error": 2.4868995751603507e-13
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "reserved",
+    "mode": 0,
+    "rows": 5116,
+    "max_error": 5.0182080713057076e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "reserved",
+    "mode": 1,
+    "rows": 5116,
+    "max_error": 5.0182080713057076e-14
+  },
+  {
+    "test": "post10 independent NAV, trades, position days",
+    "period": "reserved",
+    "mode": 2,
+    "rows": 5116,
+    "max_error": 4.9960036108132044e-14
+  }
+]

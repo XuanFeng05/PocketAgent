@@ -1,0 +1,385 @@
+{
+  "validation": [
+    {
+      "test": "archived original rules",
+      "period": "early",
+      "rows": 26892,
+      "max_error": 5.009326287108706e-13
+    },
+    {
+      "test": "archived original rules",
+      "period": "main",
+      "rows": 31650,
+      "max_error": 4.991562718714704e-13
+    },
+    {
+      "test": "archived original rules",
+      "period": "screen",
+      "rows": 30858,
+      "max_error": 5.0182080713057076e-14
+    },
+    {
+      "test": "independent archive 2011–2013 daily returns",
+      "rows": 1604573,
+      "max_error": 4.440892098500626e-16
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "early",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 1.9895196601282805e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "early",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 3.3573144264664734e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "early",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 1.9895196601282805e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "main",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "main",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 5.0182080713057076e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "main",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "continuous",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 4.991562718714704e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "continuous",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 4.796163466380676e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "continuous",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 4.991562718714704e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "screen",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "screen",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "screen",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "extension",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "extension",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "extension",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "old",
+      "mode": 0,
+      "rows": 10200,
+      "max_error": 2.4868995751603507e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "old",
+      "mode": 1,
+      "rows": 10200,
+      "max_error": 1.5987211554602254e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "old",
+      "mode": 2,
+      "rows": 10200,
+      "max_error": 2.4868995751603507e-13
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "reserved",
+      "mode": 0,
+      "rows": 5116,
+      "max_error": 5.0182080713057076e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "reserved",
+      "mode": 1,
+      "rows": 5116,
+      "max_error": 5.0182080713057076e-14
+    },
+    {
+      "test": "post10 independent NAV, trades, position days",
+      "period": "reserved",
+      "mode": 2,
+      "rows": 5116,
+      "max_error": 4.9960036108132044e-14
+    }
+  ],
+  "additional_four_ledger_checks": [
+    {
+      "period": "old",
+      "mode": 0,
+      "rows": 10200,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "old",
+      "mode": 1,
+      "rows": 10200,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "old",
+      "mode": 2,
+      "rows": 10200,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "early",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 5.018208071305708e-14
+    },
+    {
+      "period": "early",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 5.018208071305708e-14
+    },
+    {
+      "period": "early",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 5.018208071305708e-14
+    },
+    {
+      "period": "main",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "main",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 5.018208071305708e-14
+    },
+    {
+      "period": "main",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "extension",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "extension",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "extension",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "continuous",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 4.938272013532696e-13
+    },
+    {
+      "period": "continuous",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 4.796163466380676e-13
+    },
+    {
+      "period": "continuous",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 4.938272013532696e-13
+    },
+    {
+      "period": "screen",
+      "mode": 0,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "screen",
+      "mode": 1,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    },
+    {
+      "period": "screen",
+      "mode": 2,
+      "rows": 22252,
+      "max_error": 4.9960036108132044e-14
+    }
+  ],
+  "hash_source": {
+    "bars.bin": "dfa029925d32bc28c66c85ba785a3a8058d5a132586e0cc12dbfe130511febc6",
+    "calendar.txt": "6f225c1120607759eb3e8228f107ab5682b4f9b188fb1c149ab2b2fc53d5817c",
+    "names.txt": "c3b9261f75fba92edbf7e13b7268b8fb5e5cbfc053c18ca3c2a838113de6ef08"
+  },
+  "historical": {
+    "codes": 2550,
+    "sessions": 3382,
+    "actions": 14158,
+    "special_quarantines": 35,
+    "source_manifest_sha256": "fd39a0135b0018978971f79e12a0adb8609a39b198531f4ff1088e5f2f092c7d",
+    "wire_sha256": "cfcde43f9b5904ff2c72d56a98fed07e49497e046779e0e8935c8163dd4545ba"
+  },
+  "reserved": {
+    "codes": 1279,
+    "sessions": 2435,
+    "actions": 4788,
+    "special_quarantines": 0,
+    "source_manifest_sha256": "fd39a0135b0018978971f79e12a0adb8609a39b198531f4ff1088e5f2f092c7d",
+    "wire_sha256": "ed20acce0447237930a16202ec3347d218ed4b8ad252b41081d1e677a9e3ca25"
+  },
+  "lifetime_inputs": {
+    "codes": 5563,
+    "sessions": 7997,
+    "actions": 56863,
+    "special_quarantines": 119,
+    "source_manifest_sha256": "fd39a0135b0018978971f79e12a0adb8609a39b198531f4ff1088e5f2f092c7d",
+    "wire_sha256": "52c2b03e5c8395eeaaece2eb2e01bc7a90d6942fee13efd8dd665916cd063ce6"
+  },
+  "lifetime_checks": [
+    {
+      "mode": 0,
+      "accounts": 22252,
+      "max_error": 4.519051799434237e-12
+    },
+    {
+      "mode": 1,
+      "accounts": 22252,
+      "max_error": 5.009326287108706e-13
+    },
+    {
+      "mode": 2,
+      "accounts": 22252,
+      "max_error": 4.519051799434237e-12
+    }
+  ],
+  "prefix_checks": [
+    {
+      "through": "2015-07-08",
+      "identical_days": 1095
+    },
+    {
+      "through": "2020-02-03",
+      "identical_days": 2206
+    },
+    {
+      "through": "2024-02-19",
+      "identical_days": 3188
+    },
+    {
+      "through": "2026-11-23",
+      "identical_days": 3858
+    }
+  ],
+  "local_source_files": 5563,
+  "table_hashes": {
+    "annual.csv": "74a26a64474e77336d554ef9b04f2db5ae8bfc429434865dc234751d17d0d7f6",
+    "breadth_frontier.csv": "ab502ccb6946a193cb3164f6708964863cd0fab8efacf5a6e2d878c48229b996",
+    "calendar_summary.csv": "6be434957d6e243157579bc1ab3b4600f557b0d1a7b48754d079f09ff6a486ba",
+    "cny.csv": "09f1f8cd2161294ee502d1f758537698cec932288c5b7c49c2302bacc4aefbfc",
+    "coverage.csv": "7af2e16b226aeec3a5b16488ee5289b1cf346dbd16ae49ab7c1d61b264a5b78d",
+    "event_contributions.csv": "ab8c0e4dcef6ccef516dc145ae0b8d13ff5f4d3fca8f917680e7560a1484cbd2",
+    "failures.csv": "f448d0091b6a0535d673e9752c435cc70e20013393a1cb376091354458ed51e6",
+    "feasibility.csv": "4663b5016f7fbe1cf596cf48caa45cc2531d0f3cf55b045240fcdc41e4b75c7d",
+    "frequency.csv": "52138a6320505e4be27bc6f622619f62d3ad2ff9467c68b9b784d9c018c4c92f",
+    "holiday_events.csv": "4b60e68a5e9f9ebb256c3b524f09991a22179881c891baf1d37b2faf35b6d454",
+    "independent_checks.csv": "0f61974d5b475d8888ef878a452d87ebc7546034906e57dd2501248015251af9",
+    "leg_checks.csv": "a0a711f5e2062d5d73ad458fbf1665a49d716667086fb557c39c35ff2159720e",
+    "lifetime_summary.csv": "bce6386a8ef1ebffcb34974863e06abe879e491c8252d2cd2b70a114695a82a8",
+    "limits.csv": "f5f8583d17e65c6be2fc74d3f8dc93c7d974ce43050558aa89386db8b4d202f0",
+    "lot_stress.csv": "22945ca5751cb8c9664fb38d53ef4855a5e8f5e84773680d55dd78a7ffda1a16",
+    "older_summary.csv": "868445b7c6b3ff4a62f105b910db445295116269a95cd9ff27d798f9e8c5e065",
+    "omission.csv": "b07d94796d9dcc8ed60989b86c096f5e0531a60757fc8667f033a7d03ed42bc2",
+    "pair_summary.csv": "9ffbf0c8ecbe1d582424107d0ebb691d4e67df8190703d965fd40382b9a8b1e8",
+    "paired_baselines.csv": "704e72e1b2619a9ed6c2ec2e2682f4f193a856319573c4320a6e68bf141a07f5",
+    "placebo.csv": "758b4973bab090aeb32617f7fbe0b6ff2c137b49f9f9b3391040e2e3bfb8cf1a",
+    "primary_cases.csv": "fc77745a2be452f0269542eff0d4672f7aab0fabe610a583f0a25e3d3901731f",
+    "primary_coverage.csv": "f2a8aa96d787f257da24c41a230e272abe2c49cc98c93a513493abcbfdb56494",
+    "primary_events.csv": "28ad246fb8c9e9288702eb377fafb114a30397a6a2aafee59891df5406b9bac1",
+    "primary_omission.csv": "e0dac14970d85933cde1c3c9556758fee6eae131f6db7f635907a8a574e4e357",
+    "primary_same_names.csv": "275b204eb090658bb5b10b9d8c2e204bb4803aa39dbf9fa000680b83afc38dae",
+    "primary_years.csv": "42028b676dc4605d493e514b51469f732e444584ab53343d46e0968ee2ba57c9",
+    "profit_exits.csv": "2da8f380e52a61ea237da855486607b0589f6b200cab681847ffe2cd8c47631d",
+    "reserved_summary.csv": "5fec62d7856d14d16e69c2d61ebc896a202a0907c0696c010ec931f7c3ebe22c",
+    "risk_budget.csv": "6b77bf1f123759eb432be60996c1ab3b3a9704651e42d95286d1a24436e2ec3e",
+    "same_names.csv": "394c4526fcb6224e71a77741821327633d543c1793b1688d40f2c6a5ffc74025",
+    "self_history.csv": "eb6a829e228b2d514ea2e6d80f57a6c68eff07da934a9314bc0942bbcce04ee7",
+    "summary.csv": "919291d61c7b27fd0a273a4d5f0add2eba41d1bcb6075014f5187c8291dbce00",
+    "underlying_conditions.csv": "d404b9a5939bb714affe3888d99d30394ba40eeb2bb84dba56c2c11a69434976",
+    "wallet_summary.csv": "b120fcc9ae7f5eec61a757ecd3394a674455842df875f7b2ff3a3e98bb1dbde5"
+  }
+}

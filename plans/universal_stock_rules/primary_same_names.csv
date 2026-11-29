@@ -1,0 +1,5 @@
+﻿periods,n,all_positive,rate
+early + main,2262,2027,0.8961096374889478
+old + early + main,1061,912,0.8595664467483506
+old + early + main + extension,967,710,0.734229576008273
+reserved + old + early + main + extension,296,218,0.7364864864864865

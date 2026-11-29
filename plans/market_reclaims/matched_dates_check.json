@@ -1,0 +1,7 @@
+{
+  "seeds": 48,
+  "events_per_seed": 79,
+  "prefixes": 5,
+  "min_buffer": 5,
+  "max_buffer": 10
+}

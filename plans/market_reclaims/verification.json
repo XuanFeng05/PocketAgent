@@ -1,0 +1,122 @@
+{
+  "source_universe": "fd39a0135b0018978971f79e12a0adb8609a39b198531f4ff1088e5f2f092c7d",
+  "inputs": {
+    "main": {
+      "price_wire": "dfa029925d32bc28c66c85ba785a3a8058d5a132586e0cc12dbfe130511febc6",
+      "calendar": "6f225c1120607759eb3e8228f107ab5682b4f9b188fb1c149ab2b2fc53d5817c",
+      "symbols": "c3b9261f75fba92edbf7e13b7268b8fb5e5cbfc053c18ca3c2a838113de6ef08",
+      "climate": "64540e0c1871c65e274de359f8c814f67e7a70f8bab346c97f656078348fe259",
+      "holiday": "a1ae88f9cbadac6bd9292431a790c832ff294af443c621c5f92dc62668fd4057",
+      "raw_open": "cd5f151d251a7ab72c41e56c3adc675cd20aba4a86c5ffd35628992ecf9b6250"
+    },
+    "old": {
+      "price_wire": "cfcde43f9b5904ff2c72d56a98fed07e49497e046779e0e8935c8163dd4545ba",
+      "calendar": "61021bb74a3d949d2bd4d5e3808aba14bccd3ec8dd12d2684a684a6945d9a2b3",
+      "symbols": "7781e3494bd58240f4e9f36775495c5d46dd59f52db6b9d058c929a12bf9493b",
+      "climate": "22a19ebd39a8818b76ac878609aec7f902e575242768659583697b82874be445",
+      "holiday": "ea5c499a831206ffbc101da283a8a00737978a477f25c8d3c9eafe14e8011868",
+      "raw_open": "b06378dd41c1e73839278e15fe22de84832fc32fea8e690a3eb0ddac6f1b3e63"
+    },
+    "reserved": {
+      "price_wire": "ed20acce0447237930a16202ec3347d218ed4b8ad252b41081d1e677a9e3ca25",
+      "calendar": "577ec2f0369bea66fa8d4644b709a42df0ccf2d5ed429e72abca231f8858bd7b",
+      "symbols": "df526037b611b333637a848dbe0c6444d2c7a55dc23560e89fe5c7c52b59f5df",
+      "climate": "d55a2a714e716f41ea28dd41861c6c3f2392465250e57c98da4e0df2b8b2081d",
+      "holiday": "386cd1a139c9b0e48bc4aea98ae3cc05537d7a6d9621acd0d3a81e17454d37f7",
+      "raw_open": "68dd2e8d4bfc977d68cc935a3a1eaf6a474511944c768b7ddebb0e345375ac0e"
+    },
+    "lifetime": {
+      "price_wire": "52c2b03e5c8395eeaaece2eb2e01bc7a90d6942fee13efd8dd665916cd063ce6",
+      "calendar": "56b2ad387f209d7e82d68628e3c7851db6f4b739b2deb53d34449707ae4c4ecd",
+      "symbols": "c3b9261f75fba92edbf7e13b7268b8fb5e5cbfc053c18ca3c2a838113de6ef08",
+      "climate": "b9017f5bd5a727e6889f6248106d4e67ae3cc09210163ae4c54da166dec95bf9",
+      "holiday": "5b642ef449afb50a2a16955d344cf3f06f749c61f42092da96dbf2c8280836e6",
+      "raw_open": "e76e31ea30087416009a18ab2dca5fff213dbc51e689572bcd955be54e838b14"
+    }
+  },
+  "checks": {
+    "prefixes": {
+      "trailing_clocks_checked": 6
+    },
+    "ledger_checks": {
+      "market_dates": 85,
+      "portfolios": 1368,
+      "max_nav_dd_weight_error": 4.884981308350689e-15,
+      "by_family": {
+        "depth": [
+          360,
+          4.884981308350689e-15
+        ],
+        "failure": [
+          288,
+          4.884981308350689e-15
+        ],
+        "final": [
+          720,
+          4.884981308350689e-15
+        ]
+      }
+    },
+    "bound_checks": {
+      "enumerated": 42,
+      "max_error": 8.881784197001252e-15,
+      "real_paths": 6,
+      "max_log_error": 4.440892098500626e-16
+    },
+    "matched_dates_check": {
+      "seeds": 48,
+      "events_per_seed": 79,
+      "prefixes": 5,
+      "min_buffer": 5,
+      "max_buffer": 10
+    }
+  },
+  "source_cpp": {
+    "book.cpp": "11422cb31e26e19afb0bdf07767dd68f7a5b069f9b80d661a42bedf9368d7afd",
+    "bound.cpp": "b7a89eb2507064dda0523a1ee91c802ca1b8cde9bba480ab230a86d0b01a6496"
+  },
+  "wallet": "951a369058a33364b7978ad2deee4408657de0d587d3d61f85e174796bcdd61e",
+  "table_hashes": {
+    "account_placebo.csv": "1dbdd290d7938696208dc1be02bd4d11f55aeee0731098f0267f115fe90ca259",
+    "annual_paired.csv": "dbeddab5d1494a03f4425f6a167052159acc66fb96ab931ef6387706664380b2",
+    "bound_examples.csv": "248011bd6d9d5d9fd4cfda74365b5658b659a0eb95bad0b4c0ce6a3a21aecadb",
+    "capital.csv": "561907daa5be022e8d254f61e2c0c6c15eb89b9109836967eddd2a314dfa55c1",
+    "combined_friction.csv": "ed9af6c82cf2469a30197883a6236d96c106fdc457a008b0a1f88a041cf95acb",
+    "common_names.csv": "cf9791b6100f1dd0b2b674db78c221d85739ee22f81e8df9f193ea813e2ef196",
+    "depth_dates.csv": "c837e15b4daf2f95a32f17842a1c7e31fdcd97321be1409e325c8e27d93f5f47",
+    "depth_omissions.csv": "416a4c0f141aad97460f2622926065e540b6988efebe44b8b7134de504906299",
+    "depth_results.csv": "baaa3a8d2b20b712b9c2258ba27f78b5ee24778c862ea8ab4141c070e9cfe1cb",
+    "depth_years.csv": "023428bbde63c815ace5b136e751906e6a6d22b96c17a3d11b4a4d52f4e9e4df",
+    "event_dates.csv": "92624eecc145a7e9422c03d0885d3f9277469417364f983bca097878dbc59a68",
+    "example_trades.csv": "6eb162b1c9f576438a406029d0f01e57568ec0a78e7c26071ea521ab0a12d416",
+    "examples.csv": "2801bb4604980f846432c167a022dc9df401d9f248b69df76bfbb05a1107bc03",
+    "failure_example_trades.csv": "ef543f4e1249422ab7a756ea27d5cbbedda9fa07a12d788a42b075bdeec85368",
+    "failure_omissions.csv": "6ee24924d2e0374c64882381ba1d89ca4436c94e865593d0c42a90e1c2b5ab0e",
+    "failure_results.csv": "3c28f81f8540e7d9aef7e8a3cc9fa66c01b7b4512aa5aa348e056d4260c90628",
+    "failure_years.csv": "51a146491f710bc3a28f44de0cddd585da5c8c1d5b40d6b25714a988d4a1783b",
+    "final_example_trades.csv": "dee897929bc7dde1f0776475ae93dee94d3df885b3da340467ac606a3e710e23",
+    "final_omissions.csv": "7380979205fcec21699bdff8f0798e1425a0e3c28f00e7b7211b261eb6df1b3c",
+    "final_results.csv": "b6a55e23209ca3633a253c4a533877a1bde6fa13de21659fb6556dead572929a",
+    "final_years.csv": "a80986bd036ddb3add483284770ee8b8a8e14922283902b6744735749512dffe",
+    "gate_dates.csv": "1293bdf23a49c5b3850b6b6108bfae7ae54a2a4dfeaf6a487046b43a9caaf500",
+    "gate_results.csv": "70b017f6737568979a930c574ae522490c73a4a43e55faba50cca713578797df",
+    "lot_omissions.csv": "12c4371dcb6dc422dd9daa24ee42387e24493d7ee38b952b79431cb137ca59d2",
+    "lot_years.csv": "721d3a40d5a4ae44c73aefbb409564f3e0726aa689c60738da019d283a697dfc",
+    "market_events.csv": "199020d3b66f917106fb5309a3620fadd8843d30e83110c2667042e4fcc26e55",
+    "null_summary.csv": "3281bec25eb955df9331e5e1161a65e2db2e2f5e17d4d452fc39c03002d42506",
+    "omissions.csv": "031e77b06b6c0dd42a2a3e5bb79b5f607e8d9a49a04efb47fa1fb79e63f23a89",
+    "opportunity_bounds.csv": "0f20b183b65f7bcf2f1480782cf47884dab2408ac89d4ffa006aa1d35c6e81a9",
+    "paired.csv": "0075250cf71207f0dca444457af65579757b0d4b9fa78f90751d58d3b298eddb",
+    "placebo.csv": "d0d97989a9296ab8be2b07d85808c403e92cb43cc40d7ec8ab52ea53f47aed69",
+    "range_dates.csv": "29b88abccee5988388acd43d33ab46e606d68a0953a7a3dd8fab1ecbbaf1571f",
+    "range_omissions.csv": "ddde6606a3d8d71664df383d312e7cd14c58e69f1a9c44441ca4a20c909f6788",
+    "range_results.csv": "abb2703065e781d25c6c883995479d356fedb4213f4f294e3d0fa9a6ed1ab5ee",
+    "range_years.csv": "c40215d088039394e4ec14597d8159090923e1963fb2adb2ffa7b5d57a7d34a8",
+    "results.csv": "0c65a137bdb94180b9fadb2000ea27f291dd2c66c07f2a5d3848e0071b62cf8b",
+    "risk_summary.csv": "2118441fb2b1090da156b86d3a985502b48e6cce62dca9d8bb9dbad66d6ba130",
+    "successor_check.csv": "4b23821e49d5506062502356aed1e0e1a018f6f75c4de106f7ee7a22c1c92357",
+    "transfer_sensitivity.csv": "d498e58f12f89151927e17d3cde5710142361871d40adf5f830970cebd1ab40b",
+    "year_blocks.csv": "95ddf4dae6de84c075de5d6972adf19d7444a7d43d182533e003ec02b857bb8e",
+    "years.csv": "7ad4c5bdfa34e6ffab2dea48dbf697f3bea258c99060f76a63587d70575c4f7b"
+  }
+}

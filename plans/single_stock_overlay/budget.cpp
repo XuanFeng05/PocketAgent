@@ -110,8 +110,9 @@ struct Wallet {
       throw std::runtime_error("overdrawn");
   }
   void step(int t, bool ready, int action, bool panic, const Bar &b,
-            double prev, double mark, double w, int mode, double raw, int lot) {
-    double rate = mode == 1 ? .002 : .001;
+            double prev, double mark, double w, int mode, double raw, int lot,
+            double extraFeeRate = 0.) {
+    double rate = (mode == 1 ? .002 : .001) + extraFeeRate;
     bool lots = mode == 3;
     bool valid = b.volume > 0 && std::isfinite(b.close), was = units > 0;
     bool flat =

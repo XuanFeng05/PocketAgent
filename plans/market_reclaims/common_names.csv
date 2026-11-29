@@ -1,0 +1,9 @@
+﻿periods,rule,n,every_positive,every_joint
+early/main,base_filtered,2262,2134,1.0
+early/main,confirm_filtered,2262,2117,0.0
+old/early/main,base_filtered,1061,959,0.0
+old/early/main,confirm_filtered,1061,966,0.0
+reserved/old/early/main,base_filtered,322,288,0.0
+reserved/old/early/main,confirm_filtered,322,268,0.0
+reserved/old/early/main/extension,base_filtered,296,190,
+reserved/old/early/main/extension,confirm_filtered,296,131,

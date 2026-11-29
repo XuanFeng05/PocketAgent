@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-11-27",
+  "first_eligible": "after 2026-11-27 close",
+  "primary": "existing low-volatility rank / weekly MACD / 5% initial-cost stop",
+  "shadow_only": "frozen linear rank; maintain separate account on future data",
+  "features": [
+    "weekly_ema13_slope",
+    "weekly_ema26_slope",
+    "ema26_distance",
+    "efi2_change",
+    "volatility",
+    "amount_ratio",
+    "quarter_rank"
+  ],
+  "coef": [
+    0.0017127351018431315,
+    0.0002688615291089971,
+    -0.0021738547994292036,
+    0.0016382098424652654,
+    -0.0022282304351376597,
+    0.00034907649624197305,
+    -0.0008697858195481987
+  ],
+  "scale": [
+    0.0035985639420144703,
+    0.002629194323475389,
+    0.7025622279224438,
+    1.168843087545453,
+    0.002888902279063133,
+    0.12829743720110295,
+    0.2241968218637855
+  ],
+  "mean": [
+    -1.0852609636695723e-20,
+    3.2417208205953155e-21,
+    5.149960319306146e-19,
+    6.532318089225164e-18,
+    1.2281977735187355e-20,
+    -2.439454888092385e-19,
+    -6.505213034913027e-19
+  ],
+  "closed_events": 2474,
+  "comparison": "same top 20, fresh MACD crosses, 5 positions, one new buy per week, both accounts start cash, same 10bps per side",
+  "checkpoint": "first 30 actionable conflicts or 12 months: record counts, compare paired closed outcomes, equity and drawdown; mark unresolved labels",
+  "dated_input": "46dcf9005e7ad553eb0372f282055e10fabd72adc0977bd8d6d164d77313719e"
+}

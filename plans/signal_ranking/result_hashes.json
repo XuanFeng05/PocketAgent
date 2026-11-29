@@ -1,0 +1,17 @@
+{
+  "account_results.csv": "64d24ac141a7a6cfffc27e0d3d23e1347f315bcfc90a30f86e1499f78de7d14d",
+  "account_uncertainty.csv": "e010b44216df1d24e6e8f7f1107801da27fb3b9809e5da12e2e1e3eea4945e51",
+  "annual_results.csv": "756f71aa81283933b5c1a0889dc3d43b7d130f88b2c5a2d0870a3e5b33359417",
+  "attribution_summary.csv": "25636025d83f18f29391ae546bdac5c7b57ce78a5d2aa6264cec8675e245ea15",
+  "calibration.csv": "93c42e568835961203f190c498b4469e940226728f1d3b797cd683d9833ae853",
+  "coefficients.csv": "0fc69e8ed05ac9918c8194d4e430f6b20599adc67565c75884a1411ac72adbb9",
+  "followup_fits.csv": "75258e25490b0fd0655a0a0d5f675fa40def15a9075f6ee04ebd598c80adfa70",
+  "opportunities.csv": "c89bdfbde28b69330d7c3b6444f66ed5209e41138feb108043092e2861b480cf",
+  "paired_returns.csv": "fb19454eef69965a722b36a44872d614d71585732aa3fb635a9caa31296992ee",
+  "transfer_accounts.csv": "de06269e89a1fe4db8e06a6a3f19c322da4715e9c1260f7590e3133341acccd7",
+  "transfer_tests.csv": "4d6c1d7c94ffbdcd5caed8fb56b0e2883eda5bbc51b86c45dd51f806960a18ef",
+  "transfer_training.csv": "d7559ba8d0e073bccaf562c94654489749f7afbe5581bd47ff39de80069d88ee",
+  "checks.json": "ff883ade1e1ebf7c09d0e08ff84621f1cc0793332b90497f9dfbea44ef17e6d6",
+  "transfer_checks.json": "1a7cb838caf160051fd5f123d09b6da0ccd52e3d600d360a8b16dda39419dac5",
+  "forward_freeze.json": "4cb0ffcbaf605745b0e23d5c0821db47147d99c15d1923562d1f589b6b7a721b"
+}

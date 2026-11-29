@@ -1,0 +1,145 @@
+{
+  "independent_weight_error": 1.491862189340054e-16,
+  "labels": {
+    "long_ma": {
+      "rows": 2064,
+      "closed": 2048,
+      "error": 0.0
+    },
+    "dual_ma": {
+      "rows": 2006,
+      "closed": 1996,
+      "error": 0.0
+    },
+    "macd": {
+      "rows": 2480,
+      "closed": 2474,
+      "error": 0.0
+    },
+    "short_ma": {
+      "rows": 5553,
+      "closed": 5542,
+      "error": 0.0
+    },
+    "boll": {
+      "rows": 1549,
+      "closed": 1525,
+      "error": 0.0
+    },
+    "kdj": {
+      "rows": 5485,
+      "closed": 5477,
+      "error": 0.0
+    }
+  },
+  "accounts": [
+    {
+      "rule": "long_ma",
+      "run": "continuous",
+      "books": 14,
+      "daily": 33656,
+      "fills": 12917,
+      "independent_funded_labels": 2188,
+      "max_rmb_error": 1.6152625903487206e-09
+    },
+    {
+      "rule": "long_ma",
+      "run": "main",
+      "books": 14,
+      "daily": 16618,
+      "fills": 6533,
+      "independent_funded_labels": 1106,
+      "max_rmb_error": 1.367880031466484e-09
+    },
+    {
+      "rule": "dual_ma",
+      "run": "continuous",
+      "books": 14,
+      "daily": 33656,
+      "fills": 11312,
+      "independent_funded_labels": 1890,
+      "max_rmb_error": 1.8335413187742233e-09
+    },
+    {
+      "rule": "dual_ma",
+      "run": "main",
+      "books": 14,
+      "daily": 16618,
+      "fills": 5646,
+      "independent_funded_labels": 942,
+      "max_rmb_error": 1.0040821507573128e-09
+    },
+    {
+      "rule": "macd",
+      "run": "continuous",
+      "books": 14,
+      "daily": 33656,
+      "fills": 13127,
+      "independent_funded_labels": 2359,
+      "max_rmb_error": 2.2992026060819626e-09
+    },
+    {
+      "rule": "macd",
+      "run": "main",
+      "books": 14,
+      "daily": 16618,
+      "fills": 6615,
+      "independent_funded_labels": 1179,
+      "max_rmb_error": 1.8044374883174896e-09
+    },
+    {
+      "rule": "short_ma",
+      "run": "continuous",
+      "books": 14,
+      "daily": 33656,
+      "fills": 18650,
+      "independent_funded_labels": 4371,
+      "max_rmb_error": 3.754394128918648e-09
+    },
+    {
+      "rule": "short_ma",
+      "run": "main",
+      "books": 14,
+      "daily": 16618,
+      "fills": 9320,
+      "independent_funded_labels": 2196,
+      "max_rmb_error": 2.2992026060819626e-09
+    },
+    {
+      "rule": "boll",
+      "run": "continuous",
+      "books": 14,
+      "daily": 33656,
+      "fills": 6760,
+      "independent_funded_labels": 1034,
+      "max_rmb_error": 9.167706593871117e-10
+    },
+    {
+      "rule": "boll",
+      "run": "main",
+      "books": 14,
+      "daily": 16618,
+      "fills": 3538,
+      "independent_funded_labels": 529,
+      "max_rmb_error": 8.731149137020111e-10
+    },
+    {
+      "rule": "kdj",
+      "run": "continuous",
+      "books": 14,
+      "daily": 33656,
+      "fills": 18444,
+      "independent_funded_labels": 4300,
+      "max_rmb_error": 1.6589183360338211e-09
+    },
+    {
+      "rule": "kdj",
+      "run": "main",
+      "books": 14,
+      "daily": 16618,
+      "fills": 9222,
+      "independent_funded_labels": 2189,
+      "max_rmb_error": 1.2223608791828156e-09
+    }
+  ]
+}

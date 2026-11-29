@@ -1,0 +1,50 @@
+{
+  "label_rows": 12251,
+  "independent_closed_labels": 12206,
+  "label_error": 0.0,
+  "prefix_tests": [
+    {
+      "cutoff": "2021-07-14",
+      "scored_rows": 843,
+      "raw_feature_rows": 50,
+      "purged": 50
+    },
+    {
+      "cutoff": "2024-07-17",
+      "scored_rows": 1429,
+      "raw_feature_rows": 50,
+      "purged": 90
+    },
+    {
+      "cutoff": "2025-12-31",
+      "scored_rows": 1716,
+      "raw_feature_rows": 50,
+      "purged": 59
+    }
+  ],
+  "prior_nav_matches": 1187,
+  "prior_fill_matches": 427,
+  "ledgers": {
+    "main": {
+      "books": 76,
+      "daily": 90212,
+      "fills": 33255,
+      "independent_funded_labels": 10202,
+      "max_rmb_error": 2.0227162167429924e-09
+    },
+    "continuous": {
+      "books": 76,
+      "daily": 182704,
+      "fills": 65697,
+      "independent_funded_labels": 20172,
+      "max_rmb_error": 2.3283064365386963e-09
+    }
+  },
+  "protocol": "854c104e34ed13569f99ac33710ba4a8be9cc78c1de4417b18b69c00b6d57ba1",
+  "inputs": {
+    "sessions.txt": "d21b895dd1dfe9b61a9eee7372c45105ab616d57b27ca7f514f7a494c048db08",
+    "full_signals.bin": "858a22e342f30683ad5bb7dc8de44cdad82c24082d4eb3db099ec8c4be16ec5e",
+    "features.parquet": "ae317f9ffbb0dcb176e9218b5cddaeb430ceff745a2ef18dc3c83de064cc41b5",
+    "amount.npy": "0af6c82ce37abac37eb72474061c8597e322b1647323289becbd52d89432d01b"
+  }
+}

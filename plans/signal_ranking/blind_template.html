@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>同日买点盲选 · PocketAgent</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#182b29;font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:32px 24px 60px}header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(26px,4vw,44px);line-height:1.2;margin:0}p{margin:10px 0 18px;color:#425450}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}article{background:#fff;border:1px solid #c8d3cc;border-radius:12px;padding:16px}article.chosen{outline:3px solid #027966}h2{font-size:18px;margin:0}canvas{width:100%;height:158px;display:block;margin:10px 0}dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 14px}dt{font-size:12px;color:#51645c}dd{font-size:15px;font-weight:600;margin:0}button,textarea{font:inherit}button{border:1px solid #a0b5aa;background:#fff;color:#18332b;border-radius:7px;padding:7px 14px;cursor:pointer}button.active{background:#096958;border-color:#096958;color:white}button:disabled{opacity:.45;cursor:default}label{display:block;margin:18px 0 5px}textarea{border:1px solid #a0b5aa;border-radius:7px;width:100%;padding:8px;min-height:60px}nav{margin:14px 0}#progress,#saved{font-size:14px;color:#486155}button:focus-visible,textarea:focus-visible{outline:3px solid #a85d16}
+</style><main><header><h1>同日买点盲选</h1><button id="export">导出已选答案</button></header>
+<p>每组来自同一天的 MACD 买点。图中为信号收盘前最近 80 根日 K（含当日），首根收盘归一为 100，同组纵轴相同。红涨绿跌。五个仓位、每周最多新买一次，卖法与止损固定。</p>
+<nav><b id="progress"></b><span><button id="prev">上一组</button> <button id="next">下一组</button></span></nav><section id="grid"></section>
+<div class="bar" style="margin-top:16px"><span><button id="cash">这次等一等</button> <button id="unsure">看不清，跳过</button></span><span id="saved" role="status"></span></div>
+<label for="reason">判断理由（选填）</label><textarea id="reason" placeholder="哪一处走势影响了你的选择？"></textarea></main>
+<script>
+const deck=__DECK__,version="__VERSION__",storage="pocketagent-blind-"+version;
+let idx=0,answers={},available=true;
+try{const obj=JSON.parse(localStorage.getItem(storage)||"{}");answers=obj.answers||{};idx=Math.max(0,Math.min(deck.length-1,Number(obj.index)||0));}catch(e){available=false;}
+const el=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(storage,JSON.stringify({index:idx,answers}));}catch(e){available=false;}el("saved").textContent=available?"已在本机保存":"请导出答案保存";}
+function choice(pick){const id=deck[idx].id;answers[id]={pick,reason:el("reason").value};save();render();}
+function chart(canvas,bars,hi,lo){const width=Math.max(250,canvas.clientWidth),height=158,dpr=window.devicePixelRatio||1;canvas.width=width*dpr;canvas.height=height*dpr;const c=canvas.getContext("2d");c.scale(dpr,dpr);
+const y=v=>8+(hi-v)*132/(hi-lo||1),dx=(width-35)/bars.length;c.font="10px sans-serif";c.fillStyle="#597065";
+for(const v of [hi,(hi+lo)/2,lo]){c.fillText(v.toFixed(0),width-28,y(v)+3);c.strokeStyle="#e1e9e2";c.beginPath();c.moveTo(0,y(v));c.lineTo(width-34,y(v));c.stroke();}
+bars.forEach(([o,h,l,cl],i)=>{let x=(i+.5)*dx;let color=cl>=o?"#ae4138":"#087463";c.strokeStyle=c.fillStyle=color;c.beginPath();c.moveTo(x,y(h));c.lineTo(x,y(l));c.stroke();c.fillRect(x-dx*.33,Math.min(y(o),y(cl)),Math.max(1,dx*.66),Math.max(1,Math.abs(y(o)-y(cl))));});}
+function render(){const item=deck[idx],a=answers[item.id]||{};el("grid").replaceChildren();el("progress").textContent="第 "+(idx+1)+" / "+deck.length+" 组 · 已选 "+Object.keys(answers).length;
+const allBars=item.choices.flatMap(v=>v.bars),hi=Math.max(...allBars.map(b=>b[1])),lo=Math.min(...allBars.map(b=>b[2]));
+for(const v of item.choices){let card=document.createElement("article");card.className=a.pick===v.id?"chosen":"";card.innerHTML="<h2>候选 "+v.id+"</h2><canvas aria-label='近80根日K'></canvas><dl></dl><button></button>";let dl=card.querySelector("dl");for(const [key,val] of [["20 日波动",v.vol+"%"],["距 EMA26",v.distance+" ATR"],["周 EMA13 斜率",v.slope+"%"],["EFI2 归一化变化",v.efi]]){let d=document.createElement("div"),t=document.createElement("dt"),b=document.createElement("dd");t.textContent=key;b.textContent=val;d.append(t,b);dl.append(d);}
+let btn=card.querySelector("button");btn.textContent="选择 "+v.id;btn.setAttribute("aria-pressed",String(a.pick===v.id));btn.className=a.pick===v.id?"active":"";btn.onclick=()=>choice(v.id);el("grid").append(card);chart(card.querySelector("canvas"),v.bars,hi,lo);}
+for(const k of ["cash","unsure"]){el(k).className=a.pick===k?"active":"";el(k).onclick=()=>choice(k);}
+el("reason").value=a.reason||"";el("prev").disabled=idx===0;el("next").disabled=idx===deck.length-1;el("export").disabled=!Object.keys(answers).length;}
+function jump(n){idx+=n;save();render();}
+el("prev").onclick=()=>jump(-1);el("next").onclick=()=>jump(1);
+el("reason").oninput=()=>{let a=answers[deck[idx].id];if(a){a.reason=el("reason").value;save();}};
+el("export").onclick=()=>{let link=document.createElement("a");link.href=URL.createObjectURL(new Blob([JSON.stringify({version,answers},null,2)],{type:"application/json"}));link.download="pocketagent-blind-answers.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);};render();
+</script></html>

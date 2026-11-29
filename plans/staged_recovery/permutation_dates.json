@@ -1,0 +1,26 @@
+{
+  "reserved": {
+    "events": 12,
+    "different": 18
+  },
+  "old": {
+    "events": 32,
+    "different": 48
+  },
+  "early": {
+    "events": 17,
+    "different": 45
+  },
+  "main": {
+    "events": 3,
+    "different": 2
+  },
+  "extension": {
+    "events": 4,
+    "different": 12
+  },
+  "lifetime": {
+    "events": 68,
+    "different": 48
+  }
+}

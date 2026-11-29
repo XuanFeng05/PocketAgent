@@ -1,0 +1,9 @@
+{
+  "cases": {
+    "staged": 720,
+    "weighted": 270,
+    "freq": 720,
+    "guard": 585
+  },
+  "maximum_nav_dd_weight_error": 5.329070518200751e-15
+}

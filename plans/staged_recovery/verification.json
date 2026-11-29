@@ -1,0 +1,157 @@
+{
+  "source_universe": "fd39a0135b0018978971f79e12a0adb8609a39b198531f4ff1088e5f2f092c7d",
+  "inputs": {
+    "main": {
+      "price_wire": "dfa029925d32bc28c66c85ba785a3a8058d5a132586e0cc12dbfe130511febc6",
+      "symbols": "c3b9261f75fba92edbf7e13b7268b8fb5e5cbfc053c18ca3c2a838113de6ef08",
+      "calendar": "6f225c1120607759eb3e8228f107ab5682b4f9b188fb1c149ab2b2fc53d5817c",
+      "climate": "64540e0c1871c65e274de359f8c814f67e7a70f8bab346c97f656078348fe259",
+      "raw_open": "cd5f151d251a7ab72c41e56c3adc675cd20aba4a86c5ffd35628992ecf9b6250",
+      "buy_sell_clock": "d744358f895af5af69cc5a0c046817723292c9f26baa24d809b647a1cbf9f415",
+      "history": "ec20d8a030a1156b7aebb1c50de9840c09dadc042b3c2ca67737e95e25a2452d",
+      "freq": "7277bf7304c88ac8cf2de184b0bf582a053ade4c420d48a69b0df6216b472284",
+      "cls": "9d77a5e8c6e6b0f63e9266892d5eed021be3db6b891de044452cc295a5a326c4",
+      "spring": "b6963b900d7fed121cba6e49e2390b85679108724a9caa5ad27bf5e90be4acc4"
+    },
+    "old": {
+      "price_wire": "cfcde43f9b5904ff2c72d56a98fed07e49497e046779e0e8935c8163dd4545ba",
+      "symbols": "7781e3494bd58240f4e9f36775495c5d46dd59f52db6b9d058c929a12bf9493b",
+      "calendar": "61021bb74a3d949d2bd4d5e3808aba14bccd3ec8dd12d2684a684a6945d9a2b3",
+      "climate": "22a19ebd39a8818b76ac878609aec7f902e575242768659583697b82874be445",
+      "raw_open": "b06378dd41c1e73839278e15fe22de84832fc32fea8e690a3eb0ddac6f1b3e63",
+      "buy_sell_clock": "2cf7f9ac42738d553fb5512953904b4f9187c5bed97636659ef61826a4b83071",
+      "history": "18dd67b98b24820bf417e60cc5eb03cc90ca34a7d22b490af6c346817f191391",
+      "freq": "ce096fb9b291cd01751b9caec107e11f325bce876430993e57b4bfcd88eeb169",
+      "cls": "340c301b4c5477f8a7a03f52aa60aef2b28f1353c019643c6f638ab1f4343112",
+      "spring": "476624c644d52915bad409c4fe6c15e4ef9909274cbdfe9edab4761dda205fdc"
+    },
+    "reserved": {
+      "price_wire": "ed20acce0447237930a16202ec3347d218ed4b8ad252b41081d1e677a9e3ca25",
+      "symbols": "df526037b611b333637a848dbe0c6444d2c7a55dc23560e89fe5c7c52b59f5df",
+      "calendar": "577ec2f0369bea66fa8d4644b709a42df0ccf2d5ed429e72abca231f8858bd7b",
+      "climate": "d55a2a714e716f41ea28dd41861c6c3f2392465250e57c98da4e0df2b8b2081d",
+      "raw_open": "68dd2e8d4bfc977d68cc935a3a1eaf6a474511944c768b7ddebb0e345375ac0e",
+      "buy_sell_clock": "98a597cd00a8ecac83eeb24aa197914e7bb632750b343147258ce9be6eb7afff",
+      "history": "989f48fdd27db6fc967bc4a36d852a196e4c6330cbe4a141721aaafd925c3d85",
+      "freq": "ea481bafb221168842e916ba8b465244cf0d373144f4d766aaf3f7160048ae2b",
+      "cls": "3198d9f58a253ac66f9b0146f02bbe6dc05d2dd94551bce7bcca8cb9de5448a3",
+      "spring": "c5748acb7c5ba0e8128896a37aae4d881ea3c13ca909d776fcf81f47bed6243a"
+    },
+    "lifetime": {
+      "price_wire": "52c2b03e5c8395eeaaece2eb2e01bc7a90d6942fee13efd8dd665916cd063ce6",
+      "symbols": "c3b9261f75fba92edbf7e13b7268b8fb5e5cbfc053c18ca3c2a838113de6ef08",
+      "calendar": "56b2ad387f209d7e82d68628e3c7851db6f4b739b2deb53d34449707ae4c4ecd",
+      "climate": "b9017f5bd5a727e6889f6248106d4e67ae3cc09210163ae4c54da166dec95bf9",
+      "raw_open": "e76e31ea30087416009a18ab2dca5fff213dbc51e689572bcd955be54e838b14",
+      "buy_sell_clock": "d883a172080c089d748b3d943468b03a2659109a4d6f0332f12b17d2fc588d53",
+      "history": "4b927564065781f3904529f698605399fe9ca27f3d73461a8c4d45650bde5c19",
+      "freq": "d64d967212194b52dff558a5cc88fa7f74cb7047d7b51e926dfaabe4d187f714",
+      "cls": "fed83bbc614eb2774673e81c71fe357ed0b143f1be29831388ff4fb4d183a4c3",
+      "spring": "9ecb1627d1381098fe42296956e725de8028f4ffd4bff595bf3d3a5751677d3c"
+    }
+  },
+  "independent": {
+    "ledger_checks": {
+      "cases": {
+        "staged": 720,
+        "weighted": 270,
+        "freq": 720,
+        "guard": 585
+      },
+      "maximum_nav_dd_weight_error": 5.329070518200751e-15
+    },
+    "extra_checks": {
+      "cluster_and_spring_accounts": 680,
+      "account_error": 5.329070518200751e-15,
+      "asof_weight_values": 124146,
+      "weight_rounding_max": 4.8563422072822604e-05,
+      "locked_new_tranche_cases": 10,
+      "synthetic_max_error": 6.661338147750939e-16
+    },
+    "paper_checks": {
+      "standalone_stock_outcomes": 120,
+      "max_error": 4.440892098500626e-16,
+      "pooled_rows": 15,
+      "max_summary_error": 1.1102230246251565e-16,
+      "future_mask_checks": 30
+    },
+    "permutation_dates": {
+      "reserved": {
+        "events": 12,
+        "different": 18
+      },
+      "old": {
+        "events": 32,
+        "different": 48
+      },
+      "early": {
+        "events": 17,
+        "different": 45
+      },
+      "main": {
+        "events": 3,
+        "different": 2
+      },
+      "extension": {
+        "events": 4,
+        "different": 12
+      },
+      "lifetime": {
+        "events": 68,
+        "different": 48
+      }
+    }
+  },
+  "wallet_source": "951a369058a33364b7978ad2deee4408657de0d587d3d61f85e174796bcdd61e",
+  "policies": "82962df41521cd5628aff0bcab631709169b6cf7d41905ad3b587daec09acbcf",
+  "paper_guard": "da4581fee617635d94cd2c6bfb6af89c3f9de8b6ea35123ee8ecf9a7428a1089",
+  "table_hashes": {
+    "annual.csv": "8a5cfcc4f6d7f5f789ed6b4231f5a34a86d568d80aa67f4a658ca5e54b12806b",
+    "annual_pairs.csv": "b22fa2f32aa99a91009719ecfd5465bb285762d9577ef19d43d44f7e542c6591",
+    "candidate_drawdowns.csv": "5378583e4414a173c2e82ada047bc7bf4bc44cd87d705e6fa3ac6b90090b3317",
+    "candidate_troughs.csv": "371d6526549dc472c06a3b35299c21b7ad6ca6cbaa325ee65ea4aa2fc02d8750",
+    "candidates.csv": "c5b1c98c4091b7c3b11b813de3c3698a6b692e1d52037539693a3065e1cb3c5b",
+    "capital.csv": "5195e6b501ac11fca37f9fdfd217d46ad549f63ac91d45625b3b76e6bf620194",
+    "cluster_capital.csv": "00b61c451156dcde520ebf80d9a7377441d840148397625890116651bf206771",
+    "cluster_dates.csv": "764bc45d5e0e73bbc23997eaa6bc43b86d91f89d501aaea82f7ec90448554c5c",
+    "cluster_omissions.csv": "ccd3b52596fa71e4419f77c8f058ef47f0e553b767a055f6488bd001b4998dcd",
+    "cluster_results.csv": "6041cf63b8c30fdc168a4d3c66334e1f027faa8d602c5f34302bc5d2542987c9",
+    "cluster_years.csv": "a48ad3c042267ccf7796e5a43b36a52924913ed470ffd7a96d2f9bd9785770e1",
+    "coverage_bounds.csv": "0a34f8eb52d2123d365d6461e28f599d1804b3d444b613c925fc44723a350356",
+    "drawdown_sources.csv": "0cd918890b7d8daff53958c7a3d6a6f2595b2ac1f3413ce5288cb18e3e566dff",
+    "event_history.csv": "018702b9a6aef4797ec55dda194303e81b486e1f4e3a2acbf47ca7f765fbf99f",
+    "examples.csv": "2ca164b9a9131ba95c724645ce42ac5044bc72af78a86ea2545eebe52580f982",
+    "frequency_capital.csv": "7e1ea28fef26bff9bacea461fe6a3e5227ac800f1ece7b70734201290dce6e05",
+    "frequency_dates.csv": "9927fda209dc50a6399fe731018eed5462cf364b54c664410358eb2724d466b2",
+    "frequency_omissions.csv": "49c947a386ea9e90de8dd86a5c4cee790cbe6ad862be9a8a9947519c3be50c4d",
+    "frequency_results.csv": "ce2ee8edf3f425d2f1de38b903eae74838f5b81243fd910702e61b3e929e0af4",
+    "frequency_years.csv": "803da0598086ac1cc2a6a78c017c98161d2e86aef14d5ba9eb4acc2443907c06",
+    "guard_capital.csv": "cef673d7ed7d9cc78b3bba0d096ece2780c885f47cd482afbdf7e2b62c92462d",
+    "guard_omissions.csv": "c8432e70ee7f7f9f4c8f6769928bc66048966bf6b9d1955d48dc36d92c34796d",
+    "guard_results.csv": "c43d0a093790960f92a202707ace75615b3e995bb40e06f52362124c3de98d83",
+    "guard_years.csv": "f57f337d1fcd133ccd3736ba44fc19bc6bec69ac87ed28f2422620e55ec5385a",
+    "joint_windows.csv": "bfe08887b62d6968b87745737a935ce35c86e86b96d1e8168e113e4c69e7ec8c",
+    "landmark_summary.csv": "5e22bd546cf3c5857cf40c8f19a3671b831cbde5c0d49ed022eeaf1aa377ce63",
+    "landmark_with_open_marks.csv": "bcb53c6390cc3c76653000a6f741e1194e13f07d58a595e148a37df4db92ed5f",
+    "matched_groups.csv": "29df78deca5782eb6d81e584650839fafcb64da9d3a71f220acf7049da366597",
+    "omissions.csv": "5f71081bbeba6e04d077216f3ddfa552425ab835ad9667716351d009afbcf38d",
+    "paired.csv": "19b33bd75f5537ca9ecc89d7f2850f1ef7cbc21f6690183092dd8af969165a77",
+    "pauses.csv": "60c6399d628e94805049631fb5c99b4d9c82342234aa2483dc1be5f5a5a5162b",
+    "permutation_results.csv": "b1a0007496e0dcaab56b5fe91f3b96094662d8a8dbf53cc3301d83589f727159",
+    "permutation_summary.csv": "669a60fe3d9c9dcaa253e671e136f2f0599f1ae432f446a211057ca7ab7e2035",
+    "results.csv": "45a43e7923f93e10a63d6c887e6af0ebdba40b317665ea7b41e64ed5770a0a90",
+    "spring_capital.csv": "2005af9993769b00431a64d16a79a7c90d945ac909009490c1bbdc0167f09b78",
+    "spring_omissions.csv": "8f5b5d3a9fa2e6f77049b87b655ba803406763a6ef7bff723a553bbc886a5c84",
+    "spring_results.csv": "815dd29172d07c560ea29bd96d538cf68154cd840f85910aa57c8e2d8eb130b0",
+    "spring_years.csv": "192d1b916119a3099be83a5faa1971db90b4075aeeb64c16a1905e58e2ceccf3",
+    "successor_effect.csv": "9d75f84111f3330db7b94fc2eb4a22b0aba0d8a908b821691351cdac9d31478d",
+    "transfer_sensitivity.csv": "ed8ebcec4aaa6bde4f6976c9ad8212551ccbbf2480caa8a00e224e56ee53718a",
+    "trough_years.csv": "8ec24686d88fd5fa1760bd0f7750464041d2def032832b2ed9154439815cee22",
+    "weight_dates.csv": "88d8176442ad15de3ce4bdb4a66c7e239aa5fbac73bc119abc7cfbeb69140a33",
+    "weighted_capital.csv": "91b0c3f9be9ca8bbc2298fe73af1945ad794c299ba32d5d5c854f84f979d1e74",
+    "weighted_omissions.csv": "b9830bbf801e1a50c33455fcd6ad169de388cea553993c9592150b8c5284d41a",
+    "weighted_results.csv": "55f3a7d02687e14e11af66f1f6f0effe29cf2804f0c2d7330203652c4541359b",
+    "weighted_years.csv": "9b37709264fe0a37da472213469b83756f29d777446c920ab65279abdd3deaee",
+    "year_blocks.csv": "aae3793050e8c7e7fc79256b8fb748babd9af1ad116b508a5c4714df185d058a"
+  }
+}

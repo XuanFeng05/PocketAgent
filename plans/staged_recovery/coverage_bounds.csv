@@ -1,0 +1,6 @@
+﻿period,n,tested,distinct_paths,best_label,best_single,any_with_hindsight
+reserved,396,115,97,freq_cluster63,3,3
+old,1226,115,102,freq_first126,23,56
+early,2346,115,100,spring_loss_condition,29,105
+main,4375,115,90,spring_l_exit,1651,2554
+lifetime,5563,115,102,spring_l_stock,353,878

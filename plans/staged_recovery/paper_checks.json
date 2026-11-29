@@ -1,0 +1,7 @@
+{
+  "standalone_stock_outcomes": 120,
+  "max_error": 4.440892098500626e-16,
+  "pooled_rows": 15,
+  "max_summary_error": 1.1102230246251565e-16,
+  "future_mask_checks": 30
+}

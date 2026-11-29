@@ -1,0 +1,12 @@
+{
+  "cases": {
+    "normal": 432,
+    "intra": 270,
+    "anchor": 162,
+    "spring": 297,
+    "regular": 108,
+    "follow": 81,
+    "spring_gap": 243
+  },
+  "max_error": 7.105427357601002e-15
+}

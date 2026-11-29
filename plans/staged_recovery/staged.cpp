@@ -361,6 +361,7 @@ struct Attribution {
     }
   }
 };
+#ifndef POCKETAGENT_STAGED_LIBRARY
 int main(int argc, char **argv) {
   if (argc != 11 && argc != 14 && argc != 15)
     return 1;
@@ -666,3 +667,4 @@ int main(int argc, char **argv) {
       }
   return out && log ? 0 : 6;
 }
+#endif

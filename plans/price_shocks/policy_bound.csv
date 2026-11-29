@@ -1,0 +1,6 @@
+﻿period,n,prior_labels,new_labels,best_single,best_label,prior_oracle,including_new_entry_oracle,all_oracle,without_intraday_proxy,increase
+reserved,396,115,204,3,earlier/freq_cluster63,3,4,4,4,1
+old,1226,115,204,23,earlier/freq_first126,56,62,68,68,12
+early,2346,115,204,30,regular_sell10/exit,105,145,168,162,63
+main,4375,115,204,1802,spring_gap_volume_narrow/exit,2554,2736,2824,2797,270
+lifetime,5563,115,204,379,spring_sell10half/exit,878,978,1002,985,124

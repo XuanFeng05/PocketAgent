@@ -1,0 +1,13 @@
+﻿period,reference,n,higher_return,lower_drawdown,both
+reserved,hold,396,285,396,285
+reserved,three_quarters,396,193,253,152
+old,hold,1226,624,1224,624
+old,three_quarters,1226,960,1147,921
+early,hold,2346,1557,2345,1557
+early,three_quarters,2346,1769,1691,1369
+main,hold,4375,3688,4375,3688
+main,three_quarters,4375,3043,3519,2575
+extension,hold,5048,4241,5046,4241
+extension,three_quarters,5048,1049,1805,876
+lifetime,hold,5563,4701,5528,4701
+lifetime,three_quarters,5563,4290,3859,3212

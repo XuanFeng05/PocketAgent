@@ -36,9 +36,10 @@ async function main() {
     for(let i=0;i<100;i++){if(await evalPage("document.getElementById('rows')?.children.length===6"))break;await wait(100);}
     assert.equal(await evalPage("byId('current').textContent"),"002290.SZ");
     const mainCell="byId('rows').children[3].children[1].textContent";
-    assert.equal(await evalPage(mainCell),"+89.11%");
-    assert.equal(await evalPage("byId('metric').value='1';show();"+mainCell),"8.60%");
-    assert.equal(await evalPage("byId('metric').value='0';byId('code').value='688599';show();"+mainCell),"-14.50%");
+    const [net,dd,loss]=process.argv.length===6?process.argv.slice(3):["+89.11%","8.60%","-14.50%"];
+    assert.equal(await evalPage(mainCell),net);
+    assert.equal(await evalPage("byId('metric').value='1';show();"+mainCell),dd);
+    assert.equal(await evalPage("byId('metric').value='0';byId('code').value='688599';show();"+mainCell),loss);
     assert.equal(await evalPage("byId('metric').value='2';show();byId('rows').children[4].children[1].textContent"),"—");
     assert.equal(await evalPage("byId('code').value='999999';show();byId('rows').children.length"),0);
     await send("Emulation.setDeviceMetricsOverride",{width:375,height:700,deviceScaleFactor:1,mobile:true});

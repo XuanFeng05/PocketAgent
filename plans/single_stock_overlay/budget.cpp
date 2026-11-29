@@ -178,6 +178,7 @@ struct Wallet {
     weightDays += nav > 0 ? units * mark / nav : 0;
   }
 };
+#ifndef POCKETAGENT_EVENT_WALLET_LIBRARY
 int main(int argc, char **argv) {
   if (argc != 9)
     return 1;
@@ -281,3 +282,4 @@ int main(int argc, char **argv) {
         }
   return out ? 0 : 5;
 }
+#endif

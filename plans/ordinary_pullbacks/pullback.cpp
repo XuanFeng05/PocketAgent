@@ -19,6 +19,8 @@ struct Setup {
   Signal signal;
   int days;
   bool limit = false, bracket = false;
+  double targetFraction = .06, stopFraction = .08;
+  bool strictTake = false;
 };
 const std::vector<Setup> setups = {
     {"turn5", Turn, 5},           {"shock5", Shock, 5},
@@ -184,18 +186,26 @@ void trade(Book &a, const Session &s, bool panic, bool signal,
   if (was && s.b.volume == -2)
     a.sell(0., s.fee);
   if (a.units && s.valid) {
-    const double stop = a.entry * (1. - .08), target = a.entry * (1. + .06);
-    if (a.force || (a.bracket && (s.b.open <= stop || s.b.open >= target))) {
+    const double stop =
+        a.entry * (1. - (a.kind == 2 ? .08 : rule.stopFraction));
+    const bool protectedEntry = a.kind == 2 || rule.stopFraction > 0;
+    const double target =
+        a.entry * (1. + (a.kind == 2 ? .06 : rule.targetFraction));
+    const bool hitTarget = rule.strictTake && a.kind != 2
+                               ? s.b.high > target * (1. + 1e-10)
+                               : s.b.high >= target;
+    if (a.force || (a.bracket && ((protectedEntry && s.b.open <= stop) ||
+                                  s.b.open >= target))) {
       if (!s.down)
         a.sell(s.b.open, s.fee);
-      else if (a.bracket && s.b.open <= stop)
+      else if (a.bracket && protectedEntry && s.b.open <= stop)
         a.force = true;
-    } else if (a.bracket && s.b.low <= stop) {
+    } else if (a.bracket && protectedEntry && s.b.low <= stop) {
       if (s.down)
         a.force = true;
       else
         a.sell(stop, s.fee);
-    } else if (a.bracket && s.b.high >= target && !s.down)
+    } else if (a.bracket && hitTarget && !s.down)
       a.sell(target, s.fee);
   }
   if (!was && !s.anchor && s.valid && !s.up && a.cash > 0 &&
@@ -210,7 +220,8 @@ void trade(Book &a, const Session &s, bool panic, bool signal,
     if (fill) {
       a.buy(px, s.fee, panic ? 2 : 3, panic ? 10 : rule.days,
             panic || rule.bracket);
-      if (a.bracket && s.b.low <= px * (1. - .08))
+      const double initialStop = panic ? .08 : rule.stopFraction;
+      if (a.bracket && initialStop > 0 && s.b.low <= px * (1. - initialStop))
         a.force = true;
     }
   }

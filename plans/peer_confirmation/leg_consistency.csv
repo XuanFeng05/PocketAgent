@@ -1,0 +1,9 @@
+﻿periods,rule,n,all_profitable,joint_every_period
+early/main,three_quarters,2262,2089,1.0
+early/main,holiday_full,2262,2155,1.0
+old/early/main,three_quarters,1061,924,0.0
+old/early/main,holiday_full,1061,973,0.0
+reserved/old/early/main,three_quarters,322,281,0.0
+reserved/old/early/main,holiday_full,322,294,0.0
+reserved/old/early/main/extension,three_quarters,296,211,
+reserved/old/early/main/extension,holiday_full,296,192,

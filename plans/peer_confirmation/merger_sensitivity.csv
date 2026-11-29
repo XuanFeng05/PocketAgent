@@ -1,0 +1,5 @@
+﻿rule,case,n,positive,median,worst,worst_name,loss50
+unchanged,archived_stress,4375,4232,0.7354805548000001,-0.9996082687999998,000587.SZ,8
+unchanged,three_successors_at_first_open,4375,4234,0.73555192207164,-0.9996082687999998,000587.SZ,5
+recent_exit,archived_stress,4375,4237,0.7354805548000001,-0.9948013759999996,600837.SH,5
+recent_exit,three_successors_at_first_open,4375,4239,0.73555192207164,-0.6837256728000001,002417.SZ,2

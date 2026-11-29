@@ -1,0 +1,11 @@
+{
+  "independent_selloff_words": 5814,
+  "downside": {
+    "independent_stock_accounts": 576,
+    "max_nav_or_drawdown_error": 5.885984366571506e-08
+  },
+  "dynamic_exits": {
+    "independent_stock_accounts": 288,
+    "max_nav_or_drawdown_error": 5.885984055709059e-08
+  }
+}

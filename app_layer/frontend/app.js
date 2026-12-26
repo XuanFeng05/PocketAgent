@@ -4318,7 +4318,7 @@ function handleFeatureDatasetAction(event) {
 
 function bindEvents() {
   document.addEventListener('click', handleFeatureDatasetAction);
-  document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => showSection(btn.dataset.section)));
+  document.querySelectorAll('.nav-item[data-section]').forEach(btn => btn.addEventListener('click', () => showSection(btn.dataset.section)));
   
   $('refreshVisualizationBtn').addEventListener('click', refreshInventory);
   $('visualDbPath').addEventListener('change', () => {

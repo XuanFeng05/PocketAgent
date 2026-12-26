@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PocketAgent · 个股信号</title>
+<link rel="stylesheet" href="signals.css">
+<script src="signal_sizing.js" defer></script><script src="signals.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+ <a href="signals.html" class="brand"><span>PA</span> PocketAgent</a>
+ <nav><a href="signals.html" aria-current="page">个股信号</a><a href="research.html">策略回测</a><a href="triple.html">三重滤网</a><a href="index.html">数据工作台</a></nav>
+ <span class="local"><i></i> 本地计算</span>
+</div></header>
+<main class="wrap">
+ <div class="searchbar">
+  <div class="name"><h1 id="title">个股信号</h1><span id="ticker"></span><span id="quote"></span><span id="delta"></span></div>
+  <form id="search">
+   <div class="lookup"><span aria-hidden="true">⌕</span><input id="code" role="combobox" aria-expanded="false" aria-controls="options" aria-autocomplete="list" aria-label="股票代码或名称" placeholder="输入股号或名称" maxlength="28" autocomplete="off" required><div id="options" role="listbox" hidden></div></div>
+   <input id="asof" type="date" aria-label="复盘日期"><button id="latest" type="button">最新</button><button class="primary" type="submit">分析</button>
+  </form>
+ </div>
+ <div class="data-line"><div id="stamp"></div><div id="shortcuts" aria-label="示例股票"></div></div>
+ <div id="notice" role="status"></div>
+ <div id="message" role="alert" hidden></div>
+ <div id="loading" aria-live="polite">正在读取本地行情和技术指标…</div>
+ <div id="analysis" hidden>
+  <div class="hero">
+   <section class="panel decision">
+    <div class="heading"><h2>日线交易信号</h2><span id="since" class="tag"></span></div>
+    <div id="decision"></div>
+    <div id="levels"></div>
+    <div class="note" id="confirm"></div>
+   </section>
+   <section class="panel sizing">
+    <div class="heading"><h2>仓位测算</h2><span class="tag">日收盘参考</span><button type="button" id="edit">调整参数</button></div>
+    <div id="size" aria-live="polite"></div>
+   </section>
+  </div>
+  <section class="panel settings" id="settings" hidden>
+    <div class="heading"><h2>资金与持仓</h2><span class="sub">仅在浏览器中计算，切换股票或复盘日期会清除持仓信息。</span><button type="button" id="reset">恢复示例</button></div>
+    <form id="inputs">
+      <label>账户总权益（元）<input id="equity" type="number" min="1" step="any" value="100000" required></label>
+      <label>可用现金（元）<input id="cash" type="number" min="0" step="any" placeholder="默认扣除本股市值"></label>
+      <label>当前持仓（股）<input id="held" type="number" min="0" value="0" required></label>
+      <label>其中可卖（股）<input id="sellable" type="number" min="0" placeholder="未填则不假设"></label>
+      <label>已有保护价（元）<input id="guard" type="number" min="0.01" step="0.01" placeholder="有则填入，不下移"></label>
+      <label>单笔风险上限（%）<input id="risk" type="number" min="0" max="100" step="any" value="0.5" required></label>
+      <label>单股仓位上限（%）<input id="cap" type="number" min="0" max="100" step="any" value="20" required></label>
+      <label>保护距离（ATR 倍数）<input id="multiple" type="number" min="0.1" max="20" step="any" value="2" required></label>
+    </form>
+    <p class="sub">账户权益包括持仓。风险按参考价到保护价的距离及双边费用估算。隔夜跳空、跌停或 T+1 都可能使损失超过预算。要延续原保护线，请填写已有保护价。</p>
+  </section>
+  <div class="labelrow"><h2>多周期技术摘要</h2><span>切换周期查看图表与指标，仓位始终按日线计算</span></div>
+  <div id="periods" aria-label="图表与技术指标周期"></div>
+  <div class="centergrid">
+   <section class="panel chartPanel">
+    <div class="heading"><h2 id="chartTitle">前复权 K 线</h2><span id="chartTime" class="sub"></span>
+     <div id="ranges" class="ranges"><button data-n="40">40</button><button data-n="80" aria-pressed="true">80</button><button data-n="150">150 根</button></div></div>
+    <div id="legend"></div><div id="cursor" aria-live="off"></div>
+    <div id="graph" tabindex="0" role="img" aria-label="K线、成交量和均线，左右方向键查看历史行情"></div>
+    <p id="chartNote" class="sub"></p>
+   </section>
+   <section class="panel odds">
+    <div class="heading"><h2>历史正收益频率</h2><span class="tag" id="sampleState"></span></div>
+    <p id="oddsIntro"></p><div id="prob"></div>
+    <div id="oddsDetail"></div>
+    <p class="sub" id="oddsNote"></p>
+   </section>
+  </div>
+  <div class="trio" id="summary"></div>
+  <div class="details">
+    <section class="panel"><div class="heading"><h2>技术指标</h2><span id="taNote" class="sub"></span></div>
+      <div class="scroll"><table><thead><tr><th>名称</th><th>当前值</th><th>方向</th></tr></thead><tbody id="ta"></tbody></table></div>
+    </section>
+    <div class="stack">
+     <section class="panel"><div class="heading"><h2>移动平均线</h2><span id="maNote" class="sub"></span></div>
+      <div class="scroll"><table><thead><tr><th>周期</th><th>SMA</th><th>方向</th><th>EMA</th><th>方向</th></tr></thead><tbody id="ma"></tbody></table></div>
+     </section>
+     <section class="panel"><div class="heading"><h2>近期日线信号变化</h2><span class="sub">点击日期复盘</span></div><div id="timeline"></div></section>
+    </div>
+  </div>
+  <section class="panel pivot"><div class="heading"><h2>枢轴点</h2><span id="pivotTime" class="sub"></span></div>
+   <div class="scroll"><table><thead><tr><th>方法</th><th>S3</th><th>S2</th><th>S1</th><th>枢轴</th><th>R1</th><th>R2</th><th>R3</th></tr></thead><tbody id="pivots"></tbody></table></div>
+  </section>
+  <details class="panel" id="method">
+   <summary>规则、样本与数据说明</summary>
+   <div id="methodBody">
+    <h3>交易计划按日线独立计算</h3>
+    <p>使用最新收盘和已完整收盘的周线。连续 3 日收盘低于日 EMA26 为卖出；周 EMA13 与 EMA26 同时下降或收盘低于日 EMA26 时控制至半仓以内（相对当前持股）。已有保护价被触及时优先退出。</p>
+    <p>买入要求周 EMA13、EMA26 同时上升，日 EMA13 高于 EMA26，收盘不高于日 EMA13 加 1 ATR。还需满足以下任意一条。① 最低价回到两条均线之间，收盘收复 EMA13，同时 EFI2 上升。② 收盘高于前日高点、站上 EMA13 且 EFI2 为正。其余状态空仓等待，已有仓位持有或按风险预算收缩。日线退出计数是市场状态，不依赖用户实际买入日期。</p>
+    <h3>技术评级与仓位</h3>
+    <p>技术指标和均线各占一半，每组按（买票 − 卖票）÷ 有效票数计分。绝对值低于 0.20 为中性，达到 0.50 为强信号。ATR 不投方向票。评级为技术方向，交易信号另受趋势、回调和价格条件约束。5 小时按末端向前的 60 根有效 5 分钟线跨日合成。枢轴用上一根完整 K 线，Woodie 另用本根开盘。</p>
+    <p>参考保护价为日收盘减自选倍数的 ATR14，向下取到分。已有保护价更高则取更高值。ATR 用 Wilder 平滑。股数受风险、单股市值和可用资金共同约束。费用按每边 0.10%、每笔最低 5 元近似；买入按百股，科创板按至少 200 股、其后每股递增试算。可卖股数以交易软件为准。参考价、仓位和风险均为复盘模拟，不连接账户或下单。</p>
+    <h3>统计边界</h3>
+    <p>同股近 10 年中，筛选出当时日线信号与本次相同、起止可观察的历史日期。次交易日开盘买入，第 N 个交易日收盘卖出（含买入日），双边各扣 0.10%。只用已经走完的窗口，同一持有期内按时间顺序选取互不重叠的样本，跳过行情缺口和首末一字线。对照用同期该股全部符合数据要求的日期，也独立去重。未模拟止损、排队、整手或账户实际调仓。</p>
+    <p>正收益频率是历史计数。95% 区间使用 Wilson 公式作描述性参考，市场状态并不独立。单个期限不足 20 个样本不显示比率。这里的信号与仓位组合尚未通过独立样本外检验，不能视为未来盈利概率。</p>
+    <p id="quality"></p>
+   </div>
+  </details>
+ </div>
+ <footer>仅使用本机数据 · 不连接券商，不自动交易 · 复盘价格已按选定日重新锚定</footer>
+</main></body></html>

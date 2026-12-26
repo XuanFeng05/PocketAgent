@@ -1,5 +1,7 @@
 # PocketAgent
 
+**[个股技术信号与仓位试算](docs/个股信号与仓位.md)**　Windows 双击 `PocketAgent-Signals.cmd`，或在本地工作台点「个股信号与仓位」。输入沪深 A 股代码查看多周期评级、日线买卖条件、风险预算及 5／10／20 日历史统计。只读已准备的本地行情，离线计算，不连接模型或券商。
+
 CPU-first strategy research and backtesting. 保留原A股100股研究；在 `codex/local100-ui-repair` 页面修复基础上增加独立的 **100只非仙股美股**验证路径。两个市场的清单、数据、日历和执行版本分开，研究结果不等同实盘收益。
 
 **当前状态与云端接手入口：[PROJECT_STATUS.zh-CN.md](PROJECT_STATUS.zh-CN.md)。** 早期 docs/plans 保留历史决策与实验摘要，其中的完成声明应结合最新状态说明及实际代码核对。

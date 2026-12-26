@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict');
+const {sizeSignal:calculate}=require('../../app_layer/frontend/signal_sizing.js');
+const base={signal:'buy',equity:100000,risk:.5,cap:20,price:55.01,atr:1.10495,multiple:2,held:0,lot:100};
+const size=(fields={})=>calculate({...base,...fields});
+let x=size();
+assert.equal(x.stop,52.8);
+assert.equal(x.target,200);
+assert.ok(Math.abs(x.weight-11.002)<1e-8);
+assert.ok(x.used<=x.riskMoney && x.value<=20000);
+assert.equal(size({cash:5000}).target,0);
+assert.equal(size({price:1472.36,atr:32.79}).target,0);
+assert.equal(size({guard:54}).stop,54);
+assert.equal(size({guard:45}).stop,52.8);
+assert.equal(size({signal:'exit',held:1500,sellable:300}).executable,300);
+assert.equal(size({signal:'exit',held:80,sellable:80}).executable,80);
+assert.equal(size({signal:'exit',held:180,sellable:80}).executable,0);
+assert.equal(size({signal:'exit',held:1000,sellable:0}).executable,0);
+assert.equal(size({signal:'exit',held:1000}).executable,null);
+assert.equal(size({signal:'trim',held:300}).target,100);
+assert.equal(size({signal:'hold',held:100}).target,100);
+assert.equal(size({signal:'hold',held:0}).target,0);
+assert.equal(size({signal:'hold',held:200,guard:56}).target,0);
+assert.equal(size({risk:0}).target,0);
+assert.equal(size({cap:0}).target,0);
+assert.ok(size({cash:100000,held:100}).error);
+assert.ok(size({held:100,sellable:500}).error);
+assert.ok(size({held:-1}).error);
+assert.ok(size({risk:NaN}).error);
+assert.equal(size({lot:200,cap:10}).target,0);
+assert.ok(size({lot:200,cap:18}).target>=200);
+for (let n=1;n<=600;n++){
+ const q=size({price:n+.53,atr:n*.02,cap:11.7,cash:8320});
+ assert.ok(q.target%100===0);
+ assert.ok(q.used<=500.00001 && q.value<=11700);
+ assert.ok(!q.target || q.value+Math.max(5,q.value*.001)<=8320.00001);
+}
+console.log("Position limits, minimum lots, fees, held stock and sellability OK");

@@ -125,6 +125,16 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": True, "app": "PocketAgent", "status": "running", "mode": "cpu_research"})
                 return
 
+            if path in ("/api/signals/catalog", "/api/signals/snapshot"):
+                from app_layer.backend.signal_controller import library
+                if path.endswith("/catalog"):
+                    data = library().catalog()
+                else:
+                    query = parse_qs(parsed.query)
+                    data = library().load(query.get("symbol", [""])[0], query.get("asof", [None])[0])
+                self._send_json({"ok": True, "data": data})
+                return
+
             if path == "/api/research/spec":
                 self._send_json({"ok": True, "data": self.app.research.spec()})
                 return

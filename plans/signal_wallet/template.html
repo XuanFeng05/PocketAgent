@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PocketAgent · 个股信号与仓位回测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#15253b;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,95vw);margin:26px auto 60px}header,section{background:white;border-radius:15px;padding:23px 26px;margin:15px 0;box-shadow:0 1px 3px #19304c14}
+header{background:#122841;color:white}h1,h2,p{margin:0 0 9px}h1{font-size:26px}h2{font-size:19px}small,.note{color:#5b6d81;font-size:13px}header small{color:#a5cde7;letter-spacing:1px}
+nav,.metrics,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav{margin-top:15px}button,input{font:inherit;border:1px solid #aab6c5;border-radius:7px;background:white;color:#172a43;padding:5px 13px}button{cursor:pointer;color:#c8dfef;background:#193954;border-color:#355772}
+button.active{background:#e0f7fa;color:#12304c}input{width:10em}a{color:#156295}nav a{margin-left:8px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metrics div{background:#f2f6fb;border-radius:10px;padding:12px 15px}
+b{font-size:clamp(17px,2.5vw,30px);display:block}strong{font-weight:600}.down{color:#007657}.up{color:#c03a45}
+svg{display:block;width:100%;background:#fbfcff;margin:15px 0 0;touch-action:pan-y}#hint{min-height:30px;color:#254968;font-size:14px}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{padding:8px 9px;text-align:right;border-bottom:1px solid #e5eaf2}th{color:#4d657e}th:first-child,td:first-child{text-align:left}tr:first-child td{font-weight:600;background:#f3f7fa}
+#stock{margin-top:12px}details{padding:10px 0}summary{cursor:pointer;color:#17496a}#detail{margin-top:10px}.row{justify-content:space-between}
+@media(max-width:680px){header,section{padding:15px}.metrics{grid-template-columns:repeat(2,1fr)}button{font-size:13px}h1{font-size:21px}}
+</style>
+<main>
+<header><small>POCKETAGENT　 /　 沪深 A 股　 /　 前复权日线</small><h1>个股买卖信号与仓位 · 全市场回测</h1>
+<div>每个区间用 10 万元独立起算，默认账户同时处理全市场信号。</div>
+<nav id="periods"><button data-period="recent">最近四年</button><button data-period="comparison">2022—2025</button><button data-period="full">2011 年起</button><button data-period="ytd">2026 年内</button></nav>
+</header>
+<section>
+<div class="row"><h2>共享账户</h2><span class="note" id="dates"></span></div>
+<div class="metrics" id="metrics"></div>
+<svg id="chart" viewBox="0 0 960 305" aria-label="账户权益与从历史高点计算的回撤"></svg>
+<div id="hint"></div><p id="detail"></p>
+<div class="note" id="links"></div>
+</section>
+<section><h2>交易费用与仓位</h2><p id="cost"></p><p id="held"></p>
+<p class="note">加回费用固定原有成交和持仓。下表的零费用复跑会按新现金和权益重新计算下一笔，仍使用网页的含费风险预算。</p>
+</section>
+<section><h2>同一时间段的对照</h2><div class="scroll"><table><thead><tr><th>只改表中条件</th><th>胜率</th><th>累计收益</th><th>年化</th><th>最大回撤</th><th>平均仓位</th></tr></thead><tbody id="variants"></tbody></table></div>
+<p id="rand"></p><div class="note">默认先处理已有持仓，再按信号日及之前 20 根日线的收盘价 × 成交量均值降序分配现金。随机排序按日打乱同类候选，表中各列分别取 20 次的中位数。排序对照使用同一批历史数据，不能据此挑选最优顺序。</div></section>
+<section id="stockPanel"><div class="row"><h2>逐股独立账户</h2><label>查一只股票　<input id="symbol" value="002230" maxlength="6" inputmode="numeric" autocomplete="off" aria-label="六位股票代码"></label></div>
+<p id="stats"></p><div class="scroll" id="stock"></div><p id="stockFile" class="note"></p></section>
+<section><h2>计算边界</h2>
+<p>使用本地 5,563 个沪深股票代码，包含历史上停止报价的代码。数据末日为 2026-11-27。不同区间独立从现金开始，行情截至当日收盘。短于一年只展示累计收益。</p>
+<details><summary>查看信号、成交、仓位与统计口径</summary>
+<p>收盘确认周 EMA13、EMA26 同升，日 EMA13 高于 EMA26，收盘不超过 EMA13 加 1 ATR，回踩收复且 EFI2 回升或突破前高且 EFI2 为正时可买。周线两条均线同降或收盘低于日 EMA26 减半，连续三收盘低于 EMA26 清仓。超过仓位或风险上限也会减仓。技术投票和历史频率不参与。</p>
+<p>单股风险预算 0.5%，市值上限 20%，保护价按收盘减 2 ATR14 并在持有期间只上移。收盘触及保护价则计划退出。次日开盘撮合，买单失效后不追，受阻卖单顺延。单边 0.1%，最低 5 元。买入按整手与现金限制，卖出不能早于买入次日。基础情形未另加滑点，涨跌停按板块和日期近似，未还原 ST、排队、冲击成本与所有历史制度变化。</p>
+<p>以原价计算股数和费用，前复权等值份额处理分红送转。停牌期间沿用末次估值。遇复权隔离或期末连续缺报满 60 个市场交易日，持仓按零值计损。此项是压力假设。无利息、杠杆、额外市场开关或组合总风险上限。</p>
+<p>从首次买入到卖清记一笔，包含全部加减仓和费用。未平仓按末日市值计入净值，不计胜率。年化根据自然日复合计算，最大回撤以每日收盘权益和此前高点计算。逐股账户在区间起点各有 10 万，上市前和无信号时持现金。历史回放未保留独立样本外验证期。</p>
+</details><div class="note"><a href="summary.csv">汇总 CSV</a>　<a href="accounts.csv">全部对照 CSV</a>　<a href="audit.json">复核记录</a></div>
+</section>
+</main>
+<script>
+const data=/*PAYLOAD*/null;
+const $=id=>document.getElementById(id);
+const money=x=>x.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=x=>(x*100).toFixed(2)+"%";
+const color=x=>x<0?"down":x>0?"up":"";
+const metric=(name,value,cls="")=>'<div><small>'+name+'</small><b class="'+cls+'">'+value+'</b></div>';
+const variants={base:"页面仓位＋保护价递升",random:"随机分配顺序 · 20 次",reverse:"成交额代理值从小到大",blank:"不沿用已有保护价",noTrim:"忽略趋势减半",noAdd:"持仓后禁止加仓",noTrimAdd:"忽略趋势减半且禁止加仓",free:"成交费用归零",slip:"每边额外扣 0.1%",tight:"开盘受阻统一按 5% 模拟",earlyLoss:"连续缺报满 60 日即计零"};
+let key="recent";
+function chart(d) {
+ const hi=Math.ceil(Math.max(...d.map(v=>v[1]))/20000)*20000;
+ const x=i=>75+860*i/(d.length-1), y=n=>185-155*n/hi;
+ const line=(i,fn)=>d.map((a,j)=>(j?"L":"M")+x(j).toFixed(2)+" "+fn(a[i]).toFixed(2)).join("");
+ let svg="";
+ for(let i=0;i<=4;i++){
+   const n=hi*i/4;
+   svg+='<path d="M75 '+y(n)+'h860" stroke="#dce5ed"/><text x="68" y="'+(y(n)+5)+'" text-anchor="end">'+(n/10000)+' 万</text>';
+ }
+ svg+='<path d="M75 '+y(100000)+'h860" stroke="#788896" stroke-dasharray="4 4"/><text x="75" y="18">账户权益（元）</text><path fill="none" stroke="#195eab" stroke-width="2" d="'+line(1,y)+'"/>';
+ svg+='<path fill="#a8dacd" d="'+line(2,n=>207+64*n)+' L935 207 L75 207Z"/><text x="68" y="220" text-anchor="end">回撤</text><text x="68" y="270" text-anchor="end">100%</text>';
+ for(let i=0;i<5;i++){
+   const j=Math.round((d.length-1)*i/4);
+   svg+='<text x="'+x(j)+'" y="294" text-anchor="'+(i===4?"end":i===0?"start":"middle")+'">'+d[j][0]+'</text>';
+ }
+ $("chart").innerHTML='<g font-size="14" fill="#475d74">'+svg+'</g><path id="cross" stroke="#425976" stroke-dasharray="3 3"/>';
+ function show(i){
+   const a=d[i];$("cross").setAttribute("d","M"+x(i)+" 25V272");
+   $("hint").textContent=a[0]+"　权益 "+money(a[1])+" 元　回撤 "+pct(a[2])+"　仓位 "+pct(a[3])+"　持有 "+a[4]+" 只";
+ }
+ $("chart").onpointermove=e=>{
+   const r=$("chart").getBoundingClientRect();
+   show(Math.round(Math.min(1,Math.max(0,((e.clientX-r.left)*960/r.width-75)/860))*(d.length-1)));
+ };
+ show(d.length-1);
+}
+
+function stock(){
+ const code=$("symbol").value.trim(), r=data[key].stocks?.[code];
+ if(!/^\d{6}$/.test(code)||!r){$("stock").textContent="请输入本地档案中的六位代码。";return}
+ const [entries,n,w,total,cagr,dd,exp,nav]=r;
+ $("stock").innerHTML='<table><thead><tr><th>代码</th><th>盈利 / 平仓</th><th>胜率</th><th>累计收益</th><th>年化</th><th>最大回撤</th><th>平均仓位</th><th>期末权益</th></tr></thead><tbody><tr>'+
+ [code,w+" / "+n,n?pct(w/n):"—",pct(total),pct(cagr),pct(dd),pct(exp),money(nav)].map(v=>"<td>"+v+"</td>").join("")+'</tr></tbody></table>'+(entries?"":"该区间未建仓。");
+}
+function render(k) {
+ key=k;
+ for(const btn of document.querySelectorAll("button"))btn.classList.toggle("active",k===btn.dataset.period);
+ const p=data[k],b=p.base,short=k==="ytd";
+ $("dates").textContent=b.start+" 至 "+b.end+"　共 "+b.days+" 个市场交易日";
+ $("metrics").innerHTML=metric("已平仓胜率",pct(b.win))+metric(short?"年内收益":"复合年化",pct(short?b.total:b.cagr),color(b.total))+metric("最大回撤",pct(b.dd),"down")+metric("期末权益（元）",money(b.nav));
+ chart(p.daily);
+ $("detail").textContent="累计收益 "+pct(b.total)+"，成交涉及 "+p.symbols+" 只股票。平仓 "+b.closed+" 笔，盈利 "+b.wins+" 笔，期末还有 "+b.open+" 笔持仓。最大回撤发生于 "+b.peak+" 至 "+b.trough+"。按零值计损 "+b.writtenOff+" 笔。";
+ $("links").innerHTML=['daily','fills','trades'].map((v,i)=>'<a href="'+k+'_'+v+'.csv">'+['每日净值','逐次成交','完整交易'][i]+' CSV</a>').join("　");
+ $("cost").textContent="共成交 "+p.fills+" 次，"+pct(p.min_share)+" 的成交只扣最低费用 5 元。费用合计 "+money(b.fees)+" 元。原成交逐笔加回费用后，期末权益为 "+money(b.nav+b.fees)+" 元。";
+ $("held").textContent="平均仓位 "+pct(b.exposure)+"，最多同时持有 "+b.maxHeld+" 只股票。"+b.days+" 天中有 "+(b.days-b.heldDays)+" 天收盘空仓。已结束交易的持有时长中位数为 "+p.hold+" 个交易日。";
+ $("variants").innerHTML=Object.entries(variants).map(([name,label])=>'<tr><td>'+label+'</td>'+p.variants[name].map((v,i)=>'<td class="'+(i===1||i===2?color(v):"")+'">'+(short&&i===2?"—":pct(v))+"</td>").join("")+"</tr>").join("");
+ $("rand").textContent="20 次随机排序有 "+p.rand_loss+" 次亏损，累计收益范围为 "+pct(p.rand_min)+" 至 "+pct(p.rand_max)+"。";
+ $("stockPanel").hidden=short;
+ if(!short) {
+   const a=p.stockStats;
+   $("stats").textContent="扫描 "+a.catalog+" 个代码，"+a.ready+" 只可生成有效状态，"+a.active+" 只实际有成交。其中 "+a.stock_profit+" 只盈利，"+a.joint+" 只同时满足年化高于 20% 和最大回撤不超过 15%。合计平仓 "+a.stock_trades+" 笔，按笔胜率 "+pct(a.stock_win)+"。有交易账户的年化中位数 "+pct(a.stock_cagr)+"，最大回撤中位数 "+pct(a.stock_dd)+"，平均仓位中位数 "+pct(a.stock_exposure)+"。";
+   $("stockFile").innerHTML='<a href="'+k+'_stocks.csv">全部逐股结果 CSV</a>　每只股票单独从 10 万元起算。';
+   stock();
+ }
+}
+$("symbol").oninput=stock;
+for(const btn of document.querySelectorAll("button"))btn.onclick=()=>render(btn.dataset.period);
+render("recent");
+</script>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'">
+<title>PocketAgent · 普跌后的超跌股</title>
+<style>
+:root{--navy:#10304a;--blue:#146894;--green:#02745e;--red:#b03735;--sub:#4e697f;--line:#dde7ef}
+*{box-sizing:border-box}body{margin:0;color:#112d45;background:#f2f6fa;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{color:white;background:#0e2b42;padding:22px 0}main,.wrap{width:min(1230px,96vw);margin:auto}
+h1,h2,h3,p{margin:0 0 8px}h1{font-size:27px}h2{font-size:19px}h3{font-size:16px}header small{color:#b1d3eb;letter-spacing:1.3px}header p{color:#dfecf7}
+nav{display:flex;gap:5px;flex-wrap:wrap}button,input,select{font:inherit;border-radius:7px;border:1px solid #afc3d2;background:white;padding:6px 12px;color:var(--navy)}
+button,select{cursor:pointer}button:hover,button:focus,select:focus,input:focus{outline:2px solid #51a7cc;outline-offset:1px}
+button.on{background:#176c94;color:#fff;border-color:#176c94}nav button{background:#1a405c;border-color:#305873;color:#ecf6fc}nav button.on{color:#0a304b;background:#e6f5fc}
+section{border-radius:14px;box-shadow:0 2px 4px #12304b12;background:white;margin:14px 0;padding:20px 22px}
+.row,.filters,.file{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.row{justify-content:space-between}
+.note,.legend,small{font-size:13px;color:var(--sub)}.note{margin-top:9px}a{color:#095989}
+.steps,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.steps>div{padding:10px 15px;border-left:3px solid #83b7d0;background:#f3f8fb;border-radius:0 7px 7px 0}
+.steps b{color:#125579}.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:12px 0}.cards>div{background:#f1f6fb;padding:13px 16px;border-radius:10px}
+.cards b{display:block;font-size:clamp(22px,2.6vw,31px);line-height:1.4}.pos{color:var(--red)}.neg{color:var(--green)}.bold{font-weight:600}
+.scroll{overflow:auto}table{font-size:14px;width:100%;white-space:nowrap;border-spacing:0;margin:6px 0}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line)}th{font-size:13px;background:#edf3f8;color:#3f5a72;position:sticky;top:0;z-index:1}
+th:first-child,td:first-child{text-align:left}tr.sel td{background:#e9f3fb}tr:hover td{background:#eff7fb}
+td button{color:#0a5d86;border:0;background:transparent;padding:0}#dates,#stocks{max-height:480px}
+.warn{background:#fff5e5;color:#7a490b;border-radius:7px;padding:10px 13px;margin:10px 0}
+#bars{min-width:760px;display:flex;gap:3px;height:195px;padding-top:4px}
+.col{flex:1;position:relative;min-width:0;cursor:pointer;border:none;background:#f5f8fb;padding:0}
+.col:after{position:absolute;content:"";height:1px;background:#a7b9c5;left:0;right:0;top:49%}
+.col i{position:absolute;left:14%;width:72%;border-radius:2px}.col span{position:absolute;bottom:0;width:100%;left:0;font-size:11px;color:#475e71}
+#hover{min-height:29px}svg{width:100%;height:auto;max-height:265px;display:block}
+#code{width:9em}#date{max-width:93vw}details{margin:10px 0}summary{font-weight:600;color:#174e75;cursor:pointer}
+#period{max-width:85vw}.chip{color:#186282;background:#e5f3f8;padding:2px 6px;border-radius:5px;font-size:12px}
+#some{display:none}footer{margin:10px 0 35px;color:var(--sub);font-size:13px}
+@media(max-width:730px){body{font-size:14px}header{padding:14px 0}h1{font-size:22px}section{padding:14px}.steps{grid-template-columns:1fr;gap:6px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards>div{padding:10px}.cards b{font-size:23px}td,th{padding:6px}button,select{padding:6px 8px}h2{font-size:17px}}
+</style>
+<header><div class="wrap">
+<small>POCKETAGENT　/　技术买点研究　/　沪深 A 股</small>
+<h1>普跌之后，哪些股票的反弹更强？</h1>
+<p>历史复盘 · 本地行情截至 2026-11-27 · 收盘确认，下一市场日开盘观察，不涉及实际下单。</p>
+<nav><button data-view="overview" class="on">候选方案</button><button data-view="history">逐次复盘</button><button data-view="lookup">输入代码查个股</button><button data-view="research">对照与风险</button></nav>
+</div></header>
+<main>
+<div id="overview" class="view">
+<section><div class="row"><h2>三步确定研究名单</h2><span class="chip">已冻结 · 1315a9b</span></div>
+<div class="steps">
+<div><b>01　判断市场</b><br>当天至少 20% 的有效股票收盘低于自身 EMA26 超过 10%，同时至少 10% 的有效股票低于 EMA26 超过 3 ATR14。</div>
+<div><b>02　初选个股</b><br>折价超过 10%，原价收盘至少 2 元，20 日成交额代理均值至少 3,000 万元。排除成交量创 60 日新高或达到此前 20 日均量 3 倍的股票。</div>
+<div><b>03　保留折价最深的 20%</b><br>按收盘价 ÷ EMA26 从低到高排序，数量向上取整。次日开盘未成交不补选。主检验间隔至少 20 个市场交易日。</div>
+</div></section>
+<section><div class="row"><h2>20 日主结果</h2><select id="period" aria-label="回测区间"><option value="full">2011-01-04 至 2026-11-27</option><option value="recent">2022-11-28 至 2026-11-27</option><option value="old">1997-01-02 至 2010 年底</option></select></div>
+<div id="headline"></div><div id="cards" class="cards"></div>
+<div class="scroll"><table id="mainTable"></table></div>
+<p class="note">每个信号日对有报价的名单股票等权，再对窗口等权。次日为第 1 日。胜率是股票期末扣费后盈利的比例，每边按 0.10% 计算。各期限按各自的长度去重，信号日期和数量会变化。收益差均为百分点。红色为正，绿色为负。</p>
+<div id="riskText" class="warn"></div><div id="quality" class="note"></div></section>
+<section><div class="row"><h2>每次触发后的结果</h2><div><button id="abs" class="on">20 日均收益</button> <button id="rel">同日超额</button></div></div>
+<div id="hover"></div><div class="scroll"><div id="bars"></div></div>
+<p class="note">区间按上方选项切换。移动鼠标查看各次结果。点柱子查看当时的个股名单。柱子的基线为零。</p></section>
+<section><h2>如何理解这个信号</h2>
+<p>核心信息是市场普遍下跌与个股深度折价同时出现。普通日仅一只股票出现相同折价，不能套用这里的胜率。2011 年后的 20 日均收益受样本选择、费用、报价缺失和市场共同反弹影响。</p>
+<p>早年复验仍有正超额，但每次候选数的中位数仅 6 只。跨市场、跨时期验证不能消除历史筛选偏差。把大量试过的条件一起校正后，没有证据可以称这套规则为最优。也没有验证账户年化或最大回撤目标。</p>
+<button data-go="research">查看时点对照和风险</button></section></div>
+<div id="history" class="view" hidden>
+<section><h2>按市场窗口查看 · 20 日</h2><p>现代与早期两段各自独立起算。收盘回撤按同一名单等权持有期的每日收盘路径计算。点日期打开当日名单。</p>
+<div class="filters"><select id="era"><option value="full">2011 年起</option><option value="old">1997—2010</option></select><select id="order"><option value="date">日期倒序</option><option value="dd">回撤最大</option><option value="ret">收益最高</option><option value="worst">收益最低</option></select></div>
+<div class="scroll" id="dates"><table id="eventTable"></table></div>
+<p class="note">当天股票较多不增加该窗口在汇总中的权重。点击日期可看名单与持有期间的收盘路径。</p></section>
+<section><h2>近期市场状态</h2><div class="scroll"><table id="last"></table></div>
+<p class="note">11 月 20 日至 26 日处在 10 月 30 日信号的 20 日观察窗口中。即使市场条件再次满足，也不重复计为独立机会。数据末日之后无推断。</p></section></div>
+<div id="lookup" class="view" hidden>
+<section><div class="row"><h2>个股历史核对</h2><label>六位代码　<input id="code" inputmode="numeric" value="002290" maxlength="6"></label></div>
+<div id="name"></div><div class="scroll"><table id="personal"></table></div>
+<p class="note">只显示冻结的 20 日主方案入选日期。个股记录稀少，不能把频率当作这只股票未来盈利的概率。名称取自本地目录，可能与当时不同。</p></section>
+<section><div class="row"><h2>当日名单与收盘路径</h2><label>信号日　<select id="date"></select></label></div>
+<div id="why"></div><div class="note" id="when"></div>
+<svg id="curve" viewBox="0 0 930 230" role="img" aria-label="20 日候选股与市场等权收益走势"></svg>
+<p class="legend">蓝色为候选名单，灰色为同日有效股票。未买到视为现金，期末缺报沿用末次有效价，遇复权隔离计零。与只看可计价样本的表格存在差异。</p>
+<div class="row"><h3>按折价程度排列</h3><a href="members.csv">全部日期个股 CSV</a></div>
+<div class="scroll" id="stocks"><table id="members"></table></div>
+<p class="note">均线以原价收盘重新锚定。倍量指当日成交量除以前 20 根有量日线平均成交量。缺报价和开盘受阻分开显示。点击代码可查看它的其他入选日。</p>
+</section></div>
+<div id="research" class="view" hidden>
+<section><h2>用同一批触发日，比较买入时机</h2>
+<p>2011 年起，统一预留 5 天等待期，因此此表只用 41 个不重叠的市场起点。未确认计入零收益。等待个股信号时以原候选名单为分母。每行入场后观察 20 日。</p>
+<div class="scroll"><table id="delayTable"></table></div><p class="note">市场回暖要求超跌占比下降、上涨股至少六成。前高突破、RSI 回升到 30、EFI 回升和布林下轨收回等，均只在接下来 5 个交易日内等待个股首次满足。查看 <a href="delay.csv">延迟与同终点对照</a>。</p></section>
+<section><h2>名单宽度与选股方法</h2><p>固定同一天，改变筛选方式。下表均含未成交和末日缺报的估值处理。最高回撤只指单次窗口内的等权收盘路径。</p>
+<div class="scroll"><table id="sizeTable"></table></div><div class="scroll"><table id="drawTable"></table></div>
+<p class="note">随机抽取在冻结名单内不放回，名单不够时全取。每次最多模拟 50,000 份，单股使用精确分布。随机抽取不增加历史窗口数。</p></section>
+<section><h2>过去表现加权与简单排序</h2><p>每一轮只使用当时已走完的过去窗口。相同初选池、相同名单长度、相同成本，未成交按现金计。收益差以按乖离率排序为基准。</p><div class="scroll"><table id="learn"></table></div></section>
+<section><h2>跨市场复验</h2><div class="scroll"><table id="split"></table></div><p class="note">根据一组股票判断市场，在另一组做筛选与同日比较。标的没有交集也仍会共享宏观冲击。<a href="split.csv">6,000 次代码池拆分</a></p></section>
+<section><h2>极端读数需要小心</h2><div class="scroll"><table id="streak"></table></div>
+<p class="warn">连续 5 天是看过数据后的额外探索。最近四年只出现一个完整的不重叠观察窗口。不能把 10 组盈利当作下一次必然获利，也不能把同时出现的股票当成独立市场事件。</p></section>
+<section><h2>计算与复核</h2>
+<p>使用本地沪深 A 股的前复权日线，至少 27 根已完成的周线、正成交量、正 ATR 和非一字线，EMA26 与 Wilder ATR14 均用到当日收盘。成交额代理为含当日的 20 根原始收盘价乘成交股数的均值。开盘涨停按板块和时期近似。历史 ST、停复牌、市场冲击和实际卖出条件未完全模拟。</p>
+<p>主对照在同一入场日对所有有效股票的可计价结果取期望。数据未含所有历史上市及退市股票的保证。末日计价只为比较买点。不同分析中的区间会重叠，早期市场的交易制度与数据覆盖存在差异。</p>
+<div id="verified"></div><div class="file"><a href="risk_events.csv">风险明细</a><a href="online.csv">滚动加权</a><a href="style.csv">相似股</a><a href="calendar_null.csv">随机日期</a><a href="intervals.csv">分块区间</a><a href="family_check.csv">多重比较</a><a href="streak_examples.csv">连续触发</a></div>
+</section></div>
+<footer>只读历史研究 · 不接入行情服务、模型或交易账户。<a href="calendar.csv">每日市场状态</a>　<a href="baskets.csv">完整组合对照</a>　<a href="members.csv">入选记录</a></footer>
+</main>
+<script>
+const data=/*DATA*/null;
+
+const $=id=>document.getElementById(id), esc=x=>String(x??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const pc=(x,p=2)=>x==null?"—":(100*x).toFixed(p)+"%",pp=x=>x==null?"—":(x>0?"+":"")+(x*100).toFixed(2);
+const num=x=>x==null?"—":x.toLocaleString("zh-CN"),clr=x=>x<0?"neg":x>0?"pos":"";
+const strong=x=>'<span class="bold '+clr(x)+'">'+pc(x)+'</span>';
+const card=(k,v,n)=>'<div><small>'+k+'</small><b>'+v+'</b><small>'+n+'</small></div>';
+const table=(id,headers,rows)=>{$(id).innerHTML="<thead><tr>"+headers.map(k=>"<th>"+k+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+row.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody>"};
+const C=data.cases, events=C.events, pickDay=d=>'<button data-day="'+d+'">'+d+'</button>';
+const reasons=["进入候选名单","缺少有效行情或未达到指标预热要求","折价未超过 10%","原价收盘低于 2 元","20 日成交额代理均值不足 3,000 万元","成交量创 60 日新高或达到此前均量 3 倍","进入初选，但折价深度未进前五分之一"];
+const states={priced:"已计价",unpriced:"终点缺报",unfilled:"开盘受阻",pending:"窗口未完"};
+let byEdge=false,codeIdx=-1;
+function view(id){
+ for(const v of document.querySelectorAll(".view"))v.hidden=v.id!==id;
+ for(const b of document.querySelectorAll("[data-view]"))b.classList.toggle("on",b.dataset.view===id);
+ window.scrollTo(0,0);
+}
+function overview(){
+ const period=$("period").value;
+ const rows=data.main.filter(z=>z.period===period).sort((x,y)=>x.h-y.h);
+ const b=rows.find(z=>z.h===20),r=data.risk.find(z=>z.period===period&&z.h===20);
+ $("headline").textContent="共 "+b.events+" 个不重叠的市场窗口，计入 "+num(b.observed)+" 条股票收益，"+Math.round(b.hit*b.valid)+" 个窗口的名单平均盈利。";
+ $("cards").innerHTML=card("平均个股胜率",pc(b.wins),"同日随机 "+pc(b.daywins))+card("20 日平均收益",strong(b.ret),"同日随机 "+pc(b.market))+card("平均超额 · 百分点",pp(b.edge),"跑赢随机 "+Math.round(b.beat*b.valid)+" / "+b.valid+" 次")+card("最差窗口收盘回撤",pc(r.max_dd),"窗口平均回撤 "+pc(r.dd));
+ table("mainTable",["期限","可计价窗口","个股胜率","随机胜率","均收益","随机收益","收益差","平均窗口回撤"],
+ rows.map(z=>[z.h+" 日",z.valid+" / "+z.events,pc(z.wins),pc(z.daywins),strong(z.ret),pc(z.market),pp(z.edge),pc(data.risk.find(a=>a.period===period&&a.h===z.h).dd)]));
+ $("riskText").textContent="20 日内，个股收盘回撤超过 15% 的比例平均为 "+pc(r.draw15)+"。共有 "+num(r.sum_n)+" 个候选，未买到 "+num(r.sum_n-r.sum_filled)+" 个，已买入但无法按时计价 "+num(r.sum_filled-r.sum_marked)+" 个。未买到记现金，缺报沿用末次可用价、隔离计零，平均收益 "+pc(r.carry)+"。每边费用提高至 0.3% 后为 "+pc(r.costly)+"。";
+ const ci=data.ci.find(z=>z.period===period&&z.h===20&&z.metric==="edge");
+ const check=data.method.find(z=>z.period===period);
+ $("quality").textContent="同日相似股对照下平均超额 "+pp(b.peeredge)+" 个百分点。按连续两年分块重采样，同日超额的 95% 参考区间为 ["+pp(ci.lo)+", "+pp(ci.hi)+"] 个百分点。"+(check?"将大量候选同时按年做符号翻转校正，校正后 p = "+check.p_family.toFixed(3)+"（未成交及缺报按零收益）。":"近期窗口少，仅供参考。");
+ const a=events.filter(e=>e.ready&&e.period===(period==="old"?"old":"full")&&(period!=="recent"||e.date>="2022-11-28"));
+ const ref=events.filter(e=>e.ready&&e.period==="full");
+ const list=period==="recent"?data.recentEvents:a;
+ const val=e=>byEdge?e.ret-e.benchmark:e.ret;
+ const unit=46/Math.max(...list.map(x=>Math.abs(val(x))),.01);
+ $("abs").classList.toggle("on",!byEdge);$("rel").classList.toggle("on",byEdge);
+ $("bars").innerHTML=list.map((e,i)=>{
+  const y=val(e),high=Math.abs(y)*unit,top=y<0?49:49-high;
+  const show=i===0||e.date.slice(0,4)!==list[i-1].date.slice(0,4);
+  return '<button class="col" data-i="'+i+'" aria-label="'+e.date+' '+pc(y)+'"><i style="height:'+high+'%;top:'+top+'%;background:'+(y<0?"#198473":"#c64e4a")+'"></i><span>'+(show?e.date.slice(2,4):"")+'</span></button>';
+ }).join("");
+ function hint(e){$("hover").textContent=e.date+"　名单均收益 "+pc(e.ret)+"　同日随机 "+pc(e.benchmark)+"　超额 "+pp(e.ret-e.benchmark)+" 个百分点　窗口收盘回撤 "+pc(e.dd)}
+ for(const el of $("bars").children){
+   const x=list[+el.dataset.i];
+   el.onmouseenter=el.onfocus=()=>hint(x);
+   el.onclick=()=>choose(x.date);
+ }
+ hint(list.at(-1));
+}
+function historyView(){
+ const period=$("era").value,sort=$("order").value;
+ const a=events.filter(z=>z.period===period&&z.ready);
+ a.sort((x,y)=>sort==="date"?y.t-x.t:sort==="dd"?y.dd-x.dd:sort==="ret"?y.ret-x.ret:x.ret-y.ret);
+ table("eventTable",["信号日","开盘日","计价日","折价超 10%","低于 3 ATR","入选数","盈利比例","均收益","随机均收益","回撤"],
+ a.map(z=>[pickDay(z.date),z.entry,z.end,pc(z.b),pc(z.a),z.size,pc(z.win),strong(z.ret),pc(z.benchmark),pc(z.dd)]));
+ table("last",["日期","有效股票","折价超 10%","低于 3 ATR","联合条件"],data.cal.slice(-10).map(z=>[z.date,num(z.n),pc(z.b),pc(z.a),z.b>=.2&&z.a>=.10?"满足":"未满足"]));
+}
+function choose(day){
+ const exists=events.some(x=>x.date===day);
+ if(!exists){$("hover").textContent+="　此日只属于近期独立起点；逐股复盘按全历史时钟列示。";return}
+ $("date").value=day;view("lookup");lookup();$("date").scrollIntoView({block:"center"});
+}
+function curve(e){
+ const a=[0,...e.path],b=[0,...e.market_path],x=j=>75+830*j/20;
+ const top=Math.max(.03,...a,...b),bottom=Math.min(-.03,...a,...b),y=v=>21+(top-v)*177/(top-bottom);
+ let svg="";
+ for(const n of [top,0,bottom]){
+   svg+='<line x1="75" x2="905" y1="'+y(n)+'" y2="'+y(n)+'" stroke="#cadaeb"/><text x="65" text-anchor="end" y="'+(y(n)+5)+'">'+pc(n,1)+'</text>';
+ }
+ for(const j of [0,5,10,15,20])svg+='<text x="'+x(j)+'" text-anchor="middle" y="221">D'+j+'</text>';
+ function series(arr,c){return '<polyline points="'+arr.map((v,i)=>x(i)+','+y(v)).join(" ")+'" stroke="'+c+'" stroke-width="3" fill="none"/>'}
+ $("curve").innerHTML='<g font-size="14" fill="#51708a">'+svg+'</g>'+series(b,"#91a4b5")+series(a,"#176ca7");
+}
+function lookup(){
+ let code=$("code").value.trim();
+ codeIdx=/^[0-9]{6}$/.test(code)?C.symbols.findIndex(s=>s.slice(0,6)===code):-1;
+ let rec=[];
+ if(codeIdx>=0)for(const e of events){
+  const r=e.rows.find(row=>row[0]===codeIdx);
+  if(r)rec.push([pickDay(e.date),e.entry,e.end,r[1]+" / "+e.pool,pc(r[5]),states[r[2]],strong(r[10]),pc(r[11])]);
+ }
+ $("name").textContent=codeIdx<0?"请输入本地档案中的六位股票代码。":C.symbols[codeIdx]+"　"+(C.names[codeIdx]||"")+"　在 1997 年以来的完整主窗口中入选 "+rec.length+" 次。";
+ table("personal",["信号日","开盘日","计价日","排名 / 初选","乖离率","状态","个股收益","收盘回撤"],rec.reverse());
+ $("personal").hidden=!rec.length;
+ const e=events.find(x=>x.date===$("date").value);
+ if(!e)return;
+ const reason=codeIdx<0?"":code+" 当天结果为「"+reasons[atob(e.test).charCodeAt(codeIdx)]+"」。";
+ $("why").textContent=reason+"全市场 "+num(e.n)+" 只有效，折价超 10% 占 "+pc(e.b)+"，低于 3 ATR 占 "+pc(e.a)+"。初选 "+num(e.pool)+" 只，入选 "+num(e.size)+" 只。";
+ $("when").textContent="开盘 "+e.entry+"　计价 "+e.end+"　可计价股票平均收益 "+pc(e.ret)+"　随机对照 "+pc(e.benchmark);
+ const sorted=[...e.rows].sort((a,b)=>(b[0]===codeIdx)-(a[0]===codeIdx)||a[1]-b[1]);
+ table("members",["代码","名称","名次","收盘","EMA26","乖离率","ATR 距离","倍量","次开","收益","收盘回撤"],
+   sorted.map(([i,k,status,price,ema,d,z,v,amt,op,ret,dd])=>['<button data-code="'+C.symbols[i].slice(0,6)+'">'+C.symbols[i]+'</button>',esc(C.names[i]),k,price.toFixed(2),ema.toFixed(2),pc(d),z.toFixed(2),v.toFixed(2),op==null?"—":op.toFixed(2),ret==null?states[status]:strong(ret),pc(dd)]));
+ if(sorted.length&&sorted[0][0]===codeIdx)$("members").tBodies[0].rows[0].className="sel";
+ $("stocks").scrollTop=0;curve(e);
+}
+
+function research(){
+ const delay={immediate:"不等待",lag1:"固定等 1 日",lag3:"固定等 3 日",lag5:"固定等 5 日",recover:"等市场回暖",turn2:"超跌占比连续两天下降",narrow:"超跌占比下降",up60:"上涨股达到六成",efi:"个股 EFI2 回升或转正",rsi:"个股 RSI 上穿 30",boll:"个股收回布林下轨",atr:"个股回到 2 ATR 以内",newhigh:"个股突破前高",advance:"个股收涨"};
+ table("delayTable",["确认条件","有交易窗口","成交后均收益","含错过机会","相比立即入场","最差窗口回撤"],
+ data.delay.sort((x,y)=>y.quota-x.quota).map(a=>[delay[a.mode],a.trades+" / "+a.events,pc(a.ret),pc(a.quota),pp(a.extra),pc(a.max_dd)]));
+ const scope={locked:"冻结名单 · 最深 20%",q10:"最深 10%",q30:"最深 30%",q50:"最深 50%",pre_rank:"初选全组",no_filters:"不设价格、金额与量能门槛",no_vol_filter:"保留异常放量",no_price_amount:"不设价格和金额门槛",first1:"仅最深一只",first5:"最深 5 只",first10:"最深 10 只",first20:"最深 20 只",first50:"最深 50 只",rsi30:"另要求 RSI 低于 30 再排序",atr3:"另要求低于 3 ATR 再排序"};
+ table("sizeTable",["选股条件","平均数量","胜率","均收益","与市场差值","最差均收益","最高收盘回撤"],data.scope.sort((x,y)=>y.wins-x.wins).map(z=>[scope[z.rule],z.n.toFixed(1),pc(z.wins),strong(z.carry),pp(z.edge),pc(z.worst),pc(z.max_dd)]));
+ table("drawTable",["冻结名单内随机取样","盈利比例","亏损超 10%","回撤超 15%","平均回撤"],
+ data.dispersion.sort((x,y)=>(x.k||999)-(y.k||999)).map(z=>[z.k?z.k+" 只":"全取",pc(z.win),pc(z.loss10),pc(z.dd15),pc(z.avgdd)]));
+ const model={discount:"按折价深度",norm:"按 ATR 距离",fall20:"按近 20 根跌幅",strength:"按前期强度",quiet:"按量缩",rsi:"按 RSI",ridge_rank:"线性评分 · 排名",ridge_flags:"线性评分 · 状态",ridge_cont:"线性评分 · 连续值",ridge_win:"线性评分 · 盈利",ridge_return:"线性评分 · 收益",reward:"按过去胜负加权",reward_flags:"按过去胜负加权 · 仅状态"};
+ table("learn",["排序法","窗口","盈利比例","均收益","相比简单排序","平均回撤"],data.online.sort((x,y)=>y.cash-x.cash).map(z=>[model[z.model],z.events,pc(z.wins),pc(z.cash),pp(z.delta),pc(z.dd)]));
+ const ref={SH_to_SZ:"沪市判断，深市选股",SZ_to_SH:"深市判断，沪市选股",all_to_main:"全部判断，主板选股",all_to_chinext:"全部判断，创业板选股",all_to_star:"全部判断，科创板选股"};
+ table("split",["范围","有候选窗口","胜率","均收益","同日随机","差值"],data.split.filter(z=>z.period==="full").map(z=>[ref[z.ref],z.filled+" / "+z.events,pc(z.wins),pc(z.ret),pc(z.market),pp(z.edge)]));
+ table("streak",["联合条件至少连续","窗口","均收益","去掉 2015、2024 年","最差均收益","最差窗口回撤"],data.extreme.filter(a=>a.period==="full").map(a=>[a.k+" 日",a.events,pc(a.mean),pc(a.ex_2015_2024),pc(a.worst),pc(a.dd)]));
+ $("verified").textContent=data.verify?"个股页复核共 "+num(data.verify.requests)+" 次，包括入选与边界样本。未解决的不一致 "+data.verify.errors+" 个。":"已复现前轮的市场时钟与收益，逐股页面抽核另见复核文件。";
+}
+for(const e of [...events].reverse())$("date").add(new Option(e.date+" · "+e.size+" 只",e.date));
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.view||b.dataset.go)view(b.dataset.view||b.dataset.go);
+ if(b.dataset.day)choose(b.dataset.day);
+ if(b.dataset.code){$("code").value=b.dataset.code;lookup();$("code").scrollIntoView({block:"center"});}
+});
+$("period").onchange=overview;$("era").onchange=$("order").onchange=historyView;
+$("abs").onclick=()=>{byEdge=false;overview()};$("rel").onclick=()=>{byEdge=true;overview()};
+$("code").oninput=lookup;$("date").onchange=lookup;
+overview();historyView();lookup();research();
+</script></body></html>

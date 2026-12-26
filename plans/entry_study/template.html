@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PocketAgent ｜ 全市场买点检验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color:#142c42;font-variant-numeric:tabular-nums}
+main{width:min(1130px,96vw);margin:25px auto 60px}header,section{padding:22px 26px;background:white;border-radius:16px;margin:15px 0;box-shadow:0 2px 4px #15345310}
+header{background:#102d46;color:white}header span{color:#abd5ed;font-size:13px;letter-spacing:1.1px}h1,h2,p{margin:0 0 8px}h1{font-size:26px}h2{font-size:19px}header p{color:#d2e6f2}
+.controls,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.row{justify-content:space-between}.controls{margin-top:18px}button,select{font:inherit;cursor:pointer;border-radius:7px;border:1px solid #aac3d5;padding:5px 10px;background:white;color:#173752}
+header label{color:#d4e5f5}button.active{background:#166991;color:white;border-color:#166991}.note,small{color:#516b80;font-size:13px}p{margin-top:9px}a{color:#165a83}
+table{border-collapse:collapse;font-size:15px;width:100%;white-space:nowrap;margin:10px 0}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid #e4edf4}th{background:#f0f6fa;color:#345168;font-size:13px}th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}.neg{color:#00745b}.pos{color:#b33738}.em{font-weight:650}#conclusion{background:#f3f8fc;border-left:3px solid #216f97;padding:10px 14px}.bars{height:198px;display:flex;gap:6px;align-items:stretch;min-width:540px}
+.year{position:relative;flex:1;text-align:center;font-size:13px;cursor:default}.year:after{position:absolute;top:84px;background:#b7c7d3;height:1px;left:0;right:0;content:""}
+.year i{position:absolute;left:21%;width:58%;border-radius:2px}.year b,.year span{position:absolute;left:0;width:100%;font-weight:500}.year span{bottom:0;color:#4b6378}
+details{margin:14px 0}summary{color:#195676;cursor:pointer}.files{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+@media(max-width:700px){header,section{padding:15px}h1{font-size:22px}table{font-size:14px}td,th{padding:8px 7px}button,select{font-size:14px}.controls{gap:6px}}
+</style>
+<main>
+<header>
+<span>POCKETAGENT　 /　 沪深 A 股　 /　 5,563 个代码</span>
+<h1>买入信号比随机买入好吗？</h1>
+<p>只看买点。收盘确认，次日开盘买入，分别观察第 5、10、20、60 个市场交易日的收盘收益。</p>
+<div class="controls">
+<label>样本　<select id="period"><option value="full">2011-01-04 至 2026-11-27</option><option value="recent">2022-11-28 至 2026-11-27</option><option value="comparison">2022 至 2025 年</option></select></label>
+<label>对照　<select id="ref"><option value="date">同日随机选股</option><option value="stockyear">同股同年随机选日</option><option value="trend">同日趋势条件内随机选股</option></select></label>
+<label>费用　<select id="fee"><option value="net">双边各 0.10%</option><option value="gross">不扣费</option></select></label>
+</div>
+</header>
+<section><h2>每次买入后，市场给了多少收益？</h2>
+<p id="method" class="note"></p>
+<div class="scroll"><table><thead><tr><th>期限</th><th>样本数</th><th>信号胜率</th><th>随机胜率</th><th>胜率差</th><th>信号均收益</th><th>随机均收益</th><th>收益差</th></tr></thead><tbody id="main"></tbody></table></div>
+<p id="conclusion"></p>
+<div class="note">差值均为信号减随机，单位为百分点。胜率按收益严格大于 0 的比例计算。每条信号等权，平均收益为单次算术均值。不同期限分别剔除未走完的窗口。</div>
+</section>
+<section><div class="row"><h2 id="yearTitle"></h2><div id="horizons"><button data-h="5">5 日</button> <button data-h="10">10 日</button> <button data-h="20">20 日</button> <button data-h="60">60 日</button></div></div>
+<p id="years" class="note"></p><div class="scroll"><div id="chart" class="bars"></div></div>
+<p id="uncertainty" class="note"></p>
+<div class="scroll"><table><thead><tr><th>信号类别</th><th>样本数</th><th>信号胜率</th><th>随机胜率</th><th>信号均收益</th><th>随机均收益</th><th>收益差</th></tr></thead><tbody id="triggers"></tbody></table></div>
+<p id="both"></p><p id="more" class="note"></p>
+<div class="files"><a id="stock">逐股统计 CSV</a><a href="yearly.csv">年度明细</a><a href="types_by_year.csv">按年拆分买点</a><a href="subgroups.csv">重复信号及缺报对照</a></div>
+</section>
+<section><h2>口径与限制</h2>
+<p>沿用个股信号页的日线买入状态。周 EMA13、EMA26 同升，日 EMA13 高于 EMA26，收盘不超过 EMA13 加 1 ATR。满足回踩后收复且 EFI2 回升，或突破前一日高点且 EFI2 为正。分别计算回踩、突破、两者同时出现的表现。技术投票和历史频率未入选。</p>
+<p>使用原始开盘价近似排除无法买入的开盘涨停，前复权计算收益。入场日算第 1 天。费用模式按买入成本乘 1.001、期末计价乘 0.999 计算，无固定最低费用。未模拟减仓、止损、实际卖出、组合资金约束与冲击成本。</p>
+<details><summary>查看对照构造、缺报和不确定性</summary>
+<p>随机组从相同口径的可用样本中等概率抽取，允许抽中原信号。按每个信号匹配的所有可能抽取结果求精确均值，随后与信号按同一权重汇总。同股同年对照事后固定了当年出现信号的股票及权重，含回看选择效应，不能直接用作可交易基准。各年份按信号日分组，允许持有跨年，但不越过所选区间末日。</p>
+<p>缺少次日开盘、跨复权隔离或期末没有收盘报价则排除，中间单纯停牌可保留。第 N 日收盘仅按市值计价，未保证能在当日成交。主表保留连续信号。不重叠组对每只股票按时间顺序取第一个可入场信号，等到第 N 日收盘才允许下一个信号。</p>
+<p>将同一天的全部样本一起保留，以连续 120 个交易日为块循环抽取 3,000 次，给出扣费后平均收益差的描述性区间。重采样固定匹配均值。年份和窗口存在重叠，子组结果属于探索性观察。历史数据的停牌、退市、涨跌停处理有局限。</p></details>
+<div class="files"><a href="summary.csv">全部汇总</a><a href="coverage.csv">样本及缺报</a><a href="intervals.csv">重采样区间</a><a href="checks.json">复核记录</a></div></section></main>
+<script>
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id),pct=(v,d=2)=>(100*v).toFixed(d)+"%",count=n=>n.toLocaleString("zh-CN");
+const pp=(v,d=3)=>(v>0?"+":"")+(100*v).toFixed(d);
+const diff=v=>'<td class="em '+(v<0?'neg':'pos')+'">'+pp(v)+'</td>';
+let h=20;
+function render(){
+ const period=el("period").value,ref=el("ref").value,net=el("fee").value==="net",fee=net?"":"gross_";
+ const select=a=>a.period===period,filter=a=>select(a)&&a.h===h;
+ const a=data.summary.filter(select),v=a.find(filter);
+ const r=z=>z[fee+"ret"],w=z=>z[fee+"win"],rr=z=>z[ref+"_"+fee+"ret"],rw=z=>z[ref+"_"+fee+"win"],delta=z=>r(z)-rr(z);
+ const desc={date:"固定每次信号的日期，随机选择当天符合行情要求的任一股票。",stockyear:"固定同一股票和信号所在年份，在所选区间的该年随机选择有效日期。这项事后对照会偏向当年多次发出信号的股票。",trend:"同一日期，只从满足周线方向、日均线排列和 1 ATR 上限的股票里随机选，不要求回踩或突破。"};
+ el("method").textContent=desc[ref]+"随机值按所有可选结果取平均。";
+ el("main").innerHTML=a.map(z=>'<tr><td>'+z.h+' 日</td><td>'+count(z.samples)+'</td><td>'+pct(w(z))+'</td><td>'+pct(rw(z))+'</td>'+diff(w(z)-rw(z))+'<td>'+pct(r(z),3)+'</td><td>'+pct(rr(z),3)+'</td>'+diff(delta(z))+'</tr>').join("");
+ el("conclusion").textContent="4 个期限中，信号平均收益有 "+a.filter(z=>delta(z)>0).length+" 个高于对照，胜率有 "+a.filter(z=>w(z)>rw(z)).length+" 个高于对照。";
+ for(const btn of document.querySelectorAll("button"))btn.classList.toggle("active",+btn.dataset.h===h);
+ const ys=data.yearly.filter(filter),scale=66/Math.max(.0001,...ys.map(z=>Math.abs(delta(z))));
+ el("yearTitle").textContent=h+" 日收益差 · 按信号年份";
+ el("years").textContent="单位为百分点。"+ys.length+" 个年份中有 "+ys.filter(z=>delta(z)>0).length+" 年跑赢对照。首尾年可能不完整。";
+ el("chart").innerHTML=ys.map(z=>{
+    const d=delta(z),len=Math.abs(d)*scale,top=d<0?84:84-len;
+    return '<div class="year" title="'+z.year+' 年　信号 '+pct(r(z),3)+'　随机 '+pct(rr(z),3)+'"><i style="top:'+top+'px;height:'+len+'px;background:'+(d<0?'#1b9384':'#c6554b')+'"></i><b style="top:'+(d<0?86+len:top-20)+'px">'+pp(d,Math.abs(d)<0.00005?3:2)+'</b><span>'+z.year+'</span></div>';
+ }).join("");
+ const ci=data.intervals.find(filter);
+ el("uncertainty").textContent=net?"按连续交易日分块重采样，整体 "+h+" 日平均收益差的 95% 参考区间为 "+pp(ci[ref+"_ret_lo"])+" 至 "+pp(ci[ref+"_ret_hi"])+" 个百分点。":"当前查看未扣费收益。重采样区间可在扣费模式下查看。";
+ const labels={pullback:"仅回踩",breakout:"仅突破",both:"两者同时出现",nonoverlap:"全体 · 同股不重叠"};
+ el("triggers").innerHTML=data.subgroups.filter(z=>filter(z)&&labels[z.group]).map(z=>'<tr><td>'+labels[z.group]+'</td><td>'+count(z.samples)+'</td><td>'+pct(w(z))+'</td><td>'+pct(rw(z))+'</td><td>'+pct(r(z),3)+'</td><td>'+pct(rr(z),3)+'</td>'+diff(delta(z))+'</tr>').join("");
+ const both=data.types_by_year.filter(z=>filter(z)&&z.group==="both");
+ el("both").textContent="回踩与突破同时出现的样本中，"+both.filter(z=>delta(z)<0).length+" / "+both.length+" 个年份的平均收益低于所选对照。";
+ el("more").textContent=h+" 日样本覆盖 "+count(v.stocks)+" 只股票。最后一个可用信号日为 "+v.last+"。在已走完的窗口中，开盘缺失或受阻 "+count(v.blocked)+" 次，终点缺报或复权隔离 "+count(v.missing)+" 次。";
+ el("stock").href=period+"_"+h+"_stocks.csv";
+}
+for(const btn of document.querySelectorAll("button"))btn.onclick=()=>{h=+btn.dataset.h;render()};
+for(const field of document.querySelectorAll("select"))field.onchange=render;
+render();
+</script></html>

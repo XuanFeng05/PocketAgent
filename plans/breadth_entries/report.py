@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import pandas as pd
+from comparison import combine
 HERE=Path(__file__).resolve().parent
 OUT=HERE.parents[1]/"runtime_layer/reports/breadth_entries_20261127"
 
@@ -21,6 +22,9 @@ def encode(frame,fields=None):
 
 def main():
     payload={}
+    payload["overlay"]=encode(combine())
+    payload["causal"]=encode(read("causal_clocks").query("h==20 & period in ['full','recent','old']"),
+                             "period gate policy expected carry market excess equiv equiv_diff win_dates")
     b=paired("baskets").query("period in ['full','old','recent']")
     payload["main"]=encode(b.query("group=='discount_q' and gate=='dual'"))
     payload["gates"]=encode(b.query("group=='discount_q' and h==20"),
@@ -45,6 +49,28 @@ def main():
     chart["benchmark"]=chart.date.map(bench)
     payload["recentEvents"]=encode(chart,"date ret benchmark dd")
     payload["cases"]=json.loads((OUT/"lookup.json").read_text(encoding="utf8"))
+    payload["audit"]=json.loads((OUT/"all_raw_audit.json").read_text(encoding="utf8"))
+    payload["asof2"]=json.loads((OUT/"additional_snapshot_checks.json").read_text(encoding="utf8"))
+    payload["watch"]=encode(read("watchlists").query("period in ['full','recent']"),
+                           "period watchlist eligible dates mean_dates zero once")
+    payload["cost"]=encode(read("orders").query("h==20 & period=='full' & expiry==1"),
+                           "order rate conditional wins carry impact opportunity")
+    payload["path"]=encode(read("excursions").query("period=='full' and h==20 and group=='discount_q'"),
+                           "level up down positive_first negative_first tied neither n_total")
+    payload["joint"]=encode(read("joint").query("era=='full' and clock=='dual' and block==120"),
+                            "metric draws lo mid hi")
+    payload["same"]=encode(read("same_stock").query("period=='full' & h==20"),
+                           "control signal same relative neutral fraction wins same_wins")
+    payload["clim"]=encode(read("climate").query("h==20 & period=='full' & cadence=='first'"),
+                           "condition events trades win cash market alpha max_dd")
+    payload["holdcurve"]=encode(read("profile").query("period=='full' & eligibility=='all_60' & group=='discount_q'"),
+                               "h n_events wins ret carry market_carry market_edge dd max_dd")
+    payload["odds"]=encode(read("probability").query("label=='profit' & h==20"),
+                         "method actual expected brier delta lo hi")
+    payload["alert"]=encode(read("risk_filters").query("h==20 & mode=='frozen' & rule=='close25' & schedule in ['skip','recheck']"),
+                          "period schedule active events carry carry_trade maxdd missed_positive")
+    payload["clock"]=encode(read("clock_intervals").query("period=='full' & h==20 & gate=='dual' & size==120"),
+                          "metric observed lo hi")
     payload["verify"]=json.loads((OUT/"snapshot_checks.json").read_text(encoding="utf8")) if (OUT/"snapshot_checks.json").is_file() else None
     script=(HERE/"template.html").read_text(encoding="utf8")
     pack=json.dumps(payload,ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<",r"\u003c")

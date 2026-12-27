@@ -12,16 +12,20 @@ STAGES={
     "archive":["archive.py","market.py"],
     "current":["overview.py","cross.py","dense.py","panels.py"],
     "older":["overview.py --old","cross.py --old","dense.py --old","panels.py --old"],
-    "economics":["risk.py","delay.py","style.py","ablation.py","horizon_curve.py","risk_filter.py","orders.py","minutes.py"],
+    "economics":["risk.py","delay.py","style.py","ablation.py","horizon_curve.py","risk_filter.py","orders.py","minutes.py","excursions.py"],
     "uncertainty":["inference.py","resilience.py","persistence.py","bootstrap_clock.py"],
     "universe":["split_universe.py --build","definitions.py","same_stock.py","transfer.py"],
     "learning":["online.py --bootstrap","probability.py"],
     "path_sampling":["dispersion.py","dispersion.py --aux","watchlists.py","shortlists.py"],
-    "ledger":["lookup.py","audit_raw.py"],
-    "snapshots":["snapshot_audit.py"],
-    "report":["report.py"],
+    "ledger":["lookup.py","audit_raw.py","audit_raw.py --all"],
+    "snapshots":["snapshot_audit.py","snapshot_audit.py --extended"],
+    "breadth":["internals.py --wire","climate.py","internal_transfer.py"],
+    "influence":["influence.py","when.py"],
+    "uncertainty_joint":["joint.py","overlay_resample.py"],
+    "report":["comparison.py","verify.py --final","report.py"],
 }
 RESUME={"dense.py","bootstrap_clock.py","online.py","snapshot_audit.py","split_universe.py","dispersion.py","transfer.py","shortlists.py"}
+RESUME.update({"joint.py","overlay_resample.py","internal_transfer.py","climate.py"})
 
 
 def execute(command,resume):

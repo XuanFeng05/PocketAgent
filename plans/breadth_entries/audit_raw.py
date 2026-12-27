@@ -5,6 +5,7 @@ the opposite normalization. Agreement checks that a future action does not alter
 """
 import hashlib
 import json
+import sys
 from archive import ROOT,OUT,WALLET,Market,np,pd,library
 from session_limits import guard
 import pyarrow.parquet as pq
@@ -95,7 +96,10 @@ def check():
     cal=library().panels[0].dates
     week=pd.factorize(cal.to_period("W-FRI"))[0]
     need=np.bincount(week)
-    members=pd.read_csv(OUT/"members.csv")
+    extended="--all" in sys.argv
+    prefix="all_" if extended else ""
+    members=pd.read_csv(OUT/("members_all.csv" if extended else "members.csv"))
+    if not extended:members["h"]=20
     named={k:v for k,v in members.groupby("symbol")}
     z=members.drop_duplicates("date")
     by_date={d:[] for d in z.date}
@@ -149,11 +153,11 @@ def check():
                     else:
                         state="priced"
                         actual=adj[sub.index.get_loc(mark),3]/adj[i,0]*(.999/1.001)-1
-                independent[row.date]=(state,actual,route)
+                independent[(row.date,row.h)]=(state,actual,route)
         if pending is not None:
             for row in pending.itertuples():
-                status,ret,route=independent.get(row.date,("missing",None,"missing"))
-                records.append(dict(symbol=r.symbol,date=row.date,route=route,status=status,expected=row.status,
+                status,ret,route=independent.get((row.date,row.h),("missing",None,"missing"))
+                records.append(dict(symbol=r.symbol,date=row.date,h=row.h,route=route,status=status,expected=row.status,
                     err=abs(row.ret-ret) if status=="priced" and row.status=="priced" else 0))
         if (j+1)%500==0:print(j+1,round(time.time()-start,1),len(records),flush=True)
     f=pd.read_csv(OUT/"calendar.csv")
@@ -165,21 +169,21 @@ def check():
     for day,pool in by_date.items():
         ranking=sorted(pool,key=lambda x:(x[2],x[0]))
         names=[sym for _,sym,d in ranking[:(len(pool)+4)//5]]
-        actual=members.loc[members.date==day].sort_values("rank").symbol.tolist()
+        actual=members.loc[members.date==day].sort_values("rank").symbol.drop_duplicates().tolist()
         checks.append(dict(date=day,count=len(pool),picks=len(names),different=len(set(names)^set(actual)),
                            rank_agreement=names==actual))
     pick=pd.DataFrame(checks)
-    df.to_csv(OUT/"raw_audit_records.csv",index=False)
-    pick.to_csv(OUT/"raw_audit_dates.csv",index=False)
+    df.to_csv(OUT/(prefix+"raw_audit_records.csv"),index=False)
+    pick.to_csv(OUT/(prefix+"raw_audit_dates.csv"),index=False)
     changes=pd.DataFrame(diff,columns=["dn","db","da"]).assign(date=m.days)
-    changes.loc[(diff!=0).any(1)].to_csv(OUT/"raw_audit_breadth.csv",index=False)
+    changes.loc[(diff!=0).any(1)].to_csv(OUT/(prefix+"raw_audit_breadth.csv"),index=False)
     summary=dict(raw_files=len(manifest),dates=m.end,count_differences=int((diff!=0).any(1).sum()),
         gate_changes=int((confirmation!=original).sum()),events=len(pick),
         changed_lists=int((pick.different>0).sum()),rank_changes=int((~pick.rank_agreement).sum()),
         cases=len(df),backup_cases=int(df.route.eq("backup").sum()),status_differences=int((df.status!=df.expected).sum()),
         max_return_diff=float(df.err.max()))
     print(summary)
-    (OUT/"raw_audit.json").write_text(json.dumps(summary,indent=2),encoding="utf8")
+    (OUT/(prefix+"raw_audit.json")).write_text(json.dumps(summary,indent=2),encoding="utf8")
     assert len(df)==len(members) and np.isfinite(df.err).all()
     assert not summary["gate_changes"] and not summary["changed_lists"]
     assert not summary["status_differences"] and summary["max_return_diff"]<1e-6

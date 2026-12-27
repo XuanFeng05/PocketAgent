@@ -39,27 +39,54 @@ const folder=path.resolve(__dirname,"../../runtime_layer/reports/breadth_entries
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:path.join(folder,"symbol.png")});
     await view("history");
+    assert.match(await page.locator("#dayCheck").innerText(),/未重复触发/);
+    await page.locator("#dayInput").fill("2026-10-30");
+    assert.match(await page.locator("#dayCheck").innerText(),/进入观察/);
     await page.locator("#order").selectOption("dd");
     assert.match(await page.locator("#eventTable tbody tr").first().innerText(),/2015-06-29/);
     await page.locator("#era").selectOption("old");
     assert.equal(await page.locator("#eventTable tbody tr").count(),35);
     await view("research");
     assert.equal(await page.locator("#learn tbody tr").count(),13);
+    await view("overlay");
+    assert.match(await page.locator("#gateResult").innerText(),/5.83%/);
+    assert.match(await page.locator("#gateResult").innerText(),/5.34%/);
+    assert.match(await page.locator("#clocks").innerText(),/4.72%/);
+    await page.screenshot({path:path.join(folder,"overlay.png")});
+    for(const p of ["old","recent","full"])for(const f of ["self","fixed"])for(const block of [60,120,240]){
+        await page.locator("#gatePeriod").selectOption(p);
+        await page.locator("#gateMode").selectOption(f);
+        await page.locator("#gateBlock").selectOption(String(block));
+        assert.equal(await page.locator("#added tbody tr").count(),9);
+        assert.equal(await page.locator("#clocks tbody tr").count(),9);
+        assert.ok(!(await page.locator("#overlay").innerText()).match(/undefined|NaN|Infinity/));
+    }
+    await view("review");
+    assert.equal(await page.locator("#timeTable tbody tr").count(),6);
+    assert.equal(await page.locator("#longCurve polyline").count(),2);
     const checked=await page.evaluate(()=>{
-      let n=0;
-      for(const e of Array.from(document.getElementById("date").options)){
+      let n=0,periods=0;
+      for(const h of [5,10,20,60]){
+       const input=document.querySelector("#lookup .window");
+       input.value=String(h);
+       input.dispatchEvent(new Event("change"));
+       for(const e of Array.from(document.getElementById("date").options)){
         document.getElementById("date").value=e.value;
         document.getElementById("date").dispatchEvent(new Event("change"));
         if(/NaN|undefined/.test(document.getElementById("lookup").textContent))throw Error("invalid "+e.value);
         n+=document.querySelectorAll("#members tbody tr").length;
+        if(document.querySelector("#curve polyline").points.length!==h+1)throw Error("path length");
+        periods++;
+       }
       }
       if(/NaN|undefined/.test(document.querySelector("main").textContent))throw Error("metric");
-      return {n,links:Array.from(document.links).map(a=>a.href)};
+      return {n,periods,links:Array.from(document.links).map(a=>a.href)};
     });
-    assert.equal(checked.n,10403);
+    assert.equal(checked.n,50926);
+    assert.equal(checked.periods,375);
     assert.ok(checked.links.every(x=>fs.existsSync(fileURLToPath(x))));
     await page.setViewportSize({width:390,height:820});
-    for(const k of ["overview","history","lookup","research"]){
+    for(const k of ["overview","history","lookup","research","review","overlay"]){
        await view(k);
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),k);
     }

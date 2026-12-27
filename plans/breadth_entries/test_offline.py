@@ -21,6 +21,23 @@ def model(n=5,days=10):
 
 
 class TestRules(unittest.TestCase):
+    def test_causal_schedule(self):
+        from itertools import product
+        from when import take_probability
+        q=np.array([.2,.7,1.,0.,.4,.8,.2])
+        for h in (1,3,5):
+            exact=np.zeros(len(q))
+            for outcome in product((False,True),repeat=len(q)):
+                prob=np.prod(np.where(outcome,q,1-q))
+                next_free=0
+                for t,y in enumerate(outcome):
+                    if y and t>=next_free:
+                        exact[t]+=prob
+                        next_free=t+h
+            actual=take_probability(q,h)
+            np.testing.assert_allclose(exact,actual)
+            np.testing.assert_allclose(take_probability(q[:4],h),actual[:4])
+
     def setUp(self):
         self.f=pd.DataFrame(dict(b=[.2,.2,.21,.4,.2,.19,.18,.21,.2,.15],
                                  a=[.1,.09,.2,.15,.21,.15,.09,.2,.3,.3],

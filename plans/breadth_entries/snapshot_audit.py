@@ -11,9 +11,12 @@ from session_limits import guard
 import json,sys,time
 
 
-def observations(m,f):
+def observations(m,f,extended=False):
     for period in ["full","old"]:
-        for t in anchors(f,*dates(m,period),20,0,"dual"):
+        main=set(anchors(f,*dates(m,period),20,0,"dual"))
+        targets=(set().union(*(set(anchors(f,*dates(m,period),h,0,"dual")) for h in [5,10,60])) - main
+                 if extended else main)
+        for t in sorted(targets):
             a=m.bar[t]
             pool=screen(a,"ordinary")
             ids=np.flatnonzero(pool)
@@ -47,8 +50,10 @@ def check(lib,m,case):
 
 def main():
     lib=library();m=Market();f=market(m)
-    cases=list(observations(m,f))
-    journal=OUT/"asof"
+    extended="--extended" in sys.argv
+    prefix="additional_" if extended else ""
+    cases=list(observations(m,f,extended))
+    journal=OUT/(prefix+"asof")
     journal.mkdir(exist_ok=True)
     count=0;start=time.time();tables=[]
     print("prefix requests",len(cases),flush=True)
@@ -77,7 +82,7 @@ def main():
             print(count,round(time.time()-start,1),"s",sum(int(a.error.fillna("").ne("").sum()) for a in tables),"mismatches",flush=True)
         if "--pilot" in sys.argv and j>=0:return
     d=pd.concat(tables,ignore_index=True)
-    d.to_csv(OUT/"asof_snapshots.csv",index=False)
+    d.to_csv(OUT/(prefix+"asof_snapshots.csv"),index=False)
     errors=d.error.fillna("").ne("")
     a=d[d.qualifies]
     print(d.groupby(["period","qualifies"]).size())
@@ -87,7 +92,7 @@ def main():
         raise ValueError("unresolved point-in-time discrepancies")
     summary=dict(requests=len(d),included=len(a),boundary=int((~d.qualifies).sum()),errors=int(errors.sum()),
                  projection_error=float(d.err_d.max()),atr_error=float(d.err_atr.max()))
-    (OUT/"snapshot_checks.json").write_text(json.dumps(summary,indent=2),encoding="utf8")
+    (OUT/(prefix+"snapshot_checks.json")).write_text(json.dumps(summary,indent=2),encoding="utf8")
 
 
 if __name__=="__main__":main()

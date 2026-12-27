@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none';base-uri 'none'">
+<title>多空交易逐股复盘</title>
+<style>/*STYLE*/
+#stock{width:8em}#rule,#entry{max-width:min(86vw,360px)}.cards b{font-size:clamp(17px,2.1vw,25px)}.mode .on{background:#087366;color:white}#price{min-width:820px}#stamps{max-height:280px}.tall{max-height:325px}.small{font-size:13px}.row h2{margin-bottom:0}#hover{min-height:24px}
+</style></head>
+<body><header><div class="wrap"><small>POCKETAGENT　 /　 逐股开平仓　 /　 2011 年起，行情至 2026-11-27</small>
+<h1>同一只股票，第一次提示之后发生了什么？</h1>
+<p>选开仓方向和规则，查看信号、重复提示、实际模拟开平仓，以及期末还在等待的交易。</p>
+<nav><a href="index.html">← 多空统计</a><button data-code="002290">002290</button><button data-code="002230">002230</button><button data-code="688256">长期空单案例</button></nav>
+</div></header>
+<main>
+<section>
+<div class="row"><div class="chips mode"><button data-mode="long">只开多</button><button data-mode="short">只开空</button><button data-mode="switch">双向切换</button></div><label>规则　<select id="rule"></select></label></div>
+<div class="tools"><label>代码　<input maxlength="6" id="stock" value="002290" inputmode="numeric"></label><button class="btnmain" id="lookup">查询</button><label>开仓记录　<select id="entry"></select></label></div>
+<p class="note" id="notice"></p>
+<div class="scroll tall"><table id="list"></table></div>
+</section>
+<div id="content">
+<section><div class="row"><h2 id="caption"></h2><div id="tag" class="pill"></div></div>
+<div id="cards" class="cards"></div><div id="message" class="inset"></div>
+<div class="scroll chart"><svg id="price" viewBox="0 0 1120 375" aria-label="持有期间的前复权股价、同向重复提示与反向平仓"></svg></div>
+<p class="note" id="hover"></p>
+<div class="note">图中开仓价为 100。前复权价格用对数刻度，股价向上代表原股上涨。对空单，上涨会产生亏损。折线连接各次有效收盘和退出成交点，缺报日期不作零价。移动指针可看对应日期。灰色圆点标出持有期间被忽略的同向提示。</div>
+<div id="limit" class="warn"></div>
+</section>
+<section><h2>信号和操作的先后顺序</h2><div class="scroll" id="stamps"><table id="timeline"></table></div>
+<div class="note">同向信号不加仓。双向模式只有遇到当时可开仓的新信号才会反手。预先规定的时间上限不会自动触发反手。未平仓的估值仍扣除预计退出费。</div>
+</section></div>
+<footer>按开仓名义金额计算，模型不使用真实保证金或借券安排。历史名称可能与现在不同。只展示能在该规则下实际模拟开仓的记录。　<a href="多空分开统计.csv">汇总 CSV</a></footer>
+</main><script>/*SHARED*/
+/*LOGIC*/</script></body></html>

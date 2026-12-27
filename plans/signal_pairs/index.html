@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>多空信号组合 · PocketAgent</title><style>/*STYLE*/
+#rule{max-width:min(84vw,390px)}.mode .on{background:#087366;color:white}.panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,415px),1fr));gap:12px}.panes article{border:1px solid #c9dee1;border-radius:9px;padding:12px}.panes .cards{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}.cards b{font-size:clamp(19px,2vw,26px)}.tools label{font-size:14px}.mode button{font-weight:600}article h3{color:#04675f}.scroll{margin:3px auto}td button{text-align:left}.title{color:#17435b}
+</style></head><body>
+<header><div class="wrap"><small>POCKETAGENT　 /　 沪深 A 股　 /　 前复权日线截至 2026-11-27</small>
+<h1>看多开仓，看空平仓。反过来呢？</h1>
+<p>同一只股票同一时间只保留一个方向。收盘确认、次开尝试，连续同向提示不加仓。多单与空单始终分开统计。</p>
+<nav><button class="on" data-tab="main">组合成绩</button><button data-tab="repeat">重复信号</button><button data-tab="matched">同期开仓对照</button><button data-tab="risk">持有风险</button><button data-tab="method">研究口径</button><a href="replay.html" id="go">逐股复盘 ↗</a></nav>
+</div></header>
+<main>
+<section id="settings">
+<div class="row"><div class="chips mode"><button data-mode="long" class="on">只开多</button><button data-mode="short">只开空</button><button data-mode="switch">双向切换</button></div>
+<label>回测区间　<select id="era"></select></label></div>
+<div class="tools"><label>退出条件　<select id="rule"></select></label><label>统计范围　<select id="view"><option value="marked">含期末估值</option><option value="closed">仅已平仓</option><option value="live">仅未平仓</option></select></label></div>
+<div id="desc" class="note"></div>
+</section>
+<div class="page" id="main">
+<section><div class="row"><h2 id="heading">逐笔收益</h2><span class="tag">每边 0.10% · 无资金分配</span></div>
+<div id="summary" class="panes"></div><div id="reverseCount" class="inset"></div>
+<div class="scroll"><table id="scopes"></table></div><p class="note">已平仓的结果受到能否等到退出信号影响。含估值口径对未平仓股票使用研究区间末的最近有效收盘，并扣估计退出费用。复权被隔离的记录不计入均值，单独列出。每一笔权重相同，没有按年份或投入资金复利。</p>
+</section>
+<section><div class="row"><h2>不同退出方式</h2><label><input type="checkbox" id="all"> 显示全部实测方案</label></div>
+<div class="scroll tall"><table id="compare"></table></div>
+<p class="note">点击一行的方案名称切换。各方案平仓后能否再开仓不同，交易数也会变化。若想单独衡量反向信号贡献，请看「同期开仓对照」。</p></section>
+<section><h2>分时段复查</h2><div class="scroll"><table id="eras"></table></div>
+<p class="note">各时段从空仓独立启动，最近四年与 2022 年起有重合。较短时段在末日截断更多交易。只显示已测组合。</p></section>
+</div>
+<div class="page" id="repeat" hidden><section><h2>连续提示，哪些会变成交易？</h2>
+<div class="cells"><div><b>第一次反向</b>多、多、多、空、空、空。首次看多开仓，首次看空平多。再次看多前不重复开多。双向可同一开盘先平多再开空。</div>
+<div><b>取最远两端</b>第一条看多到最后一条看空，忽略中间空白日。只有等到下一组，才能知道上一组在哪里结束。单独展示历史跨度。</div>
+<div><b>等待 3 日</b>反向信号再次出现就重新计时。后续连续 3 个市场日没有再出现，或先出现原方向提示，于次开退出。只在新鲜的反向提示下反手。</div></div>
+<div class="warn">取最后一次的结果含未来信息，持有时间会拉长，多空观察也可能互相重叠。该表不模拟反手，不用于评选可执行方案。它只取同一笔开仓两种终点均能计价的记录。</div>
+<div class="scroll"><table id="far"></table></div>
+<p class="note">「截至末日」保留最后一串尚未确认结束的信号。「确认结束」要求已见到下一组同向开仓提示。「重复退出」还要求反向提示至少两次。表中“首 → 末”对应首个反向次开和最后一个反向次开。</p>
+<div class="links"><a href="最远两端_事后对照.csv">逐笔首末对照 CSV</a></div></section>
+<section><h2>能在当时执行的选择</h2><p>以下为各自重新开平仓的完整模拟，保留未平仓估值，独立于上方统计范围。</p>
+<div class="scroll"><table id="real"></table></div><p class="note">未平仓估值和实际平仓存在差异。等待结束时没有新的开仓信号就回到空仓，不自动补开反向仓。</p></section></div>
+<div class="page" id="matched" hidden><section>
+<h2>同一批开仓，反向信号到底增加多少收益？</h2>
+<div class="tools"><label>开仓记录　<select id="entrySet"><option value="reverse">来自首次反向方案</option><option value="time20">来自固定 20 日方案</option><option value="time60">来自固定 60 日方案</option></select></label></div>
+<p class="note">独立于上方退出条件和统计范围。两边使用相同股票、开仓日和开仓价。先将开仓固定，直接持有至第 H 日收盘计价，再比较反向信号更早到达就先平仓的结果。没有下一笔资金复用。</p>
+<div class="scroll"><table id="pairs"></table></div>
+<p class="note">标有「含普通量」的试验允许正常量超涨也平多。差额为百分点。区间是保留同日股票并按 120 个市场日整块重采样 10,000 次的单项参考范围，未校正多重筛选。跨越零意味着方向不够确定。</p></section>
+<section><h2>20 日和 60 日，固定完全相同的开仓</h2>
+<div class="scroll"><table id="same"></table></div><p class="note">只保留首次反向方案中可观察满 60 日、两种期限均可估值的记录。各自遇到第一次强反向先平，没有则按截止日计价。这个比较单独排除了样本不同造成的差别。</p>
+<div class="links"><a href="paired_summary.csv">同期开仓对照</a><a href="paired_ci.csv">分块区间</a><a href="aligned_caps.csv">同批期限比较</a></div></section></div>
+<div class="page" id="risk" hidden><section>
+<h2>持有期间，曾经亏了多少？</h2>
+<p>固定为 2011 年起的独立单向记录，按上方多空选择分别显示。风险按逐日收盘价和实际退出时点计算。盘中可能更剧烈。单笔回撤按初始名义金额为 1 的交易路径计算。</p>
+<div class="scroll"><table id="exposure"></table></div><p class="warn">空头模型没有补保证金或强平机制，亏损可以超过开仓名义金额。极端值用于诊断风险。实际券源、交易资格和融资成本均未完整模拟。</p>
+<h3>平仓后继续观察 20 日</h3><div class="scroll"><table id="after"></table></div>
+<p class="note">只看真正因强反向退出、之后仍有 20 日报价的交易。按平仓开盘价至第 20 日收盘的原股涨跌，平多后下跌或平空后上涨记为退出有利。不计新增交易费用，不拿它当成整个组合的胜率。</p></section>
+<section><h2>同一主区间的成本与数据敏感性</h2><div class="scroll"><table id="stress"></table></div>
+<p class="note">严格子集剔除无股本资料、异常跳价和期末缺报的记录，样本随之改变。假设年费仅在空单按 250 个交易日折算。未对任何个股假定券源。</p>
+<div class="links"><a href="risk_summary.csv">风险分解</a><a href="restrictions.csv">成交压力</a><a href="cohorts.csv">按开仓年份</a></div></section></div>
+<div class="page" id="method" hidden><section><h2>开仓和平仓规则</h2>
+<p><b>看多</b>　全市场至少 20% 的有效股票比 EMA26 低超过 10%，同时至少 10% 比 EMA26 低超过 3ATR。第一组中去掉异常量，按相对均线折价从深到浅取前五分之一。</p>
+<p><b>看空</b>　收盘高于 EMA26 至少 10%，且成交量高于此前 59 根最大量，或在相同溢价条件下达到前 20 根均量 3 倍。取异常量组内溢价最大的五分之一。市场整体过热并非必需条件。</p>
+<p>两者均使用收盘当时原价至少 2 元，20 根有量日线收盘乘股数均值至少 3,000 万元。常规上限定价按板块和时期近似。价格受限或停牌的开仓尝试作废，等待新的提示。平仓指令保留到下一次可成交开盘，延迟平仓不会自动延迟开仓。</p>
+<p>多头净收益为退出与开仓前复权价格比 × 0.999 / 1.001 − 1。空头为 0.999 减去同一价格比 × 1.001。开仓日为第 1 个交易日，持有至某日收盘计入当日，开盘平仓不计平仓日。既定时间退出在目标日收盘执行，若开盘时已经满足反向条件就先退出。</p>
+<h3>为什么和原来持有 20 日的结果不同？</h3>
+<p>原买点研究按市场触发日去重，相距至少 20 日。44 个日期的 8,900 个名额中模拟买入 8,867 笔。按日期等权、含未买到的现金，均值 5.83%。本次逐股独立推进，每个信号日都可能开仓，同股持有期间不重复，且按每笔等权。不要把两者差值当成平仓贡献。</p>
+<p>研究仅重放本地 5,563 只沪深股票，不完整还原历史可交易样本、ST、退市和强平。沿用上轮 32 次送转的价格调整，其他缺档可能仍有影响。不同时间上限和弱信号的比较是事后探索，没有新的未来样本。</p></section></div>
+<section><h3>逐笔明细 · 固定 2011 年起</h3>
+<div class="links"><b>等首次反向</b><a href="等反向_只开多.csv">只开多</a><a href="等反向_只开空.csv">只开空</a><a href="等反向_双向.csv">双向</a></div>
+<div class="links"><b>多 20 日、空 60 日</b><a href="多20空60_只开多.csv">只开多</a><a href="多20空60_只开空.csv">只开空</a><a href="多20空60_双向.csv">双向</a><a href="多空分开统计.csv">所有统计</a><a href="replay.html">输入股号复盘</a></div>
+</section>
+<footer>仅本机历史模拟 · 无仓位管理 · 同日股票共享行情，平均单笔收益不代表账户年化收益。</footer>
+</main><script>/*SHARED*/
+/*LOGIC*/</script></body></html>

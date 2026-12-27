@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>独立看空信号研究 · PocketAgent</title><style>/*STYLE*/
+#factor{max-width:min(310px,88vw)}#lookup{max-width:min(190px,88vw)}
+</style></head><body>
+<header><div class="wrap"><small>POCKETAGENT　 /　 沪深 A 股　 /　 本地档案截至 2026-11-27</small>
+<h1>把 K 线翻过来，能找到卖点吗？</h1>
+<p>从全市场重新筛选。没有前置买入、持仓成本、止盈条件或仓位调整。收益按价格下跌为正，涨跌方向按真实股票计算。</p>
+<nav><button data-tab="start" class="on">研究结论</button><button data-tab="mirror">翻转实验</button><button data-tab="browse">268 组对照</button><button data-tab="risk">风险与时点</button><button data-tab="audit">复验与数据</button><button data-tab="batch">两批个股</button><a href="replay.html">翻图复盘 ↗</a></nav>
+</div></header><main>
+<section id="filters">
+<div class="tools"><label>区间　<select id="period"></select></label><label>观察期限　<select id="horizon"></select></label><span class="tag">每个信号日等权</span><span class="pill">每边费用 0.10%</span></div>
+<div class="note">2022 年起和最近四年有重合。各期限只统计在本段走完的记录。下方标有「固定」的表独立于筛选器。</div>
+</section>
+<div id="start" class="tab">
+<section><div class="row"><h2>异常放量、明显超涨的独立预警</h2><a class="action" href="replay.html">按股号查图</a></div>
+<div class="cards" id="mainCards"></div><div id="readout" class="inset"></div>
+<div class="scroll"><table id="periods"></table></div>
+<p class="note">每行追踪同一条 20 日候选规则在不同期限的表现，各期限样本数不同。胜率是扣费后获利的比例，盈亏比是平均盈利除以平均亏损绝对值。收益使用开仓名义金额作分母。未模拟实际融券。</p>
+<details><summary>换成四种期限都能计价的同一批股票</summary><div class="scroll"><table id="aligned"></table></div>
+<p class="note">要求 60 日内四个终点全部有报价。这个事后完整样本用于判断期限差异，不能提前知道谁将有报价。</p></details></section>
+<section><h2>触发这条提示的三个条件</h2>
+<div class="cells">
+<div><b>1　先看价格位置</b>收盘高于或等于 EMA26 的 1.10 倍。原收盘价至少 2 元，最近 20 根有量日线原收盘乘股数的均值至少 3,000 万元。</div>
+<div><b>2　再看成交量</b>当日成交量高于此前 59 根的最高量，或至少达到此前 20 根均量的 3 倍。满足其一即可。</div>
+<div><b>3　同一天横向比较</b>在通过前两项的股票中，按收盘相对 EMA26 的溢价从高到低排列。提示前 20%，人数向上取整。无需大盘过热。</div>
+</div>
+<div class="warn" id="warning"></div>
+<div class="scroll"><table id="chain"></table></div>
+<p class="note">第一行和第二行使用 20 日等相应期限的市场去重时钟。其余行在有候选的每一天观察。日期不同，组间差值也受市场状态影响。详情见「翻转实验」和「复验与数据」。</p></section>
+<section><h2>按信号年份看，绝对收益和相对收益是否一致？</h2>
+<div class="scroll chart"><svg id="yearChart" viewBox="0 0 1120 300" aria-label="各年模拟空头收益与随机对照"></svg></div>
+<p id="yearText"></p><div class="scroll"><table id="eras"></table></div>
+<p class="note">图按原档案的信号日期分年，最后一年只统计已经到期的信号。分段表在每段结束前截断到期日。2011—2018 年用于选方案，2019 年以后回看检验，较早历史用于复查。</p></section>
+</div>
+<div id="mirror" class="tab" hidden>
+<section><h2>同样的买点规则，在上涨的一侧重新找机会</h2>
+<div class="cells">
+<div><b>按方向翻转</b>市场中至少 20% 的股票高于 EMA26 至少 10%，同时至少 10% 高于 EMA26 至少 3 ATR。前一组中按原规则剔除异常放量，再取溢价最高的 20%。</div>
+<div><b>把真实 K 线倒过来</b>将开收换成各自的倒数，高点取原低点倒数，低点取原高点倒数。成交量和时间顺序不变。重新计算 EMA、ATR、EFI 和其他状态，再套用原超跌规则。</div>
+<div><b>计算真实方向收益</b>以信号次日开盘为起点。若 100 元跌至 90 元，空头毛收益为 10%，倒数图上涨 11.11%。计算损益时只使用实际方向的前复权价格。</div></div>
+<div class="scroll"><table id="mirrored"></table></div><p id="mirrorText" class="warn"></p>
+<div class="tools"><label>查看批次　<select id="mirrorMode"><option value="mirror">方向翻转</option><option value="inverse">倒数图</option></select></label></div>
+<div class="scroll tall"><table id="events"></table></div>
+<p class="note">以该区间第一个满足条件的市场日为起点，各次间隔至少等于观察期。不重复股票的逐日研究另见风险页。只对 20 日去重批次打包逐股图。</p></section>
+<section><h2>固定原过热股票，等转弱再判断</h2><p>双方按 H+5 日间隔取样，均预留最多 5 日等待。未等到、缺报价在「含跳过」中记零，因此样本和前表不同。未触发的股票不会从原名单中删除。</p>
+<div class="scroll"><table id="confirm"></table></div></section>
+</div>
+<div id="browse" class="tab" hidden>
+<section><h2>所有指标和组合的方向测试</h2>
+<p>原图和倒数图上的指标都按看空方向计分。有些状态本身偏多，留作反例。独立日常信号不设全市场过热门槛。信号保持初选时的定义，后续收益应用已核实的分派修正。</p>
+<div class="tools"><select id="family" aria-label="类别"><option value="">全部类别</option></select>
+<select id="sort" aria-label="排序"><option value="net">按净收益</option><option value="alpha">按跑赢随机</option><option value="style">按跑赢同类</option><option value="win">按胜率</option><option value="payoff">按盈亏比</option></select>
+<input id="lookup" aria-label="搜索" placeholder="EFI、放量、均线…"><label><input type="checkbox" id="support">≥ 700 日且 ≥ 5,000 笔</label></div>
+<div class="note" id="count"></div><div class="scroll tall"><table id="all"></table></div>
+<p class="note">每个日期内部先对股票等权。随机为同日所有有效、次开与终点价格可用股票的精确均值。同类随机还按板块、成交额五档、相对 ATR 三档匹配。相对优势均以百分点计。</p></section>
+<section><label>跨时期对照　<select id="factor"></select></label><div class="scroll"><table id="byEra"></table></div>
+<p class="note">2011—2018 年只在 ≥ 5,000 笔、≥ 700 日、≥ 7 个信号年份的方案中，按净收益、对随机优势、对同类优势三者的最小值择优。5 日选出的是正常量且溢价 ≥ 20%，10、20、60 日选出异常量超涨前五分之一。</p>
+<h3>每年只用历史重选 · 固定 2019 年至档案末日</h3><div class="scroll"><table id="walk"></table></div><div class="scroll"><table id="walkYears"></table></div>
+<p class="note">按每年年初之前已到期的样本重选。当年信号可跨年计价，但不得越过档案末日。各年结果是信号均值，没有年化。</p>
+</section></div>
+<div id="risk" class="tab" hidden>
+<section><h2>是否已经见顶？ · 固定 20 日</h2><div class="cards" id="riskCards"></div>
+<div class="scroll chart"><svg id="pathChart" viewBox="0 0 1120 300" aria-label="20日内上冲和下跌10%发生率"></svg></div><div id="pathNote" class="inset"></div><div class="scroll"><table id="profiles"></table></div>
+<p class="note">按第 20 日有报价的同一批信号计算。上涨和下跌可能出现在同一笔记录里。场内高低价用来观察价格路径，不能假定在极值成交。各子组按其实际出现的日期分别等权。</p></section>
+<section><h2>预警后什么时候评估？ · 固定 20 日</h2><div class="scroll"><table id="timing"></table></div>
+<p class="note">同股首个提示后 20 日不重复，并为所有方案留足 25 日市场日历，统一在原第 20 日计价。条件信号只在收盘后判断，次开执行。预定次日收盘的方案在提示日已预先决定该时间。</p>
+<h3>开盘和收盘的成交压力对照</h3><div class="scroll"><table id="closeTest"></table></div><p class="note">「顺延」把近似跌停无法卖出的订单延到随后最多 5 个交易日的首个可卖开盘，仍无法成交记零。到期仍按市值估算。条件筛选的结果只能说明差距来源。</p></section>
+</div>
+<div id="audit" class="tab" hidden>
+<section><h2>异常放量是否额外提供信息？</h2><div class="scroll"><table id="matches"></table></div>
+<p class="note">四项匹配要求同日同板块，溢价差 ≤2 个百分点、当日涨跌幅差 ≤5 个百分点、相对 ATR 差 ≤2 个百分点、20 日成交额代理之比不超过 3 倍。更严格匹配分别为 1、2.5、1 个百分点和 2 倍。正常量对照可复用。只比较共同覆盖部分，不能据此证明因果。</p>
+<div id="same" class="note"></div></section>
+<section><h2>重复信号、价格限制和成本</h2><div class="scroll"><table id="stress"></table></div>
+<p class="note">按同股去重的版本在旧年段与 2011 年初分别从空白记录开始。价格限制用板块和时期近似，无法完整还原 ST、停复牌、价格排队和冲击。模型不含实际融券标的、券源、借券费、保证金和追保过程。6% 年费只作假设压力。</p>
+<div id="uncertainty" class="inset"></div></section>
+<section><h2>复权和缺失记录的影响</h2><div class="scroll"><table id="quality"></table></div>
+<p class="note">本地 5,563 只沪深股票中有 300 只不在股本变迁表。缺档集中在停止报价的股票，按档案过滤会改变样本。对 32 次查有公开分派资料的普通送转，修正跨期收益，保留原始入选名单。特殊补偿、股改及重整不按普通送转处理。其他异常跳价另做压力检查。未报价不作价格归零处理。<a href="reviewed_steps.csv">分派参数及公告依据</a></p>
+<p class="note">选股条件、样本名单和每年重选输入均保持原样。收益、同日对照、复盘和统计检验都按已核实的送转修正后重算。修正未覆盖所有历史公司行为。最近年份无法替代未来检验。样本局限于本地档案，可能有幸存者偏差。</p></section>
+</div>
+<div id="batch" class="tab" hidden>
+<section><h2>最近走满 20 日的一批 · 2026-10-30 收盘</h2>
+<p>按时间选择，11 月 2 日开盘观察至 11 月 27 日收盘。可以点开每只股票查看原图与倒数图。</p><div class="scroll"><table id="demo"></table></div><p id="sampleText" class="inset"></p></section>
+<section><h2>档案最后一天 · 2026-11-27 收盘</h2><p id="lastText"></p><div class="scroll"><table id="current"></table></div><p class="warn">没有该日之后的全市场同源行情，无法计算这些信号后续收益。它们属于历史观察名单，不代表今天的行情。</p></section>
+</div>
+<section class="links"><a href="主要看空方案.csv">主要方案 CSV</a><a href="全部技术状态_锁定原样本.csv">全部状态 CSV</a><a href="最近两批.csv">最近两批 CSV</a><a href="独立看空信号明细.csv">逐笔记录 CSV</a><a href="截至档案末日逐股状态.csv">逐股筛查结果 CSV</a><a href="replay.html">按股号翻图</a></section>
+<footer>本地技术研究 · 信号日收盘后形成，次日为第 1 个交易日 · 价格口径为前复权 · 所有收益均为固定期限模拟结果，无法代表实际融券表现。</footer>
+</main><script>/*SHARED*/
+/*LOGIC*/
+</script></body></html>

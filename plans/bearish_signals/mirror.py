@@ -67,6 +67,7 @@ def tile(pair):
 
 def verify(m,inv):
     n=0
+    ties=[]
     overlap={k:0 for k in ["linear","reciprocal","intersection","atr_linear","atr_reciprocal"]}
     for i in range(0,m.end,48):
         x=inv[i:i+48]
@@ -75,13 +76,31 @@ def verify(m,inv):
         v=a["valid"]>0
         assert np.isfinite(x["d"][v]).all() and np.isfinite(x["z"][v]).all()
         n+=int(v.sum())
-        # Monotonic transforms preserve price rank runs and raw-volume states.
+        # A strict inequality between adjacent floats may collapse to equality
+        # after rounding a reciprocal. Audit each such switch with actual bars.
         for p,q in ((95,96),(96,95),(97,98),(98,97),(86,86),(87,87),(84,85),(85,84)):
-            assert np.array_equal(bit(a,p),bit(x,q)), (i,p,q)
+            old=bit(a,p)
+            new=bit(x,q)
+            if np.array_equal(old,new):continue
+            assert p not in (86,87)
+            runs={95:3,96:3,97:5,98:5,84:1,85:1}[p]
+            for u,s in zip(*np.where(old!=new)):
+                t=i+u
+                assert old[u,s] and not new[u,s]
+                hist=m.bar[:t+1,s]["c"]
+                prices=hist[hist>0][-runs-1:]
+                steps=np.diff(prices)
+                inverse_steps=np.diff(1./prices)
+                assert len(steps)==runs and np.all(steps*(1 if p in (95,97,84) else -1)>0)
+                same=inverse_steps==0
+                assert same.any() and np.all(np.abs(steps[same]/prices[:-1][same])<1.e-14)
+                ties.append((m.days[t],m.names[s],p,q,float(np.abs(steps[same]/prices[:-1][same]).max())))
         up=bit(a,21); down=bit(x,22)
         for k,flag in zip(overlap,(up,down,up&down,bit(a,29),bit(x,30))):
             overlap[k]+=int(flag.sum())
-    return dict(verified=True,days=m.end,stocks=len(m.names),valid=n,**overlap)
+    pd.DataFrame(ties,columns=["date","symbol","original","inverse","diff"]).to_csv(
+        OUT/"float_ties.csv",index=False)
+    return dict(verified=True,days=m.end,stocks=len(m.names),valid=n,precision_ties=len(ties),**overlap)
 
 
 def main(workers=2,resume=False):
@@ -118,4 +137,9 @@ def main(workers=2,resume=False):
 
 
 if __name__=="__main__":
-    main(resume="--resume" in sys.argv)
+    if "--check" in sys.argv:
+        check=verify(data(),np.load(OUT/"inverse.npy",mmap_mode="r"))
+        summary("inv_check",check)
+        print(check,flush=True)
+    else:
+        main(resume="--resume" in sys.argv)

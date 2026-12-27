@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>看空信号 · 翻图复盘</title><style>/*STYLE*/
+#stock{width:8em}#which,#day,#case{max-width:min(90vw,325px)}#ohlc{min-height:26px}#dateTable{max-height:370px}.cards b{font-size:clamp(18px,2vw,26px)}
+#price{min-width:850px}.tabular{max-height:320px}#currenttxt{font-weight:600}.row h2{margin-bottom:0}
+</style></head><body>
+<header><div class="wrap"><small>POCKETAGENT　 /　 独立看空信号　 /　 本地行情截至 2026-11-27</small>
+<h1>翻转 K 线，判断一次卖点</h1>
+<p>按六位股号查历史信号，也可以从某一批股票开始。翻转仅改变看图角度，空头收益始终按正常价格计算。</p>
+<nav><a href="index.html">← 回到研究结果</a><button id="latestDone">最后已到期的一批</button><button id="latest">档案末日</button><button data-code="002230">002230</button><button data-code="002290">002290</button><button data-code="002583" data-date="2024-09-25">极端失败案例</button></nav>
+</div></header>
+<main>
+<section><div class="tools"><label>条件　<select id="which"><option value="0">异常量超涨 · 每日提示</option><option value="1">原规则方向镜像 · 20 日去重</option><option value="2">倒数图镜像 · 20 日去重</option></select></label>
+<label>股号　<input id="stock" inputmode="numeric" maxlength="6" aria-label="输入六位股号"></label><button id="go" class="btnmain">查询</button>
+<label>信号日期　<select id="case"></select></label></div>
+<div id="status" class="note"></div>
+<div class="tools"><label>选择整批　<select id="day"></select></label><button id="showDay">打开本批</button>
+<label>排序　<select id="sort"><option value="rank">信号排名</option><option value="best">到期跌得最多</option><option value="worst">到期涨得最多</option></select></label></div>
+<details id="detail"><summary id="label">查看整批股票</summary><div class="scroll" id="dateTable"><table id="group"></table></div></details></section>
+<div id="visible">
+<section><div class="row"><h2 id="name"></h2><div class="chips"><button class="on" id="normal">原图</button><button id="invert">翻转图</button><button id="reveal" class="btnmain">隐藏后续行情</button></div></div>
+<div class="cards" id="top"></div>
+<div class="note" id="explain"></div>
+<div class="scroll chart"><svg id="price" viewBox="0 0 1170 460" aria-label="股票原图或倒数图 K 线及成交量倍数"></svg></div>
+<div class="note" id="ohlc"></div>
+<div id="state" class="inset"></div><div class="warn" id="quality" hidden></div>
+<p class="note">图以信号日收盘为 100，使用对数刻度。浅灰色区代表缺报价，虚线是信号日。均线按所选图形独立计算。量柱为当日成交股数除以前 20 根有量日线的平均量。历史名称取当前档案。</p>
+</section>
+<section id="after"><h2>如果在下一个交易日开盘判断</h2><div id="claim" class="cards"></div>
+<div class="scroll"><table id="outcomes"></table></div><p class="note">空头毛收益 = 1 − 期末前复权收盘 / 次开前复权价格。开和平各扣 0.10% 名义费用。未计券源和真实借券成本。市场日含开盘日，不把停牌补算成新的交易日。无法计价留空。</p></section>
+<section><h2>该股票历次入选</h2><div class="scroll tabular"><table id="history"></table></div><p class="note">同股可多次入选，临近信号可能覆盖同一段行情。未对不同股票分配仓位。</p></section>
+</div>
+<section id="snapshot"><h2>档案末日的筛查结果 · 2026-11-27</h2><p id="currenttxt"></p><div class="scroll"><table id="snap"></table></div>
+<p class="note">这里独立显示档案末日状态。未出现提示不代表建议买入。档案之后的真实行情未知。</p></section>
+<footer>本页完全离线，价格图按需解压。建议使用新版 Edge 或 Chrome。　<a href="独立看空信号明细.csv">全部入选明细</a>　<a href="最近两批.csv">最近两批</a>　<a href="截至档案末日逐股状态.csv">全部股票末日状态</a></footer>
+</main><script>/*SHARED*/
+/*LOGIC*/
+</script></body></html>

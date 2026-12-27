@@ -23,7 +23,7 @@ def build():
     cal=pd.read_csv(OUT.parent/"breadth_entries_20261127/calendar.csv")
     assert np.array_equal(cal.date,m.days)
     offsets=np.r_[0,cal.n.cumsum().to_numpy()]
-    z=np.lib.format.open_memmap(OUT/"outcomes.npy",mode="w+",dtype=OUTCOME,shape=(offsets[-1],))
+    z=np.lib.format.open_memmap(OUT/"outcomes.npy",mode="w+",dtype=OUTCOME,shape=(int(offsets[-1]),))
     all_ids=np.arange(len(m.names))
     t0=time.monotonic()
     future={}
@@ -71,19 +71,39 @@ def build():
         if t+61<m.end:future[t+61]=next_day(t+61)
         if t%1000==0:print(m.days[t],int(offsets[t]),round(time.monotonic()-t0,1),flush=True)
     z.flush()
+    assert np.load(OUT/"outcomes.npy",mmap_mode="r").shape==z.shape
     np.save(OUT/"offsets.npy",offsets)
     summary("outcome_info",dict(days=m.end,stocks=len(m.names),n=int(offsets[-1]),end=m.days[-1]))
     print("standalone observations",int(offsets[-1]),flush=True)
 
 
 class Book:
-    def __init__(self,m):
+    def __init__(self,m,revised=False):
         self.m=m
         self.edges=np.load(OUT/"offsets.npy")
         self.obs=np.load(OUT/"outcomes.npy",mmap_mode="r")
         assert self.obs.dtype==OUTCOME and self.edges[-1]==len(self.obs) and len(self.edges)==m.end+1
+        self.changes={}
+        if revised:
+            from reviewed_actions import Adjustments
+            for e in Adjustments(m).table.itertuples():
+                for t in range(e.ex-60,e.ex-1):
+                    self.changes.setdefault(t,[]).append(e)
     def day(self,t):
-        return self.obs[self.edges[t]:self.edges[t+1]]
+        d=self.obs[self.edges[t]:self.edges[t+1]]
+        if t not in self.changes:return d
+        d=d.copy()
+        for e in self.changes[t]:
+            j=np.searchsorted(d["stock"],e.code)
+            if j==len(d) or d["stock"][j]!=e.code:continue
+            for k,h in enumerate(HORIZONS):
+                if t+h<e.ex:continue
+                d["ratio"][j,k]/=e.factor
+                # A missing endpoint can precede the first ex-date print only if
+                # the distribution itself was not observed. Each reviewed date
+                # here has a positive raw and adjusted quote, verified on load.
+                d["last"][j,k]/=e.factor
+        return d
 
 
 if __name__=="__main__":build()

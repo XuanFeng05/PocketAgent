@@ -33,6 +33,8 @@ def make():
     assert keys[0]=="valid" and len(keys)==len(set(keys))
     save(definitions,"definitions")
     counts=np.zeros((m.end,len(keys)),dtype="<i4")
+    membership=np.lib.format.open_memmap(OUT/"membership.npy",mode="w+",dtype="u1",
+                                        shape=(len(b.obs),(len(keys)+7)//8))
     stats=np.lib.format.open_memmap(OUT/"sums.npy",mode="w+",dtype="<f8",
                                      shape=(m.end,len(keys),4,len(FIELDS)))
     rows=[]
@@ -44,13 +46,16 @@ def make():
         assert list(sets)==keys
         assert rec["n"]==len(day)
         rows.append(dict(t=t,date=m.days[t],**rec))
-        flags=np.ascontiguousarray(np.stack(list(sets.values())),dtype="f8")
+        binary=np.stack(list(sets.values()))
+        membership[b.edges[t]:b.edges[t+1]]=np.packbits(binary.T,axis=1,bitorder="little")
+        flags=np.ascontiguousarray(binary,dtype="f8")
         counts[t]=flags.sum(axis=1)
         # Ex-post data only enter after the entire daily membership matrix is fixed.
         f=features(day["ratio"],day["bin"])
         stats[t]=(flags@f.reshape(len(ids),-1)).reshape(len(keys),4,len(FIELDS))
         if t%400==0:print("daily",t,m.days[t],len(keys),round(time.monotonic()-start,1),flush=True)
     stats.flush()
+    membership.flush()
     np.save(OUT/"counts.npy",counts)
     save(pd.DataFrame(rows),"calendar")
     summary("matrix",dict(keys=keys,fields=FIELDS,shape=list(stats.shape)))
@@ -110,7 +115,7 @@ def reduce_events(values,baseline,names,selected,days,years,per_signal=False):
 
 
 class Matrix:
-    def __init__(self):
+    def __init__(self,revised=False):
         self.m=data()
         self.cal=csv("calendar")
         self.years=self.m.dates.year.to_numpy()
@@ -118,7 +123,10 @@ class Matrix:
         self.keys=self.defs.key.tolist()
         self.ix={k:i for i,k in enumerate(self.keys)}
         self.counts=np.load(OUT/"counts.npy",mmap_mode="r")
-        self.x=np.load(OUT/"sums.npy",mmap_mode="r")
+        self.x=np.load(OUT/"sums.npy",mmap_mode="c" if revised else "r")
+        if revised:
+            with np.load(OUT/"reviewed_delta.npz") as patches:
+                self.x[patches["days"]]=patches["updated"]
         self.gates=gates(self.cal)
         assert self.x.shape==(self.m.end,len(self.keys),4,len(FIELDS))
         assert np.array_equal(self.cal.date,self.m.days)

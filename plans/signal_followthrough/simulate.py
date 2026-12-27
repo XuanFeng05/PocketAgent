@@ -63,7 +63,7 @@ class Engine:
         when=self.opp.copy()
         why=np.where(when<=N,1,0)
         cap=np.full(self.n,p.cap,int)
-        if p.group=="long":cap[~self.extend[p.test]]=20
+        if p.side==1 and p.test:cap[~self.extend[p.test]]=20
         if p.when and p.side==-1:
             condition=recheck(b,p.when,p.test)
             hit=condition&(p.when+1<when)

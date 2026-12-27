@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none'">
+<title>信号之后 · PocketAgent</title><style>/*STYLE*/
+#plan{max-width:min(430px,84vw)}#search{width:165px}.cards b{font-size:clamp(19px,2.2vw,26px)}
+#matrix td{text-align:center}#matrix button{font-weight:600;padding:3px}#matrix th:not(:first-child){text-align:center}
+section h3{margin-top:14px}td button{text-align:left}.hint{color:#0a625b;font-weight:650}
+</style></head>
+<body><header><div class="wrap">
+<small>POCKETAGENT　 /　 沪深前复权技术研究　 /　 数据截至 2026-11-27</small>
+<h1>反弹值得再等吗？空单如何避开暴涨？</h1>
+<p>同向不加仓，强反向先退出。按交易日重放入场、退出和被错过的后续信号。不开账户，不配置资金。</p>
+<nav><button data-tab="overview" class="on">逐股结果</button><button data-tab="breakeven">多头回本实验</button><button data-tab="hazard">空头风险</button><button data-tab="universe">405 组检验</button><button data-tab="checks">复核与局限</button><a href="review.html">逐笔复盘 ↗</a></nav>
+</div></header><main>
+<div class="panel" id="overview">
+<section><div class="row"><h2>多空分开，逐股连续交易</h2><span class="tag">按笔等权 · 每边费用 0.10%</span></div>
+<div class="cells">
+<div><b>主要发现</b>持有到第 19 日仍未盈利的多单，往往还有反弹机会。把退出拖到回本附近能增加盈利笔数，但没回来的交易损失会更重。</div>
+<div><b>时间也有成本</b>20 → 60 日的回本规则胜率提高，但与平均持有天数接近的 26 日方案相比，净收益没有同步提高。</div>
+<div><b>空头的两种风险</b>止盈能缩短时间。保护线能减少极端损失，但也可能把本可恢复的交易提前平亏。价格受限时，指令可能无法及时成交。</div>
+</div>
+<div class="tools"><label>区间　<select id="era"><option value="full">2011 年起</option><option value="old">1997—2010 年</option></select></label>
+<label>方向　<select id="side"><option value="1">只开多</option><option value="-1">只开空</option></select></label>
+<label>统计　<select id="view"><option value="marked">包含期末估值</option><option value="closed">仅已平仓</option><option value="clean">剔除资料风险</option></select></label>
+<label><input id="more" type="checkbox"> 显示所有已重放规则</label></div>
+<div id="topline" class="cards"></div><div class="scroll"><table id="live"></table></div>
+<p class="note">先看每笔收益和持有时间，再看亏损至少 20% 的比例。平均每占用日基点是所有模拟净收益之和除以持有日数之和，1 基点为 0.01 个百分点。它不能直接换算成年化收益。可点击表中方案切换。</p>
+<div id="note" class="inset"></div><div class="links"><a id="stock" href="review.html">按股号比较开平仓</a><a href="逐股连续重放.csv">完整逐股重放汇总</a><a href="多单明细.csv">多单明细</a><a href="空单明细.csv">空单明细</a></div>
+</section>
+<section><h2>收益和亏损如何分布？</h2>
+<div class="scroll"><table id="tail"></table></div><div class="warn" id="riskNote"></div>
+<h3>实际出现提示的年份 · 固定为 2011 年起含期末估值</h3>
+<div class="scroll chart"><svg id="year" viewBox="0 0 1100 283" aria-label="按信号年份分组的平均净收益"></svg></div>
+<p class="note">同一年的股票可能集中在少数日期。开仓年份不同，后续市场不同。深色为所选方案，浅色为原基准。各年仅表示该年发出信号的交易平均值，未发生的年份留空。</p></section>
+</div>
+<div id="periodBox"><section class="tools"><label>同开仓对照区间　<select id="period"></select></label><span class="note">同一股票、同一天、同一开仓价，均保留足够的后续市场日历。跳过的信号按现金零收益计入原样本。</span></section></div>
+<div class="panel" id="breakeven" hidden>
+<section><h2>把“再等一下”变成可检验的规则</h2>
+<p>以 30 → 50 日为例，第 29 日收盘若扣费后已经盈利，维持第 30 日收盘退出。否则从第 30 日开始，首次收盘达到扣费保本线就尝试次开退出，最晚第 50 日收盘退出。遇到原看空信号仍提前退出。没有加仓，遇停牌或价格限制会顺延。</p>
+<div class="scroll"><table id="limits"></table></div>
+<div class="inset" id="matchedText"></div>
+<p class="note">相近时长对照按本段实际平均持有天数匹配，属于事后对照。参考区间用 120 个交易日循环分块重采样，不校正多次筛选。原上限方案也保留强反向退出。</p>
+<h3>把初次和最终期限前后挪几天</h3>
+<p class="note">格子为相对原初次上限多出的平均净收益，单位为百分点。点击某格可查看它的胜率、风险和相近时长的对照。</p>
+<div class="scroll"><table id="matrix"></table></div>
+<div id="gridText" class="inset"></div><p id="gridSummary"></p>
+</section>
+<section><h2>多赚的收益，多少来自选中了补涨股？</h2>
+<div class="scroll"><table id="random"></table></div>
+<p class="note">「同日分配延长名额」在每个提示日保持延期数量和退出条件，随机分配给当时仍有资格延期的股票，取全部排列的精确均值。「同日交换退出时间」把实际退出时间分配给同一批其他股票，保留价格限制。后者使用事后时间，只作归因。</p>
+<div class="scroll"><table id="switchTime"></table></div>
+<h3>20 → 60 日回本实验中，那些没能回本的股票</h3><div class="scroll"><table id="buckets"></table></div>
+<p class="note">部分行是同一批股票的不同切法，数量不能相加。基准为第 20 日或反向提前退出。从第 19 日到第 20 日之间也会发生涨跌，达到保本线不保证下一开盘仍盈利。</p>
+<div class="links"><a href="期限比较.csv">查看全部期限</a><a href="neighbors.csv">相邻期限</a><a href="permutation.csv">退出时间置换</a><a href="line_sensitivity.csv">保本线与费用</a></div>
+</section></div>
+<div class="panel" id="hazard" hidden>
+<section><h2>空单的高胜率与极端亏损</h2>
+<div class="scroll"><table id="shortPanel"></table></div>
+<div id="shortNote" class="warn"></div>
+<p>收益按开仓名义金额计。原空单最多持有 60 个交易日，遇看多信号先回补。表内涨跌幅均指相对开仓价的原股收盘变化，触发后次一可买开盘退出。曾亏 100% 使用持有期间收盘或实际平仓价，另列盘中高价。实际账户可能更早被强平。</p></section>
+<section><h2>能提前识别后来翻倍的股票吗？ · 固定 2019 年起</h2>
+<p>对原空单用前一年末前已走满 60 日的记录重训。用价格偏离、ATR、量比、EMA、RSI 和市场状态估计相对初始名义金额的亏损风险。AUC 衡量排序能力，0.5 接近随机；这里仅检验历史分辨能力。</p>
+<div class="tools"><label>目标　<select id="target"><option value="100">期间首次净亏 ≥100%</option><option value="20">期间首次净亏 ≥20%</option></select></label></div>
+<div class="scroll"><table id="aucTable"></table></div><div id="aucText" class="inset"></div>
+<p class="note">开仓前按信号日状态预测。开仓后排除已经达到目标亏损、已出现反向提示或当日无报价的交易。高风险界线由历年训练样本前五分之一确定，当年比例可不同。单一价格模型按截至当日原股涨幅排序。不同日期的分母变化，不能把后期 AUC 当成开仓前的预见能力。</p>
+<div class="links"><a href="conditional.csv">分时点风险</a><a href="calibration.csv">开仓前分层</a><a href="ask.csv">申报价约束对照</a></div>
+</section></div>
+<div class="panel" id="universe" hidden><section>
+<h2>所有固定开仓试验</h2>
+<div class="tools"><select id="which" aria-label="方向"><option value="1">只开多</option><option value="-1">只开空</option></select>
+<select id="stage" aria-label="批次"><option value="">全部研究批次</option><option value="first">首轮事前规则</option><option value="extra">看过结果后追加</option></select>
+<select id="by" aria-label="排序"><option value="ret">均收益高优先</option><option value="win">胜率高优先</option><option value="risk">过程风险低优先</option><option value="loss20">最终重亏少优先</option><option value="dd">回撤低优先</option></select>
+<input id="search" placeholder="规则名称或代码" aria-label="规则搜索"></div>
+<div class="note" id="found"></div><div class="scroll tall"><table id="ranking"></table></div>
+<p class="note">每笔等权。收益和风险按全部机会数计算，未交易记现金，胜率仅对实际模拟出手的交易统计。不同规则不复用资金，不能替代逐股连续交易。仅相同方向的行可直接比较。</p>
+<h3 id="factor"></h3><div class="scroll"><table id="eras"></table></div><div class="inset" id="interval"></div>
+<div class="links"><a href="固定开仓全部试验.csv">所有 405 组</a><a href="blocks.csv">参考区间</a><a href="joint.csv">年度联合检验</a></div>
+</section></div>
+<div class="panel" id="checks" hidden><section>
+<h2>先锁定规则再看后来的年份</h2>
+<div class="scroll"><table id="presel"></table></div>
+<p class="note">首轮 273 项只按 2011—2018 年排序。另有 132 项是看到首轮表现后追加的探索，时间边界实验也用了已知样本。没有真实未来行情可供检验。后续追加的高胜率方案不能当成事前预测成绩。</p>
+<h3>每年只按过去数据重选 · 固定 2019 年起</h3><div class="scroll"><table id="annual"></table></div>
+<p class="note">训练仅纳入上一年末前已有完整 60 个市场日观察期的开仓。无合格方案时回到原基准。为避免从空白启动时重复开仓，分段检查沿用上一轮逐股开仓日历，只保留在分段内走完观察期的记录。</p>
+<div class="links"><a href="walk.csv">逐年选择详情</a><a href="walk_summary.csv">重选汇总</a></div></section>
+<section><h2>口径与限制</h2>
+<p>使用已有沪深 5,563 只股票的前复权历史。看多条件为市场双重超跌且股票处于正常量深度折价组。看空条件为放量超涨组内溢价最高的 20%。同向不加仓，反向退出优先。费用每边 0.10%，前复权计价沿用上轮核实的 32 个普通分派事件。缺档、幸存者偏差和历史市场制度无法完全排除。</p>
+<div class="scroll"><table id="samples"></table></div>
+<p>固定开仓不保留观察期不足的交易，临时缺报沿用末价，复权隔离另列。逐股连续交易按原始提示时钟重放，未平仓按末次报价计价。长空交易为名义模拟，未完整校验券源、融券费、申报价、保证金及强平。单笔亏损不等于账户回撤，没有年化。</p>
+<p>同一日期的股票共享市场波动。分块区间整批保留同日股票。按年符号翻转同时检验同一方向的平均收益、过程风险和胜率差异，假定年度效应大致独立对称。单项参考区间不涵盖全部重复找规则带来的偏差。</p>
+</section></div>
+<footer>仅供历史研究 · 所有计算和图表在本机完成，未连接交易账户。</footer>
+</main><script>/*SHARED*/
+/*LOGIC*/</script></body></html>

@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none'">
+<title>持有与退出 · 逐笔对照</title><style>/*STYLE*/
+#symbol{width:8em}#rule{max-width:min(350px,86vw)}#stockChart{min-width:820px}.tall{max-height:300px}#hint{min-height:24px}
+</style></head><body>
+<header><div class="wrap"><small>POCKETAGENT　 /　 2011 年起　 /　 前复权日线截至 2026-11-27</small>
+<h1>换个卖法，这笔交易会怎样？</h1><p>逐股按时间重放，持有时忽略重复提示。换规则后，部分开仓机会会消失，部分会新出现。</p>
+<nav><a href="index.html">← 研究结果</a><button data-code="002230" data-day="2016-01-08" data-key="recover0_60">科大讯飞</button><button data-code="002290" data-day="2024-02-01" data-key="r30_50">禾盛新材</button><button data-code="003004" data-day="2024-01-23" data-key="recover0_60">等到反弹</button><button data-code="300125" data-day="2024-01-30" data-key="recover0_60">越等越亏</button><button data-code="605255" data-day="2025-07-29" data-key="net20_40">回补受阻</button></nav></div></header>
+<main><section><div class="tools"><label>股号　<input id="symbol" value="002230" maxlength="6" inputmode="numeric"></label><button id="go" class="btnmain">查询</button>
+<label>规则　<select id="rule"></select></label><label>信号日期　<select id="date"></select></label></div>
+<div id="msg" class="note"></div><div class="scroll tall"><table id="history"></table></div></section>
+<div id="content"><section><div class="row"><h2 id="caption"></h2><div id="method" class="tag"></div></div>
+<div id="cards" class="cards"></div><div id="result" class="inset"></div>
+<div class="scroll chart"><svg id="stockChart" viewBox="0 0 1130 348" aria-label="入场后 60 个市场日原股价格与退出标记"></svg></div>
+<div class="note" id="hint"></div><p class="note">纵轴按原股方向，以开仓价为 100。虚线表示扣费后的保本价。橙点是所选规则的退出或计价位置，蓝点是原基准。收盘线最多显示 60 个市场日，缺报价时中断。指针可查看日期和归一化价格。提前退出后的行情只供复盘。</p>
+<div id="caution" class="warn"></div></section>
+<section><h2>相同提示下，各规则实际开仓结果</h2><div class="scroll"><table id="peers"></table></div><div class="note">仅列同方向同一开仓日的记录。不同规则下如果仍在持有上一笔交易，该行会缺席。</div></section></div>
+<footer>研究模拟，每边 0.10% 费用，正常量和异常量均按原信号判定。未还原所有融券、价格排队和保证金约束。　<a href="多单明细.csv">多单 CSV</a>　<a href="空单明细.csv">空单 CSV</a></footer>
+</main><script>/*SHARED*/
+/*LOGIC*/</script></body></html>

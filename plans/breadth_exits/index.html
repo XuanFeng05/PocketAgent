@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>PocketAgent · 固定买点的卖出检验</title>
+<style>/*STYLE*/
+#scatter circle{cursor:pointer}#scatter circle:hover{stroke:#243f51;stroke-width:3}#tooltip{min-height:24px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid div{background:#f3f7fa;padding:10px 12px;border-radius:7px}.grid b{display:block;color:#13577e}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="wrap">
+<small>POCKETAGENT　 /　 A 股 · 卖出研究　 /　 本地行情截至 2026-11-27</small>
+<h1>同一批买点，什么时候卖？</h1>
+<p>锁定原双重超跌名单和次日开盘价。只改变退出规则，卖出后保留现金直至比较期结束。每次整笔退出，不重复开仓。</p>
+<nav><button class="on" data-page="main">核心结果</button><button data-page="universe">全部卖法</button><button data-page="events">逐次归因</button><button data-page="timing">持有天数与单笔风险</button><button data-page="longer">放宽持有期限</button><button data-page="checks">成交与复验</button><a id="replay" href="replay.html">查个股卖点 ↗</a></nav>
+</div></header>
+<main>
+<section id="settings">
+<div class="controls">
+<label>区间　<select id="period" aria-label="区间"></select></label>
+<label>日内路径　<select id="order" aria-label="日内路径"><option value="low_first">开 → 低 → 高 → 收</option><option value="high_first">开 → 高 → 低 → 收</option></select></label>
+<label>对比　<select id="rule" aria-label="卖出规则"></select></label>
+</div><div class="note" id="casecount"></div>
+</section>
+<div id="main" class="page">
+<section>
+<div class="row"><h2>固定持有 20 日与所选卖法</h2><span class="badge" id="tag"></span></div>
+<div id="head" class="cards"></div><div class="hint" id="reading"></div>
+<div class="scroll"><table id="short"></table></div>
+<p class="note">每窗等权，每个窗口先把原名单内的结果等权。每边扣 0.1%。胜率为实际入场的个股盈利比例再对市场窗取平均。平均收益和回撤包含未成交的现金。红绿仅标示收益方向。差值均为百分点。</p>
+</section>
+<section><h2>收益和回撤的取舍</h2>
+<div class="controls"><label>横轴　<select id="axis"><option value="drawdown">逐窗串接回撤</option><option value="maxdd">最差窗口回撤</option><option value="dd">平均窗口回撤</option></select></label><span class="note">左上方代表更高收益与更小回撤。橙色为基准，蓝色为当前选择。移动鼠标读数，点击圆点可切换。</span></div>
+<div id="tooltip"></div><div class="scroll box"><svg id="scatter" viewBox="0 0 1110 315" role="img" aria-label="全部卖法的收益与回撤对比"></svg></div>
+<p class="note" id="dominate"></p></section>
+<section><h2>如何解读结果</h2>
+<div class="grid">
+<div><b>收益优先</b>保留第 20 日收盘为对照。2011 年以来的 44 个原始窗口中，原先设定的 133 种提前卖法，没有同时改善收益、平均与最差窗口回撤。</div>
+<div><b>降低回撤</b>设置 10% 止盈能锁住更多获利交易，同时会放弃后续大涨。相对持有时间相近的预定日期卖出，44 批中有 28 批同时增收、减小回撤。详见「持有天数与单笔风险」。</div>
+<div><b>提高收益的线索</b>延至 40 日并在上涨 15% 时止盈，长历史均值改善。最近四年方向相反。详见「放宽持有期限」。</div>
+</div>
+<div class="warn">这里的串接回撤把各个等权观察窗口按顺序连接，空档期保持不变。它没有使用真实持仓、资金分配或券商流水。窗口回撤从各自的起点重新计算。两者都不能保证实盘最大损失。</div>
+<div class="links"><a href="重点方案.csv">重点方案 CSV</a><a href="卖点对照总表.csv">全部规则 CSV</a><a href="案例复盘.csv">案例复盘 CSV</a><a href="replay.html">输入股号查图</a></div>
+</section>
+</div>
+<div id="universe" class="page" hidden>
+<section><h2>全部 20 日内的卖出规则</h2>
+<div class="controls"><select id="family" aria-label="分类"><option value="">所有分类</option></select><select id="sort" aria-label="排序"><option value="ret">收益从高到低</option><option value="win">胜率从高到低</option><option value="dd">平均回撤从低到高</option><option value="maxdd">最差回撤从低到高</option><option value="drawdown">串接回撤从低到高</option></select>
+<select id="limit" aria-label="筛选"><option value="all">不限回撤</option><option value="same">三项同时改善</option><option value="maxdd">所有窗口回撤 ≤15%</option><option value="drawdown">串接回撤 ≤15%</option></select>
+<input id="search" placeholder="搜索名称或代码" aria-label="搜索规则" style="max-width:160px">
+</div>
+<p id="filterCount" class="note"></p><div class="scroll long"><table id="rank"></table></div>
+<p class="note">表内包括固定 20 日一行。规则按研究阶段分组。三项同时改善要求单次均收益增加、平均窗口回撤下降、最差窗口回撤也下降。事后追加的规则及重叠年份仅供检验。</p>
+</section>
+<section><h2>跨时期复核</h2><div class="scroll"><table id="era"></table></div>
+<div class="note" id="interval"></div></section>
+</div>
+<div class="page" id="events" hidden>
+<section>
+<h2>少亏了多少，又少赚了多少？</h2>
+<div class="cards" id="countCards"></div><div id="saved" class="hint"></div>
+<div class="scroll"><table id="reasons"></table></div>
+<p class="note">先逐条比较相同买点与持有 20 天的净收益，再分别汇总正向和负向的贡献。由盈转亏、由亏转盈按未四舍五入的收益判断。部分按规则保留的现金可避免进一步亏损。</p>
+</section>
+<section><h2>每个窗口的收盘路径</h2>
+<div class="controls"><select id="event" aria-label="信号日"></select><button id="bad">最大回撤窗口</button><button id="benefit">最大改善</button><button id="harm">最大损失</button></div>
+<div id="eventLabel" class="note"></div><div class="scroll box"><svg id="windowChart" viewBox="0 0 1110 262" aria-label="相同窗口的收益路径"></svg></div>
+<div class="links"><a id="batch" href="replay.html">查看这批每一只股票的卖出日与盈亏变化 ↗</a></div>
+<div class="scroll long"><table id="windows"></table></div>
+</section>
+<section><h2>逐窗串接后的回撤路径</h2><p id="chainText"></p><div class="scroll box"><svg id="underwater" viewBox="0 0 1110 255" aria-label="按顺序串接的参考回撤"></svg></div>
+<p class="note">横轴只展开各窗口的 20 个观察日。空档期不持有，图上压缩显示。曲线按末日估值连接，并未假设所有股票都能按该价格实际成交。</p>
+</section>
+</div>
+<div class="page" id="timing" hidden>
+<section><h2>如果只是少拿几天，效果一样吗？</h2>
+<p>每批买入前，用此前已经走完 20 日的样本估算该规则平均会拿多久，四舍五入到交易日。另设一个对照，到预定日期收盘整笔退出。两边都在卖出受阻时顺延，都不重复买入。</p>
+<div class="controls"><label>估计持有天数使用　<select id="historySize"><option value="0">全部已结束窗口</option><option value="12">最近 12 个已结束窗口</option></select></label></div>
+<div id="timeText" class="hint"></div>
+<div class="scroll"><table id="timeDetails"></table></div>
+<p class="note">左侧数字为事前预定日期，右侧为所选卖法。表中天数为实际均值。两种方式在单批行情中的持有天数可能相差较大。1997—2010 年用作初始历史，不提供这一时段的预定日期对照。</p>
+<div class="links"><a href="相近持有期.csv">相近持有期 CSV</a><a href="duration_windows.csv">重点规则每批预定日期</a><a href="fixed_windows.csv">固定第 2 至 20 日逐批结果</a></div>
+</section>
+<section><h2>个股亏得最重的那部分，改善了多少？</h2>
+<div class="scroll"><table id="tailDetails"></table></div>
+<p class="note">只用实际入场的单笔最终净收益。每个市场窗口相同权重，再给窗内每笔相同权重。最差 5% 按累计权重划分，分界处按比例计入。此表反映单笔最终盈亏，无法衡量连续亏损的影响。</p>
+<h3>相对持有 20 日，收益差来自哪里？</h3>
+<div id="allocation" class="cards"></div>
+<p class="note">仅作事后解释。先把同一批的实际退出日期随机分给已买入的股票，用所有排列下收盘卖出的均值计时长影响。换回各自实际退出日的收盘卖出结果，得到日期分配的影响。最后换回原规则成交价，得到执行方式的影响。遇到收盘卖不出时仍顺延。三项之和等于总差，单位为百分点。实际日期事前未知，不能用这套拆分做交易。</p>
+<div class="links"><a href="单笔风险与归因.csv">单笔风险与归因 CSV</a></div>
+</section></div>
+<div class="page" id="longer" hidden>
+<section><h2>延长等待时间，是否值得？</h2>
+<p>固定相同买点，只比较有完整 60 日后续市场日历的窗口。原 20 日的最后一次信号因观察期不足而排除，基准同步排除。改为更长期限会占用更多时间，长窗口可能和下一次入场重叠。</p>
+<div class="controls"><label>延长至　<select id="cap"></select></label><label>对照　<select id="sample"><option value="matched">固定全部已成熟窗口</option><option value="spaced">双方共同排除重叠日期</option></select></label></div>
+<div id="longText" class="hint"></div>
+<div class="scroll"><table id="lg"></table></div>
+<h3>涨 15% 止盈，不到则最多等 40 日</h3>
+<div class="scroll"><table id="capEra"></table></div>
+<p id="extraPaid" class="note"></p>
+<details><summary>40 日内止盈 15% 在更高成本和延迟成交下会怎样？</summary>
+<div class="scroll"><table id="capExecution"></table></div>
+<div class="note">跟随上方区间和重叠日期选项，固定只看 40 日止盈 15%。额外成本只加在规则触发的卖单上，未触发的到期计价无该项额外成本。</div><a href="cap_stress.csv">全部相邻止盈门槛</a></details>
+<details><summary>更多规则和期限组合</summary><div class="scroll long"><table id="fullCap"></table></div></details>
+<div class="links"><a href="期限扩展.csv">期限扩展 CSV</a><a href="extensions.csv">第 20 日后按盈亏决定是否继续</a><a href="extended_effect.csv">改善来源</a></div>
+</section>
+</div>
+<div class="page" id="checks" hidden>
+<section><h2>价格路径与成交限制</h2>
+<div class="hint" id="pathtext"></div>
+<div class="scroll"><table id="execution"></table></div>
+<div class="note" id="delayed"></div>
+<p class="note">涨跌停按板块与时期近似，无法完整还原 ST、历史特殊交易日、排队及冲击。跌停价无法立即成交时顺延卖单。末日无法出售仍按市值计入。更严限制把所有股票按 5% 下限做压力测试。仅收盘确认版本从第 2 日起观察价格条件，在次日开盘尝试成交。</p></section>
+<section><h2>用实际 5 分钟线核对顺序</h2><p>以下与上方主表区间独立，仅含本地 19 个可卖交易日各有 48 根且每日开高低收匹配的 781 条记录，来自 10 个市场窗口。先在每窗内等权，再对窗口等权。5 分钟内仍不确定先后，给出两种路径。</p>
+<div class="scroll"><table id="minute"></table></div>
+<p class="note">末列为两种路径导致退出日期或成交价不同的笔数。日线和 5 分钟线各比较一次。收益使用同一个子样本，每列独立按市场窗口等权。</p>
+<div class="links"><a href="minute_windows.csv">逐窗核对</a><a href="stress.csv">全部成交压力</a><a href="resample.csv">串接压力测试</a></div>
+</section>
+<section><h2>每次只看过去，哪种卖法会被选中？</h2>
+<p>固定检验 2011 年以来的 44 批，与上方时期选择独立。每次只在首轮 134 个选项中挑一个，用之前已经完成 20 日的记录打分。历史从 1997 年开始。规则清单本身来自历史研究，依然不具备真正未来数据的检验效力。</p>
+<div class="scroll"><table id="walk"></table></div>
+<div id="resampleText" class="hint"></div>
+<div class="links"><a href="walk_forward_choices.csv">每批选中哪条规则</a><a href="walk_forward.csv">逐次选择汇总</a></div></section>
+<section><h2>买点、卖点与样本</h2>
+<p>原双重超跌规则与开盘价已锁定。每次买入到卖清为一笔。T+1，入场日只记录高低价，不允许同日卖出。止损与固定止盈以入场价为基准；ATR 取信号日已知的 ATR14。移动止盈默认跟踪持有以来的盘中最高价。保护线在当天被跳空穿过时采用开盘价，盘中触及时按照一分的价格网格处理。</p>
+<p>均线、市场宽度、收盘状态均在收盘后计算，次一可卖开盘执行。遇停牌等候报价，开盘跌停卖单延后。末日缺报沿用最后可用收盘，未入场记录按零收益保留。若复权被隔离则按零值估计。没有资金管理、最低 5 元费用和重复入场。未设置新的样本外交易期。</p>
+<p>研究使用相同股票和相同市场日。2011 年以后与 1997–2010 年分别分析。按连续两年为块重采样 30,000 次，每次同时保留该年所有股票。成组校正对同一研究阶段中的平均净收益差和平均回撤差共同进行按年符号翻转，属于假设年份差异大致对称的压力检查。样本内改善不能保证未来收益。</p>
+<div class="links"><a href="paired_inference.csv">配对检验</a><a href="blocked_terminal.csv">末日不能成交记录</a><a href="rules.csv">预设规则</a><a href="path_audit.csv">独立路径核对</a></div>
+</section></div>
+<footer>只读本地历史研究 · 交易日按沪深市场日历计数，收盘回撤均以正数展示。历史日线不保证实际成交。</footer>
+</main><script>
+
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x==null||!Number.isFinite(x)?"—":x.toFixed(n);
+const num=x=>x==null?"—":x.toLocaleString("zh-CN"), pc=(v,n=2)=>v==null?"—":fmt(v*100,n)+"%";
+const pp=x=>x==null?"—":(Math.abs(x)<.0000001?"0.00":(x>0?"+":"")+fmt(x*100));
+const cls=x=>x>0?"pos":x<0?"neg":"";
+const strong=v=>'<span class="em '+cls(v)+'">'+pc(v)+'</span>';
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const card=(title,value,note)=>'<div><small>'+title+'</small><b>'+value+'</b><small>'+note+'</small></div>';
+const table=(id,headers,rows)=>{$(id).innerHTML="<thead><tr>"+headers.map(s=>"<th>"+s+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+row.map(s=>"<td>"+s+"</td>").join("")+"</tr>").join("")+"</tbody>"};
+const name=k=>D.labels[k][1];
+const opt=(id,v,k)=>$(id).add(new Option(k,v));
+const rulePick=(id,keys)=>{for(const k of [...new Set(keys)])opt(id,k,D.labels[k][0]+" · "+name(k))};
+const selectRule=(k)=>{ $("rule").value=k; };
+const btn=k=>'<button data-rule="'+k+'">'+esc(name(k))+'</button>';
+const red="#bb4642",green="#00816a",blue="#136c9e",orange="#c5782a",gray="#657d90";
+function line(x,y,a,b,c,w=1,dash=""){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'}
+function text(x,y,v,col=gray,align="start",size=13){return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" text-anchor="'+align+'">'+esc(v)+'</text>'}
+const trace=(a,x,y,c,w=2.4)=>'<polyline points="'+a.map((v,i)=>x(i)+','+y(v)).join(" ")+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>';
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function plot(id,ref,v,names,dates,zero=true){
+ const l=Math.min(...ref,...v,0)-.015,h=Math.max(...ref,...v,0)+.015;
+ const x=i=>88+i*984/(ref.length-1),y=a=>30+190*(h-a)/(h-l);
+ let s=text(85,17,names[0],gray)+text(422,17,names[1],blue);
+ for(const val of [l,l+(h-l)/4,(l+h)/2,l+3*(h-l)/4,h]){
+   s+=line(82,y(val),1080,y(val),"#dae5ef")+text(75,y(val)+4,pc(val,1),gray,"end")
+ }
+ if(zero)s+=line(82,y(0),1080,y(0),"#7890a5",1,"5 5");
+ s+=trace(ref,x,y,"#869aaa",2.2)+trace(v,x,y,blue,2.6);
+ for(let i=0;i<=5;i++){const ix=Math.round(i*(ref.length-1)/5);s+=text(x(ix),244,dates[ix],gray,"middle",12)}
+ $(id).innerHTML=s;
+}
+
+const period=()=>$("period").value, order=()=>$("order").value,current=()=>$("rule").value;
+const paths={low_first:new Float32Array(bytes(D.pathLow).buffer),high_first:new Float32Array(bytes(D.pathHigh).buffer)};
+delete D.pathLow;delete D.pathHigh;
+const metrics=new Map(D.metrics.map(x=>[[x.period,x.order,x.rule].join("/"),x]));
+const data=(rule=current(),p=period(),o=order())=>metrics.get([p,o,rule].join("/"));
+const tickers=()=>D.events.filter(x=>period()==="full"||period()==="old"?x.period===period():x["is_"+period()]);
+const list=()=>D.keys.map(k=>data(k));
+const maxdd=series=>{let peak=1,result=0;for(let r of series){peak=Math.max(peak,1+r);result=Math.max(result,1-(1+r)/peak)}return result};
+function getPath(k,id){
+ const off=(D.keys.indexOf(k)*D.events.length+id)*20;
+ return [...paths[order()].slice(off,off+20)];
+}
+const columns=["方案","胜率","平均净收益","收益差","平均回撤","最差回撤","串接回撤","平均持有"];
+const lineRow=x=>[btn(x.rule),pc(x.win),strong(x.ret),pp(x.delta_ret),pc(x.dd),pc(x.maxdd),pc(x.drawdown),fmt(x.average_days,1)+" 日"];
+const getRange=(k,p)=>D.intervals.find(z=>z.period===p&&z.rule===k);
+function changePage(id){
+ for(const section of document.querySelectorAll(".page"))section.hidden=section.id!==id;
+ for(const el of document.querySelectorAll("[data-page]"))el.classList.toggle("on",el.dataset.page===id);
+ $("rule").parentNode.hidden=id==="longer";
+ $("period").querySelector('[value="middle"]').disabled=id==="longer";
+ if(id==="longer"&&period()==="middle"){$("period").value="full";update()}
+ window.scrollTo(0,0)
+}
+function head(){
+ const r=data(),b=data("hold20"),ev=tickers(),q=ev.reduce((n,e)=>n+e.n,0),orders=ev.reduce((n,e)=>n+e.active,0),priced=ev.reduce((n,e)=>n+e.marked,0);
+ $("replay").href="replay.html?rule="+r.rule+"&order="+order();
+ $("casecount").textContent=ev[0].date+" 至 "+ev.at(-1).mark+"（首个信号至末次计价）　"+ev.length+" 个窗口，"+num(q)+" 条候选，"+num(orders)+" 次买入。固定持有中有 "+(orders-priced)+" 次缺少第 20 日价格。";
+ $("tag").textContent=D.groups[D.labels[r.rule][2]]+" · "+r.rule;
+ $("head").innerHTML=card("平均净收益",strong(r.ret),"基准 "+pc(b.ret)+" · "+pp(r.delta_ret)+" 个百分点")+
+ card("平均窗口回撤",pc(r.dd),"基准 "+pc(b.dd)+" · "+pp(r.delta_dd)+" 个百分点")+
+ card("最差窗口回撤",pc(r.maxdd),"基准 "+pc(b.maxdd)+" · "+pp(r.delta_maxdd)+" 个百分点")+
+ card("逐窗串接回撤",pc(r.drawdown),"基准 "+pc(b.drawdown)+" · "+pp(r.drawdown-b.drawdown)+" 个百分点");
+ $("reading").textContent=name(r.rule)+"。个股胜率 "+pc(r.win)+"，基准 "+pc(b.win)+"。"+(r.rule==="hold20"?"":r.n+" 批中有 "+Math.round(r.outperform*r.n)+" 批收益更高，"+Math.round(r.risk_reduced*r.n)+" 批回撤更小，"+r.both_n+" 批同时改善。")+"若只看有完整末日价格的原记录，所选规则均收益为 "+pc(r.priced_ret)+"，固定持有为 "+pc(b.priced_ret)+"。";
+ const picks=[...new Set(["hold20",r.rule,"tp5","tp10","tp15","tp20","sl10","box15_10","trailstop10_8","userATR"])];
+ table("short",columns,picks.map(k=>lineRow(data(k))));
+ $("short").tBodies[0].rows[picks.indexOf(r.rule)].className="sel";
+ scatter();
+}
+function scatter(){
+ const rows=list(),axis=$("axis").value;
+ const ceiling=Math.ceil(20*Math.max(...rows.map(z=>z[axis]),.16))/20;
+ const ymin=Math.floor(100*Math.min(0,...rows.map(z=>z.ret)))/100-.003;
+ const ymax=Math.ceil(100*Math.max(...rows.map(z=>z.ret)))/100+.003;
+ const X=v=>87+978*v/ceiling,Y=v=>270-231*(v-ymin)/(ymax-ymin);
+ let svg=text(26,20,"平均净收益 ↑");
+ for(let j=0;j<=5;j++){
+   let v=ymin+(ymax-ymin)*j/5,r=ceiling*j/5;
+   svg+=line(X(0),Y(v),X(ceiling),Y(v),"#e1e9ef")+text(78,Y(v)+4,pc(v,1),gray,"end");
+   svg+=line(X(r),Y(ymin),X(r),Y(ymax),"#e1e9ef")+text(X(r),290,pc(r,1),gray,"middle");
+ }
+ svg+=line(X(.15),Y(ymin),X(.15),Y(ymax),orange,1.4,"4 3")+text(X(.15),26,"15%",orange,"middle");
+ svg+=text(1060,311,$("axis").selectedOptions[0].text+" →",gray,"end");
+ const keys=rows.filter(z=>!["hold20",current()].includes(z.rule)).map(z=>z.rule);
+ if(current()!=="hold20")keys.push("hold20");
+ keys.push(current());
+ for(const key of keys){
+   const r=data(key),x=X(r[axis]),y=Y(r.ret),on=key===current(),ref=key==="hold20";
+   const color=ref?orange:on?blue:"#7893ac";
+   svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(on||ref?6.8:3.1)+'" data-point="'+key+'" fill="'+color+'" opacity="'+(on||ref?1:.56)+'" stroke="#fff" stroke-width=".6"><title>'+esc(name(key))+'　'+pc(r.ret)+'</title></circle>';
+ }
+ $("scatter").innerHTML=svg;
+ const show=k=>{$("tooltip").textContent=name(k)+"　平均净收益 "+pc(data(k).ret)+"　"+$("axis").selectedOptions[0].text+" "+pc(data(k)[axis])+"　胜率 "+pc(data(k).win)};
+ show(current());
+ $("scatter").onpointerover=e=>{if(e.target.dataset.point)show(e.target.dataset.point)};
+ $("scatter").onpointerleave=()=>show(current());
+ $("dominate").textContent="当前区间中有 "+rows.filter(z=>z.dominate).length+" 条卖法同时改善均收益、平均和最差窗口回撤。只有 "+rows.filter(z=>z.drawdown<=.15).length+" 条方案的串接回撤在 15% 以内。样本内比较含事后追加规则。";
+}
+function ranking(){
+ const cat=$("family").value,t=$("sort").value,limit=$("limit").value,s=$("search").value.trim().toLowerCase();
+ let x=list().filter(z=>(!cat||D.labels[z.rule][0]===cat)&&(!s||(z.rule+" "+name(z.rule)).toLowerCase().includes(s))&&
+  (limit==="all"||(limit==="same"?z.dominate:z[limit]<=.15)));
+ x.sort((a,b)=>(["ret","win"].includes(t)?-1:1)*(a[t]-b[t]));
+ $("filterCount").textContent="显示 "+x.length+" / "+D.keys.length+" 条。点击任一规则名称后，下方展示跨期对照。";
+ table("rank",[...columns,"研究阶段","规则代码"],x.map(z=>[...lineRow(z),D.groups[D.labels[z.rule][2]],z.rule]));
+ if(x.some(z=>z.rule===current()))$("rank").tBodies[0].rows[x.findIndex(z=>z.rule===current())].className="sel";
+ table("era",["区间","窗口","基准均收益","所选均收益","收益差","平均回撤","最差回撤","串接回撤","去掉最佳改善后差值"],
+ Object.keys(D.periods).map(p=>{let r=data(current(),p),b=data("hold20",p);return [D.periods[p],r.n,pc(b.ret),strong(r.ret),pp(r.delta_ret),pc(r.dd),pc(r.maxdd),pc(r.drawdown),pp(r.omitbest)]}));
+ const st=getRange(current(),period());
+ $("interval").textContent=name(current())+"。"+((st&&order()==="low_first")?"实际改变结果的窗口 "+st.changed+" 次。平均收益差的 95% 参考区间为 ["+pp(st.return_lo)+", "+pp(st.return_hi)+"] 个百分点，平均回撤差区间为 ["+pp(st.dd_lo)+", "+pp(st.dd_hi)+"]。收益差联合校正 p = "+fmt(st.adjusted_return,4)+"。正负号与显著性要分开解读。":"参考区间仅为先低后高路径的非基准卖法提供。");
+}
+function eventDetails(){
+ const a=data(),b=data("hold20");
+ $("countCards").innerHTML=card("收益改善",num(a.helped)+" 笔","贡献 "+pp(a.saved)+" 个百分点")+
+  card("收益变差",num(a.hurt)+" 笔","影响 "+pp(-a.lost_gain)+" 个百分点")+
+  card("从亏转盈",num(a.loss_to_win)+" 笔","原本第 20 日仍亏损")+
+  card("从盈转亏",num(a.win_to_loss)+" 笔","原本第 20 日盈利");
+ $("saved").textContent="相比基准，净变化 "+pp(a.delta_ret)+" 个百分点，提前退出 "+num(a.n_early)+" 次。原定到期只能估值 "+num(b.residual)+" 笔，所选规则剩 "+num(a.residual)+" 笔。";
+ const groups=D.attrib.filter(z=>z.period===period()&&z.rule===current()&&order()==="low_first");
+ $("reasons").hidden=!groups.length;
+ table("reasons",["结算原因","记录","改善","变差","亏转盈","盈转亏","受阻","净贡献（百分点）","最差个股"],
+ groups.map(z=>[D.why[z.reason_id],num(z.cases),num(z.better),num(z.worse),z.saved,z.recovered,z.stuck,pp(z.net),pc(z.worst)]));
+ const ev=tickers();
+ const compare=ev.map(z=>{
+    const base=getPath("hold20",z.event),series=getPath(current(),z.event);
+    return {...z,base,series,baseDD:maxdd(base),dd:maxdd(series),d:series.at(-1)-base.at(-1)};
+ });
+ const old=$("event").value===""?-1:+$("event").value;
+ $("event").replaceChildren();
+ compare.forEach(z=>opt("event",z.event,z.date+" · "+z.active+" 只入场"));
+ const worst=[...compare].sort((a,b)=>b.baseDD-a.baseDD)[0];
+ $("event").value=compare.some(z=>z.event===old)?old:worst.event;
+ const refresh=()=>{
+    const z=compare.find(x=>x.event===+$("event").value);
+    $("batch").href="replay.html?rule="+current()+"&order="+order()+"&group="+z.date;
+    $("eventLabel").textContent=z.date+" 触发，"+z.entry+" 开盘至 "+z.mark+" 收盘。收益差 "+pp(z.d)+" 个百分点，回撤 "+pc(z.baseDD)+" → "+pc(z.dd)+"。";
+    plot("windowChart",[0,...z.base],[0,...z.series],["固定 20 日",name(current())],["入场前",...z.days]);
+ };
+ const setEvent=x=>{$("event").value=x;refresh()};
+ $("event").onchange=refresh;$("bad").onclick=()=>setEvent(worst.event);
+ $("benefit").onclick=()=>setEvent([...compare].sort((a,b)=>b.d-a.d)[0].event);
+ $("harm").onclick=()=>setEvent([...compare].sort((a,b)=>a.d-b.d)[0].event);
+ table("windows",["信号日","入场数","计价日","持有 20 日","所选卖法","收益差","基准回撤","所选回撤","回撤差"],[...compare].reverse().map(z=>['<button data-ev="'+z.event+'">'+z.date+'</button>',z.active,z.mark,strong(z.base.at(-1)),strong(z.series.at(-1)),pp(z.d),pc(z.baseDD),pc(z.dd),pp(z.dd-z.baseDD)]));
+ $("windows").onclick=e=>{if(e.target.dataset.ev){setEvent(e.target.dataset.ev);$("eventLabel").scrollIntoView({block:"center"})}};
+ refresh();
+ function underwater(key){
+  let level=1,peak=1,trace=[0];
+  for(const e of compare){
+    for(const x of e[key]){const v=level*(1+x);peak=Math.max(peak,v);trace.push(v/peak-1)}
+    level*=1+e[key].at(-1);
+  }
+  return trace;
+ }
+ $("chainText").textContent="所选卖法的串接最大回撤 "+pc(a.drawdown)+"，从 "+a.peak+" 到 "+a.trough+"。基准为 "+pc(b.drawdown)+"。";
+ plot("underwater",underwater("base"),underwater("series"),["固定 20 日",name(current())],[ev[0].date,...ev.flatMap(z=>z.days)]);
+}
+
+function timeTest(){
+ const lookback=+$("historySize").value;
+ const keys=[...new Set([current(),"hold20","tp5","tp10","tp15","tp20","sl10","box15_10","tr10_8","trailstop10_8","userATR"])];
+ const rows=D.duration.filter(z=>z.order===order()&&z.period===period()&&z.lookback===lookback);
+ const lookup=new Map(rows.map(z=>[z.rule,z])),a=lookup.get(current());
+ $("timeDetails").hidden=!a;
+ $("timeText").textContent=a?name(a.rule)+"。相比预定日期，平均收益差 "+pp(a.delta)+" 个百分点。"+a.better+" / "+a.n+" 批收益更高，"+a.safer+" 批回撤更小，"+a.both+" 批同时改善。"+(a.lo==null?"":"按两年为块重排已观察到的收益差，95% 参考区间为 ["+pp(a.lo)+", "+pp(a.hi)+"] 个百分点，未校正重复筛选。"):"早期样本用于估计初始持有天数。切换至 2011 年起或其他近期区间可查看对照。";
+ const cmp=(x,y,f=pc)=>f(x)+" → "+f(y);
+ if(a){
+  table("timeDetails",["卖出规则","平均持有（日）","平均净收益","收益差","平均回撤","串接回撤","收益更高","回撤更小","同时改善"],
+    keys.map(k=>{const r=lookup.get(k);return [btn(k),cmp(r.ctrl_days,r.days,fmt),cmp(r.ctrl,r.ret),pp(r.delta),cmp(r.ctrl_dd,r.dd),cmp(r.ctrl_link,r.linked),r.better+" / "+r.n,r.safer+" / "+r.n,r.both+" / "+r.n]}));
+  $("timeDetails").tBodies[0].rows[0].className="sel";
+ }
+ const ts=new Map(D.parts.filter(z=>z.period===period()&&z.order===order()).map(z=>[z.rule,z]));
+ table("tailDetails",["规则","最差 5% 平均","单笔最差","亏 ≥15%","亏 ≥20%","赚 ≥20%","平均持有（日）"],
+   keys.map(k=>{const z=ts.get(k);return [btn(k),pc(z.es05),pc(z.worst),pc(z.loss15),pc(z.loss20),pc(z.profit20),fmt(z.avg_days)]}));
+ $("tailDetails").tBodies[0].rows[0].className="sel";
+ const t=ts.get(current());
+ $("allocation").innerHTML=card("时长分布",pp(t.when),"每批退出日的分布")+
+    card("日期分配",pp(t.who),"哪只股票在哪天退出")+
+    card("执行方式",pp(t.price),"收盘或盘中成交的差别")+
+    card("合计",pp(data().delta_ret),"相对固定持有 20 日");
+}
+const stressLabels={primary:"先低后高",high_first:"先高后低",strict5:"开盘受阻按 5% 压力",fee30:"每边费用 0.3%",extra20:"触发卖出多扣 0.2%",extra50:"触发卖出多扣 0.5%",release:"跌停打开即按跌停价卖出",ignore_first_peak:"忽略买入日高点",close_only:"只看收盘触发，次开执行",fractional_tick:"不按最小报价取整"};
+function longer(){
+ const cap=+$("cap").value,condition=$("sample").value,periodName=period()==="middle"?"full":period();
+ const all=D.caps.filter(z=>z.order===order()&&z.sample===condition),g=all.filter(z=>z.cap===cap&&z.period===periodName);
+ const p=g.find(z=>z.rule==="hold20");
+ $("longText").textContent=(period()==="middle"?"2019—2021 仅 4 个窗口，扩展表显示全期。":"")+D.periods[periodName]+"　配对样本 "+p.events+" 次。原 20 日均收益 "+pc(p.base)+"，平均回撤 "+pc(p.base_dd)+"，最差回撤 "+pc(p.reference_maxdd)+"。延长至 "+cap+" 日一直持有，均收益 "+pc(p.ret)+"。";
+ const row=z=>[z.label,pc(z.win),strong(z.ret),pp(z.delta),pc(z.dd),pc(z.maxdd),fmt(z.days,1),pc(z.worst)];
+ const header=["卖法","个股胜率","均收益","收益差","平均回撤","最差回撤","平均天数","最差期末"];
+ table("lg",header,g.filter(z=>["hold20","tp10","tp15","tp18","tp20","tp30","box15_10","tr15_8"].includes(z.rule)).sort((a,b)=>b.ret-a.ret).map(row));
+ table("fullCap",header,g.sort((a,b)=>b.ret-a.ret).map(row));
+ const sample=all.filter(z=>z.cap===40&&z.rule==="tp15");
+ table("capEra",["区间","样本","对照收益","方案收益","差值","平均回撤变化","最差回撤变化","平均天数"],
+ sample.map(z=>[D.periods[z.period],z.events,pc(z.base),strong(z.ret),pp(z.delta),pc(z.base_dd)+" → "+pc(z.dd),pc(z.reference_maxdd)+" → "+pc(z.maxdd),fmt(z.days,1)]));
+ const bound=getRange("tp15@40","full"),parts=D.longAttribution.filter(q=>q.period==="full");
+ const component=c=>parts.find(q=>q.cohort===c).contribution;
+ table("capExecution",["成交假设","批数","对照收益","方案收益","收益差","平均回撤","最差回撤","同时改善"],
+    D.capStress.filter(z=>z.period===periodName&&z.sample===condition).map(z=>[stressLabels[z.test],z.n,pc(z.base),pc(z.ret),pp(z.delta),pc(z.dd),pc(z.maxdd),z.both+" / "+z.n]));
+ $("extraPaid").textContent="按 43 个成熟窗口核对，前 20 日内提前兑现贡献 "+pp(component("early"))+" 个百分点，第 21 至 40 日达到目标贡献 "+pp(component("late_gain"))+" 个百分点，未达到目标贡献 "+pp(component("still"))+" 个百分点。整体收益差的 95% 参考区间为 ["+pp(bound.return_lo)+", "+pp(bound.return_hi)+"] 个百分点。";
+}
+function checkpage(){
+ const a=data(current(),period(),"low_first"),b=data(current(),period(),"high_first");
+ const rows=D.stress.filter(z=>z.rule===current()&&z.period===period());
+ const tests=stressLabels;
+ const base=D.stress.find(z=>z.period===period()&&z.rule==="hold20"&&z.test==="primary");
+ const now=rows.find(z=>z.test==="primary");
+ $("delayed").textContent=base?"先低后高路径下，固定 20 日有 "+base.mark_only+" 笔到期只能估值。向后最多找 60 个交易日，能够按下次可卖开盘替换 "+(base.mark_only-base.unknown_late)+" 笔，其余 "+base.unknown_late+" 笔保持估值。基准收益 "+pc(base.ret)+" → "+pc(base.late_ret)+"。"+(now?"所选卖法对应为 "+pc(now.ret)+" → "+pc(now.late_ret)+"。":""):"";
+ $("pathtext").textContent="所选规则先低后高 "+pc(a.ret)+"，先高后低 "+pc(b.ret)+"。若记录中的价格先后无法确定，两条路径都需参考。"+(rows.length?"下表为独立执行对照。":"此项没有额外的成交压力试验，改选固定止盈、止损或 ATR 跟踪等重点卖法可查看。");
+ $("execution").hidden=!rows.length;
+ table("execution",["压力口径","平均收益","胜率","平均回撤","最差回撤","受阻后仍需估值"],rows.map(z=>[tests[z.test],pc(z.ret),pc(z.win),pc(z.dd),pc(z.maxdd),z.mark_only]));
+ table("minute",["规则","基准","日线先低","日线先高","5 分钟先低","5 分钟先高","有分歧（日 → 5 分）"],D.minute.map(z=>[btn(z.rule),pc(z.baseline),pc(z.daily_lo),pc(z.daily_hi),pc(z.minute_lo),pc(z.minute_hi),z.daily_count+" → "+z.minute_count]));
+ const goals={best_return:"平均收益最高",window15:"每窗回撤 ≤15% 中收益最高",half_dd:"平均收益减去一半平均回撤",robust:"剔除各自最好一批后收益最高"};
+ const b0=data("hold20","full");
+ const anchor=["固定","基准",btn("hold20"),b0.n,pc(b0.ret),"0.00",pc(b0.dd),pc(b0.maxdd),pc(b0.drawdown)];
+ const walk=D.walk.filter(z=>z.order===order());
+ table("walk",["参考历史","选择条件","选中最多的规则","次数","平均收益","收益差","平均回撤","最差回撤","串接回撤"],
+    [anchor,...walk.map(z=>[z.schedule==="expanding"?"全部已完成":"最近 12 批",goals[z.objective],btn(z.most),z.times,pc(z.ret),pp(z.delta),pc(z.dd),pc(z.maxdd),pc(z.linked)])]);
+ const rs=D.resample.find(z=>z.rule===current()&&z.period===period());
+ $("resampleText").hidden=!rs||order()!=="low_first";
+ if(rs)$("resampleText").textContent="另看当前所选规则和区间。将历史按两年为块重新组合 10,000 次，"+name(current())+" 的串接回撤中位数为 "+pc(rs.median)+"，97.5% 分位为 "+pc(rs.hi)+"。回撤不超过 15% 的重采样占 "+pc(rs.under15)+"。这只能说明结果对年份组合的敏感性。";
+}
+function update(){head();ranking();eventDetails();timeTest();longer();checkpage()}
+for(const [key,val] of Object.entries(D.periods))opt("period",key,val);
+for(const key of [...new Set(D.keys.map(k=>D.labels[k][0]))])opt("family",key,key);
+for(const k of [20,25,30,35,40,50,60])opt("cap",k,k+" 日");
+$("cap").value="40";
+$("historySize").onchange=timeTest;
+rulePick("rule",[...D.priority,...D.keys]);selectRule("tp10");
+for(const id of ["period","order","rule"])$(id).onchange=update;
+for(const id of ["family","sort","limit"])$(id).onchange=ranking;
+for(const id of ["cap","sample"])$(id).onchange=longer;
+$("search").oninput=ranking;$("axis").onchange=scatter;
+document.addEventListener("click",e=>{
+ const x=e.target.closest("[data-page],[data-rule],[data-point]");if(!x)return;
+ if(x.dataset.page){changePage(x.dataset.page);return}
+ const key=x.dataset.rule||x.dataset.point;
+ if(key&&D.keys.includes(key)){selectRule(key);update()}
+});
+update();
+</script></body></html>

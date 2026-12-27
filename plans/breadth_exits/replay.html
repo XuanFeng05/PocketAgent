@@ -1,0 +1,267 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none'">
+<title>PocketAgent · 个股卖点复盘</title><style>/*STYLE*/
+#sym{width:9em}#candle{min-width:820px}#days{max-height:425px}#notice{font-size:14px}
+#allrows{max-height:420px}#caseDate{max-width:min(94vw,390px)}
+</style></head><body>
+<header><div class="wrap"><small>POCKETAGENT　/　固定买入名单　/　个股逐笔对比</small>
+<h1>如果当时换一种卖法</h1><p>保留相同的股票、买入日期和成交价格，逐日对照 20 个交易日内的退出规则。可查询 1997—2010 年和 2011 年后的历史入选记录。</p>
+<nav><a href="index.html">← 返回卖点报告</a><button data-sym="002290">002290</button><button data-sym="002230">002230</button><button data-sym="300799">跌停受阻案例</button></nav>
+</div></header>
+<main>
+<section>
+<div class="controls"><label>代码　<input id="sym" aria-label="股票代码" value="002290" maxlength="6" inputmode="numeric"></label><button id="go">查询</button>
+<label>规则　<select id="rule"></select></label>
+<label>日内路径　<select id="order"><option value="low_first">开 → 低 → 高 → 收</option><option value="high_first">开 → 高 → 低 → 收</option></select></label>
+</div><p class="note" id="notice"></p>
+<details id="batch"><summary>从 79 个历史信号日期里挑一批，逐股看止盈止损效果</summary>
+<div class="controls">
+<label>信号日期　<select id="cohort"></select></label>
+<label>排序　<select id="by"><option value="worse">少赚或多亏最多</option><option value="better">多赚或少亏最多</option><option value="discount">按原买点折价排名</option></select></label></div>
+<div class="scroll long"><table id="byStock"></table></div>
+</details>
+<p class="hint" id="message">正在读取本地记录。</p>
+<div class="scroll" id="allrows"><table id="history"></table></div>
+</section>
+<div id="view">
+<section><div class="row"><h2 id="caption"></h2><select id="caseDate" aria-label="选择信号日期"></select></div>
+<div class="cards" id="totals"></div><p id="action" class="hint"></p>
+<div id="bounds" class="note"></div>
+<div class="scroll box"><svg id="candle" viewBox="0 0 1120 405" role="img" aria-label="买入之后二十天的前复权 K 线和卖出点"></svg></div>
+<p class="note">价格按入场开盘价重新锚定，调整分红送转后的单位。图中横虚线表示入场价，橙圈是模拟退出，灰块表示缺少当日行情。移动鼠标查看相应日期。原始报价为当时交易所价格。</p>
+<div id="focus"></div>
+<div class="scroll box"><svg id="net" viewBox="0 0 1110 265" aria-label="替换卖法与持有到期的净收益路径"></svg></div>
+<p id="assumption" class="warn"></p>
+</section>
+<section><h2>同一笔买入的代表性卖法</h2><div class="scroll" id="contrast"><table id="comparisons"></table></div></section>
+<section><h2>每日核对</h2>
+<div class="scroll" id="days"><table id="daily"></table></div><p class="note">买入当天受 T+1 约束，只记录价格和收盘信号。止盈或止损在次日及之后触发。遇停牌、价格限制可能连续等待。到期缺报价按最后可用估值处理，不代表一定可卖。</p>
+</section>
+</div><footer>每边按 0.10% 的研究费率。仅限历史观察，不连接账户或行情服务。<a href="案例复盘.csv">下载代表性案例表</a></footer></main>
+<script>
+
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>x==null||!Number.isFinite(x)?"—":x.toFixed(n);
+const num=x=>x==null?"—":x.toLocaleString("zh-CN"), pc=(v,n=2)=>v==null?"—":fmt(v*100,n)+"%";
+const pp=x=>x==null?"—":(Math.abs(x)<.0000001?"0.00":(x>0?"+":"")+fmt(x*100));
+const cls=x=>x>0?"pos":x<0?"neg":"";
+const strong=v=>'<span class="em '+cls(v)+'">'+pc(v)+'</span>';
+const esc=s=>String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const card=(title,value,note)=>'<div><small>'+title+'</small><b>'+value+'</b><small>'+note+'</small></div>';
+const table=(id,headers,rows)=>{$(id).innerHTML="<thead><tr>"+headers.map(s=>"<th>"+s+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+row.map(s=>"<td>"+s+"</td>").join("")+"</tr>").join("")+"</tbody>"};
+const name=k=>D.labels[k][1];
+const opt=(id,v,k)=>$(id).add(new Option(k,v));
+const rulePick=(id,keys)=>{for(const k of [...new Set(keys)])opt(id,k,D.labels[k][0]+" · "+name(k))};
+const selectRule=(k)=>{ $("rule").value=k; };
+const btn=k=>'<button data-rule="'+k+'">'+esc(name(k))+'</button>';
+const red="#bb4642",green="#00816a",blue="#136c9e",orange="#c5782a",gray="#657d90";
+function line(x,y,a,b,c,w=1,dash=""){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'}
+function text(x,y,v,col=gray,align="start",size=13){return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" text-anchor="'+align+'">'+esc(v)+'</text>'}
+const trace=(a,x,y,c,w=2.4)=>'<polyline points="'+a.map((v,i)=>x(i)+','+y(v)).join(" ")+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>';
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function plot(id,ref,v,names,dates,zero=true){
+ const l=Math.min(...ref,...v,0)-.015,h=Math.max(...ref,...v,0)+.015;
+ const x=i=>88+i*984/(ref.length-1),y=a=>30+190*(h-a)/(h-l);
+ let s=text(85,17,names[0],gray)+text(422,17,names[1],blue);
+ for(const val of [l,l+(h-l)/4,(l+h)/2,l+3*(h-l)/4,h]){
+   s+=line(82,y(val),1080,y(val),"#dae5ef")+text(75,y(val)+4,pc(val,1),gray,"end")
+ }
+ if(zero)s+=line(82,y(0),1080,y(0),"#7890a5",1,"5 5");
+ s+=trace(ref,x,y,"#869aaa",2.2)+trace(v,x,y,blue,2.6);
+ for(let i=0;i<=5;i++){const ix=Math.round(i*(ref.length-1)/5);s+=text(x(ix),244,dates[ix],gray,"middle",12)}
+ $(id).innerHTML=s;
+}
+
+const bars=new Float32Array(bytes(D.candles).buffer);delete D.candles;
+const query=new URLSearchParams(location.search);
+const cache=new Map(),rowsByCode=new Map(),rowsByEvent=D.events.map(()=>[]);
+for(let i=0;i<D.rows.length;i++){
+ const sym=D.codes[D.rows[i][0]][0].slice(0,6);
+ rowsByEvent[D.rows[i][1]].push(i);
+ if(!rowsByCode.has(sym))rowsByCode.set(sym,[]);
+ rowsByCode.get(sym).push(i);
+}
+function load(k,mode){
+ const key=D.executions[k+"_"+mode]?k+"_"+mode:k+"_low_first";
+ if(!cache.has(key)){
+   const bytes0=bytes(D.executions[key]);
+   const pending=new Response(new Blob([bytes0]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer().then(buffer=>{
+      if(buffer.byteLength!==D.rows.length*9)throw Error("个股记录大小不一致");
+      return new DataView(buffer);
+   });
+   cache.set(key,pending);
+ }
+ return cache.get(key);
+}
+function meta(i){
+ const [s,e,rank,buy,atr,close,active,priced,mean]=D.rows[i];
+ return {s,e,rank,buy,atr,close,active,priced,mean,code:D.codes[s][0],name:D.codes[s][1],event:D.events[e]};
+}
+function quote(i,j){
+ const k=(i*20+j)*7;
+ const [o,h,l,c,v,scale,limit]=bars.subarray(k,k+7);
+ return {o,h,l,c,v,scale,limit};
+}
+function answer(view,i){
+ const off=i*9,net=view.getFloat32(off,true),day=view.getUint8(off+4),why=view.getUint8(off+5),flags=view.getUint8(off+6);
+ const price=day?quote(i,day-1):null;
+ const reason=D.why[why],style=D.exec[flags&3],residual=!!(flags&8);
+ const {buy,event}=meta(i);
+ const signal=view.getUint8(off+7);
+ return {net,day,reason,why,style,gap:!!(flags&4),residual,signal,locked:view.getUint8(off+8),
+    date:day?event.days[day-1]:"—",stamp:signal?event.days[signal-1]:"—",
+    raw:price&&price.o>0?(net+1)/D.cost/price.scale:null,adj:(net+1)*buy/D.cost};
+}
+let results=new Map(),visible=[],turn=0;
+const current=()=>$("rule").value;
+const pathFor=(i,y)=>{
+ const ret=[0];
+ for(let j=0;j<20;j++)ret.push(y.day<=j+1?y.net:quote(i,j).v*D.cost-1);
+ return ret;
+};
+const dd=a=>{let hi=1,loss=0;for(const x of a){hi=Math.max(hi,1+x);loss=Math.max(loss,1-(1+x)/hi)}return loss};
+const at=(i,k)=>answer(results.get(k),i);
+function cohort(){
+ if(!results.has(current())||!$("batch").open)return;
+ const rows=rowsByEvent[+$("cohort").value].map(i=>{
+   const a=at(i,current()),b=at(i,"hold20");
+   return {i,m:meta(i),a,b,d:a.net-b.net};
+ });
+ const by=$("by").value;
+ rows.sort((u,v)=>by==="discount"?u.m.rank-v.m.rank:(v.m.active-u.m.active)||(by==="worse"?u.d-v.d:v.d-u.d));
+ table("byStock",["股票","折价序号","开盘买入","退出或估值","原因","固定持有","所选卖法","相差百分点"],
+   rows.map(({i,m,a,b,d})=>['<button data-stock="'+i+'">'+esc(m.code)+"　"+esc(m.name)+'</button>',m.rank,m.active?fmt(m.buy):"—",a.date,a.reason,strong(b.net),strong(a.net),pp(d)]));
+ $("byStock").parentNode.scrollTop=0;
+}
+function paint(i,m,a){
+ const q=Array.from({length:20},(_,j)=>quote(i,j));
+ const points=q.filter(z=>z.o>0);
+ const top=Math.max(...points.map(z=>z.h),1,a.adj/m.buy)+.035,bot=Math.max(0,Math.min(...points.map(z=>z.l),1,a.adj/m.buy)-.035);
+ const X=j=>110+j*50.6,Y=v=>50+294*(top-v)/(top-bot);
+ let s="";
+ for(let j=0;j<=5;j++){
+  const p=bot+(top-bot)*j/5;
+  s+=line(70,Y(p),1092,Y(p),"#dee6ee")+text(65,Y(p)+4,fmt(p*m.buy),gray,"end");
+ }
+ s+=line(70,Y(1),1092,Y(1),blue,1.5,"5 5");
+ const box=D.levels[current()],marks=[];
+ $("bounds").replaceChildren();
+ if(box){
+   const [tp,ta,sl,sa,arm,aa,mean,wait]=box,atr=m.atr/m.buy;
+   if(tp||ta)marks.push(["止盈",1+tp+ta*atr,red]);
+   if(mean)marks.push(["信号日 EMA26",m.mean,red]);
+   if(sl||sa)marks.push(["止损",1-sl-sa*atr,green]);
+   if(arm||aa)marks.push(["跟踪启动",1+arm+aa*atr,"#795092"]);
+   const first=Math.max(2,wait+1),last=Math.min(a.day,a.signal||20);
+   for(const [label,value,color] of marks){
+     const visible=value>=bot&&value<=top&&first<=last;
+     if(visible)s+=line(X(first-1)-18,Y(value),X(last-1)+18,Y(value),color,1.6,"7 3");
+     const tag=document.createElement("strong");
+     tag.style.color=color;
+     tag.textContent=label+" "+(value>0?fmt(value*m.buy,3):"低于零")+(value<bot||value>top?"（图外）":"")+"　";
+     $("bounds").append(tag);
+   }
+   $("bounds").append("理论价按入场单位显示，未做分位取整。D"+first+" 起可卖。"+((arm||aa)?"启动线供识别盈利门槛，实际保护价随高点变化。":""));
+ }
+ q.forEach((v,j)=>{
+  const x=X(j);
+  if(v.o>0){
+    const col=v.c>=v.o?red:green;
+    s+=line(x,Y(v.l),x,Y(v.h),col,1.7)+'<rect x="'+(x-11)+'" y="'+Y(Math.max(v.o,v.c))+'" width="22" height="'+Math.max(1.6,Math.abs(Y(v.c)-Y(v.o)))+'" fill="'+col+'"/>';
+  }else s+='<rect x="'+(x-19)+'" y="50" width="38" height="294" fill="#e1e9ef"/>';
+  s+=text(x,364,"D"+(j+1),gray,"middle",12)+text(x,384,m.event.days[j].slice(5),gray,"middle",11);
+ });
+ s+=text(80,24,"入场 "+fmt(m.buy),blue)+text(380,24,"ATR14 "+fmt(m.atr),gray);
+ s+='<circle r="6" cx="'+X(0)+'" cy="'+Y(1)+'" fill="'+blue+'" stroke="white"/>';
+ if(a.day>0){
+   let x=X(a.day-1),y=Y(a.adj/m.buy);
+   s+=line(x,34,x,350,orange,1,"5 4")+'<circle r="7" cx="'+x+'" cy="'+y+'" fill="'+orange+'" stroke="#fff" stroke-width="2"/>';
+   s+=text(x+(a.day>14?-10:10),y-11,(a.residual?"估值 ":a.why?"退出 ":"到期 ")+fmt(a.adj),orange,a.day>14?"end":"start",14);
+ }
+ $("candle").innerHTML=s+'<path id="cross" stroke="#205371" stroke-dasharray="3 3"/>';
+ function show(j){
+   const v=q[j];$("cross").setAttribute("d","M"+X(j)+" 45V350");
+   $("focus").textContent="D"+(j+1)+"　"+m.event.days[j]+"　"+(v.o>0?"开 "+fmt(v.o*m.buy)+"　高 "+fmt(v.h*m.buy)+"　低 "+fmt(v.l*m.buy)+"　收 "+fmt(v.c*m.buy)+"　原始收盘 "+fmt(v.c/v.scale)+" 元":"没有有效行情，沿用末次可用估值。");
+ }
+ $("candle").onpointermove=e=>{const r=$("candle").getBoundingClientRect();show(Math.max(0,Math.min(19,Math.round(((e.clientX-r.left)*1120/r.width-X(0))/50.6))))};
+ show(a.day-1);
+}
+function detail(){
+ const i=+$("caseDate").value;
+ $("view").hidden=!visible.includes(i);if(!visible.includes(i))return;
+ const m=meta(i),a=at(i,current()),b=at(i,"hold20");
+ if(!m.active){$("view").hidden=true;$("message").textContent="该笔开盘受阻或未报价，未建仓。可在上表改选日期。";return}
+ $("message").textContent="选择信号日期查看第几天触发、为什么卖出以及继续持有的结果。名称取自当前档案，历史名称可能不同。";
+ $("caption").textContent=m.code+"　"+(m.name||"")+"　"+m.event.date+" 信号";
+ const x=pathFor(i,b),y=pathFor(i,a);
+ $("totals").innerHTML=card("开盘买入",fmt(m.buy),m.event.entry)+card("固定 20 日",strong(b.net),"收盘回撤 "+pc(dd(x)))+
+    card("所选卖法",strong(a.net),"收盘回撤 "+pc(dd(y)))+card("相比基准",pp(a.net-b.net),"百分点 · 第 "+a.day+" 日");
+ const word=a.residual?"仅估值，不能假定成交":a.why===0?"观察期结束":"退出";
+ $("action").textContent=name(current())+"　"+a.reason+"。"+(a.signal?"触发日 "+a.stamp+"，":"")+a.date+" "+word+"。"+(a.raw==null?"没有当日可用原价。":"原价 "+fmt(a.raw)+" 元，"+a.style+"。")+(a.gap?"开盘已越过价格线，按开盘价处理。":"")+(a.locked?"卖出受阻 "+a.locked+" 个市场日。":"");
+ $("assumption").textContent="换另一条日内路径时，这一笔的模拟收益为 "+pc(answer(results.get("alternate"),i).net)+"。移动保护以持有期间最高价为参考，前一日的高点仍会保留。个股结果可能远离全组均值。";
+ paint(i,m,a);plot("net",x,y,["持有至第 20 日",name(current())],["入场",...m.event.days]);
+ const keys=[...new Set([current(),...D.priority])];
+ table("comparisons",["规则","天数","触发日","退出或计价日","原因","原价","净收益","与基准差","收盘回撤"],
+  keys.map(k=>{const z=at(i,k);return [btn(k),z.day,z.stamp,z.date,z.reason,fmt(z.raw),strong(z.net),pp(z.net-b.net),pc(dd(pathFor(i,z)))]}));
+ table("daily",["交易日","开","高","低","收","固定持有","所选卖法","状态"],
+  m.event.days.map((dt,j)=>{const v=quote(i,j);return ["D"+(j+1)+"　"+dt,...[v.o,v.h,v.l,v.c].map(u=>v.o>0?fmt(u*m.buy):"—"),strong(x[j+1]),strong(y[j+1]),j===0?"当日不可卖":a.day===j+1?(a.residual?"末日估值":a.reason):a.day<j+1?"持有现金":v.o===0?"暂无报价":a.signal===j+1?"已触发":"持有"]}));
+ $("days").scrollTop=0;
+}
+async function queryNow(force=false,wanted=null){
+ const id=++turn,key=current(),order=$("order").value,code=$("sym").value.trim();
+ const seen=$("caseDate").value===""?-1:+$("caseDate").value;
+ visible=(rowsByCode.get(code)||[]).slice().reverse();
+ if(!visible.length){
+   $("message").textContent="没有找到该代码的 20 日入选记录。请核对六位代码。未入选、资料不足或不在本地范围均可能没有记录。";
+   $("history").replaceChildren();$("caseDate").replaceChildren();$("view").hidden=true;$("notice").textContent="";return
+ }
+ try{
+   const keys=[...new Set([key,...D.priority])];
+   const all=await Promise.all(keys.map(k=>load(k,order)));
+   const alt=await load(key,order==="low_first"?"high_first":"low_first");
+   if(id!==turn)return;
+   results=new Map(keys.map((k,j)=>[k,all[j]]));results.set("alternate",alt);
+   $("notice").textContent=code+"　入选 "+visible.length+" 次。每段独立启动 20 日时钟，个股次数有限，不作盈利概率估计。";
+   $("message").textContent="选择信号日期查看第几天触发、为什么卖出以及继续持有的结果。名称取自当前档案，历史名称可能不同。";
+   table("history",["信号日","入场日","原价","持有至 20 日","所选卖法","收益差","退出或估值","原因"],
+    visible.map(i=>{const m=meta(i),a=at(i,key),b=at(i,"hold20");return ['<button data-case="'+i+'">'+m.event.date+"</button>",m.event.entry,m.active?fmt(m.buy):"—",strong(b.net),strong(a.net),pp(a.net-b.net),a.date,a.reason]}));
+   $("caseDate").replaceChildren();
+   for(const i of visible)opt("caseDate",i,meta(i).event.date+" · "+at(i,key).reason);
+   if(!force&&visible.includes(seen))$("caseDate").value=seen;
+   if(wanted!=null&&visible.includes(wanted))$("caseDate").value=wanted;
+   if(id===1&&query.get("date")){
+     const match=visible.find(i=>meta(i).event.date===query.get("date"));
+     if(match!=null)$("caseDate").value=match;
+   }
+   cohort();detail();
+ }catch(err){$("message").textContent="未能解压本地明细，请使用支持 DecompressionStream 的新版 Edge 或 Chrome。"+err.message;throw err}
+}
+rulePick("rule",[...D.priority,...D.keys]);
+selectRule(D.keys.includes(query.get("rule"))?query.get("rule"):"box15_10");
+if(query.get("order")==="high_first")$("order").value="high_first";
+if(/^\d{6}$/.test(query.get("symbol")||""))$("sym").value=query.get("symbol");
+for(const v of [...D.events].reverse())opt("cohort",v.event,v.date+" · "+v.n+" 个名额");
+const group=D.events.find(e=>e.date===query.get("group"));
+if(group){
+ $("cohort").value=group.event;
+ $("batch").open=true;
+ const slot=rowsByEvent[group.event].find(i=>meta(i).active);
+ if(slot!=null)$("sym").value=meta(slot).code.slice(0,6);
+}
+$("batch").ontoggle=$("cohort").onchange=$("by").onchange=cohort;
+$("rule").onchange=$("order").onchange=()=>queryNow();
+$("go").onclick=()=>queryNow(true);
+$("caseDate").onchange=detail;
+$("sym").onkeydown=e=>{if(e.key==="Enter")queryNow(true)};
+$("sym").oninput=()=>{if($("sym").value.length===6)queryNow(true)};
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.sym){$("sym").value=b.dataset.sym;queryNow(true)}
+ else if(b.dataset.stock){const i=+b.dataset.stock;$("sym").value=meta(i).code.slice(0,6);$("batch").open=false;queryNow(true,i)}
+ else if(b.dataset.rule){selectRule(b.dataset.rule);queryNow()}
+ else if(b.dataset.case){$("caseDate").value=b.dataset.case;detail();$("caption").scrollIntoView({block:"center"})}
+});
+queryNow(true,group?rowsByEvent[group.event].find(i=>meta(i).active):null);
+</script></body></html>

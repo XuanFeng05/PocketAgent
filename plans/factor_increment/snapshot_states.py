@@ -83,7 +83,7 @@ def make(o,h,l,c,v):
     for side,phrase in [(1,"上"),(-1,"下")]:
         add(f"gap{side}","跳空",phrase+"跳空超过 1 ATR",side*(o-prev)>shift(a0),spot)
         add(f"body{side}","价格结构",phrase+"行实体超过 1 ATR",(c-o)*side>a0,spot)
-        add(f"jump{side}","价格结构",phrase+"涨跌幅达到 9.5%",(c/prev-1)*side>=.095,spot)
+        add(f"jump{side}","价格结构",("当日上涨" if side>0 else "当日下跌")+"至少 9.5%",(c/prev-1)*side>=.095,spot)
     for n in [5,20,60,120,250]:
         r=c/shift(c,n)-1
         add("momentum"+str(n),"价格动量",f"最近 {n} 日上涨",r>0,np.isfinite(r))

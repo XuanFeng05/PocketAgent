@@ -61,8 +61,11 @@ def measure(t,net,raw,mask,tier,n,h,market=False,detail=False):
     lm=left[:,0]>0;rm=right[:,0]>0
     compared_l=lm if market else lm&rm;compared_r=rm if market else lm&rm
     lp=int(left[compared_l,0].sum());rp=int(right[compared_r,0].sum())
-    ok=min(counts["yes"],counts["no"])>=.05*(counts["yes"]+counts["no"])
-    ok&=bool(min(lm.sum(),rm.sum())>=30) if market else bool(compared_l.sum()>=40 and min(lp,rp)>=200)
+    # Market timing has one observation per date. The stock-share minimum is for stock tests only.
+    if market:ok=bool(min(lm.sum(),rm.sum())>=30)
+    else:
+        ok=bool(compared_l.sum()>=40 and min(lp,rp)>=200 and
+            min(counts["yes"],counts["no"])>=.05*(counts["yes"]+counts["no"]))
     l=safe(left[:,1:],left[:,0,None]);r=safe(right[:,1:],right[:,0,None])
     est=effect(l[:,0],r[:,0],h,market)
     res=dict(**counts,**est,enough=ok,paired_left=lp,paired_right=rp,days_left=int(lm.sum()),days_right=int(rm.sum()))

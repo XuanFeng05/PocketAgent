@@ -9,7 +9,7 @@ def arms(r,a,side):
     far=(-side*r["d"]>=.10)|(-side*r["d"]>=3*r["atr"])
     onset=a["first"]==side
     high=a["ext"]==side
-    new=a["intraday"]==side
+    new=a["reclaim_low" if side>0 else "reclaim_high"]
     response=(a["recover"]==side)&(r["code"]!=0)
     location=a["where"] if side==1 else 1.-a["where"]
     levels=[
@@ -17,7 +17,7 @@ def arms(r,a,side):
         (both,a["fpos"]>0),
         (a["price_side"]==side,a["ppos"]>0),
         (both,a["vpos"]>0),
-        (new,a["ipos"]>0),
+        (new>0,new==2),
         (onset,a["yesterday"]*side>=2.),
         (same,high),
         (response,a["cross"]==side),

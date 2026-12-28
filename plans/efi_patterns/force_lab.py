@@ -19,9 +19,9 @@ LABELS=dict(volume="仅 EFI 条件 / 仅价格条件",div="背离 / 未背离",p
 FD=np.dtype([("price","i1"),("continuous","i1"),("first","i1"),("cross","i1"),("recover","i1"),
              ("strength","<f4"),("yesterday","<f4"),("a","<f4"),("rel","<f4"),("daily","<f4"),
              ("width","<f4"),("where","<f4"),("ready","u1"),("ext","i1"),
-             ("div_side","i1"),("price_side","i1"),("intraday","i1"),("back","i1"),
-             ("fratio","<f4"),("pratio","<f4"),("vratio","<f4"),("iratio","<f4"),
-             ("bounce","<f4"),("breach","<f4"),("fpos","i1"),("ppos","i1"),("ipos","i1"),("vpos","i1")])
+             ("div_side","i1"),("price_side","i1"),("reclaim_low","i1"),("reclaim_high","i1"),("back","i1"),
+             ("fratio","<f4"),("pratio","<f4"),("vratio","<f4"),
+             ("bounce","<f4"),("breach","<f4"),("fpos","i1"),("ppos","i1"),("vpos","i1")])
 
 
 def save(x,name):
@@ -58,10 +58,11 @@ def reference(price,c,side,ok,window=20,interval=5,bounce=.05,intraday=False):
     v=np.lib.stride_tricks.sliding_window_view(side*price,window)[:-1]
     best=v.min(axis=1)
     eligible=ok[window:]&(side*price[window:]<best*(1-side*1.e-11))
-    if intraday:eligible&=side*c[window:]>best
+    if intraday:eligible&=side*c[window:]>best+1.e-11*abs(best)
     t=window+np.flatnonzero(eligible)
     if not len(t):return t,t,np.empty(0,float)
-    p=t-1-np.argmin(v[t-window,::-1],axis=1)
+    target=best[t-window,None]
+    p=t-1-np.argmax(v[t-window,::-1]<=target+1.e-11*abs(target),axis=1)
     live=t-p>=interval;t=t[live];p=p[live]
     if not len(t):return t,p,np.empty(0,float)
     mid=t[:,None]-np.arange(1,window)
@@ -73,7 +74,7 @@ def reference(price,c,side,ok,window=20,interval=5,bounce=.05,intraday=False):
 def signals(t,c,h,l,v):
     n=len(c);out=np.zeros(n,FD)
     if n<27:return out
-    for col in ("fratio","pratio","vratio","iratio","bounce","breach","where","strength","yesterday"):
+    for col in ("fratio","pratio","vratio","bounce","breach","where","strength","yesterday"):
         out[col].fill(np.nan)
     dc,ep,ef=smoothed(c,v)
     code,_=points(ef)
@@ -118,9 +119,8 @@ def signals(t,c,h,l,v):
         ix,ref,_=reference(extreme,c,side,ok,intraday=True)
         both=(f[ix]<0)&(f[ref]<0)
         w=ix[both];j=ref[both]
-        out["intraday"][w]=side
-        out["iratio"][w]=f[w]/f[j]
-        out["ipos"][w]=(f[w]>f[j]).astype("i1")
+        # One wide daily candle can both reclaim the prior low and reject the prior high.
+        out["reclaim_low" if side>0 else "reclaim_high"][w]=1+(f[w]>f[j]).astype("i1")
     return out
 
 

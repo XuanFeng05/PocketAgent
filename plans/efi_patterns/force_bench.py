@@ -1,7 +1,7 @@
 """Volume-free and volume-only comparators calculated on exactly the same observation rows."""
 from force_lab import *
 BENCH=np.dtype([(k,"<f4") for k in ("price","vol","gap","mom","daily","size","prev_atr","prev_bias")]+
-               [("previous","i1"),("time20","i1"),("v_time20","i1"),("same3","i1"),("shock","i1")])
+               [("previous","i1"),("time20","i1"),("v_time20","i1"),("same3","i1"),("shock","i1"),("complete40","i1")])
 
 
 def bench():
@@ -27,8 +27,8 @@ def features(t,c,v,op,r,ext):
     z["vol"]=vol;z["size"]=rolling(c*v)
     z["mom"]=lag(c)/np.roll(c,6)-1
     z["prev_atr"]=lag(r["atr"]);z["prev_bias"]=lag(r["d"])
-    z["daily"]=dc/lag(np.r_[c[0],c[1:]]).clip(min=1.e-12)
-    z["daily"][0]=0
+    z["daily"]=dc/np.r_[c[0],c[:-1]]
+    z["complete40"][40:]=(t[40:]-t[:-40])==40
     z["gap"]=op/np.r_[c[0],c[:-1]]-1
     z["previous"]=lag(ext)
     z["time20"]=previous_count(ext!=0,20)

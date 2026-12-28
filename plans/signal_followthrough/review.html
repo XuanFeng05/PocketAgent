@@ -1,19 +1,36 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none'">
-<title>持有与退出 · 逐笔对照</title><style>/*STYLE*/
+<title>买卖点日 K · 卖后涨跌</title><style>/*STYLE*/
 #symbol{width:8em}#rule{max-width:min(350px,86vw)}#stockChart{min-width:820px}.tall{max-height:300px}#hint{min-height:24px}
 </style></head><body>
 <header><div class="wrap"><small>POCKETAGENT　 /　 2011 年起　 /　 前复权日线截至 2026-11-27</small>
-<h1>换个卖法，这笔交易会怎样？</h1><p>逐股按时间重放，持有时忽略重复提示。换规则后，部分开仓机会会消失，部分会新出现。</p>
+<h1>看日 K 复盘，卖完又涨跌多少？</h1>
+<p>蓝点开仓，紫点为判断日收盘，橙点退出。浅蓝底是交易过程，浅黄底是退出后的行情。灰蓝线为 EMA26。</p>
 <nav><a href="index.html">← 研究结果</a><button data-code="002230" data-day="2016-01-08" data-key="recover0_60">科大讯飞</button><button data-code="002290" data-day="2024-02-01" data-key="r30_50">禾盛新材</button><button data-code="003004" data-day="2024-01-23" data-key="recover0_60">等到反弹</button><button data-code="300125" data-day="2024-01-30" data-key="recover0_60">越等越亏</button><button data-code="605255" data-day="2025-07-29" data-key="net20_40">回补受阻</button></nav></div></header>
 <main><section><div class="tools"><label>股号　<input id="symbol" value="002230" maxlength="6" inputmode="numeric"></label><button id="go" class="btnmain">查询</button>
 <label>规则　<select id="rule"></select></label><label>信号日期　<select id="date"></select></label></div>
-<div id="msg" class="note"></div><div class="scroll tall"><table id="history"></table></div></section>
+<div id="msg" class="note"></div>
+<div class="chips"><span>30 → 50 日案例</span>
+<button data-code="003004" data-day="2024-01-23" data-key="r30_50">声迅股份 · 等到反弹</button>
+<button data-code="002230" data-day="2015-08-27" data-key="r30_50">科大讯飞 · 卖早了</button>
+<button data-code="300125" data-day="2024-01-30" data-key="r30_50">聆达股份 · 等不到回本</button>
+<button data-code="002290" data-day="2024-02-01" data-key="r30_50">禾盛新材 · 先涨后回落</button>
+</div>
+<details id="listPane"><summary>历次开仓及退出记录</summary><div class="scroll tall"><table id="history"></table></div></details></section>
 <div id="content"><section><div class="row"><h2 id="caption"></h2><div id="method" class="tag"></div></div>
 <div id="cards" class="cards"></div><div id="result" class="inset"></div>
-<div class="scroll chart"><svg id="stockChart" viewBox="0 0 1130 348" aria-label="入场后 60 个市场日原股价格与退出标记"></svg></div>
-<div class="note" id="hint"></div><p class="note">纵轴按原股方向，以开仓价为 100。虚线表示扣费后的保本价。橙点是所选规则的退出或计价位置，蓝点是原基准。收盘线最多显示 60 个市场日，缺报价时中断。指针可查看日期和归一化价格。提前退出后的行情只供复盘。</p>
+<div class="row"><h3 id="chartName">交易前后日 K 和成交量</h3><div class="chips">
+<button id="candleView" class="on">日 K</button><button id="lineView">收盘折线</button></div></div>
+<div class="scroll chart" id="chartWrap"><svg id="stockChart" viewBox="0 0 1140 518" aria-label="日K线，含开仓前、交易期间和实际退出后的价格"></svg></div>
+<div class="note" id="hint"></div><p class="note" id="chartGuide"></p>
+<div id="postReport"><h3 id="postHead"></h3><div id="nextDays" class="cells"></div><div id="extremes" class="note"></div></div>
 <div id="caution" class="warn"></div></section>
+<section><h2>同一卖法的全部历史记录</h2><div class="scroll"><table id="groupStats"></table></div>
+<p class="note">从实际退出后的下一个市场交易日算起。每笔股价变化都以模拟退出价为基准，正值为原股上涨。仅统计已退出、观察期已满且终点有报价的记录，跨复权断点留空。退出日等权是先对同一天退出的股票求平均，然后再平均各日。卖后行情只用于复盘，不参与交易判断。</p>
+<h3>分开看不同的退出原因 · 退出后第 20 日</h3>
+<div class="scroll"><table id="groupReasons"></table></div>
+<p class="note">按预定时间退出也可能因价格限制而顺延，涨跌始终从实际退出价算起。各类股票处境不同，不能仅用这个分组判断哪一种卖法最优。</p>
+<div class="links"><a href="退出后股价逐笔.csv">退出后各期明细 CSV</a><a href="退出后股价汇总.csv">所有规则汇总 CSV</a><a href="按原因评估退出.csv">按原因比较 CSV</a></div></section>
 <section><h2>相同提示下，各规则实际开仓结果</h2><div class="scroll"><table id="peers"></table></div><div class="note">仅列同方向同一开仓日的记录。不同规则下如果仍在持有上一笔交易，该行会缺席。</div></section></div>
 <footer>研究模拟，每边 0.10% 费用，正常量和异常量均按原信号判定。未还原所有融券、价格排队和保证金约束。　<a href="多单明细.csv">多单 CSV</a>　<a href="空单明细.csv">空单 CSV</a></footer>
 </main><script>/*SHARED*/

@@ -4,7 +4,7 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 STEPS=("frozen","discovery","fixed_comparison","follow","counterfactual","risk_score","conditional",
        "playthrough","evidence","decompose","length_check","check_length","neighborhood","live_risk",
-       "test_extension","bundle_data","verify")
+       "test_extension","after_exit","candle_archive","bundle_data","verify")
 
 
 def main():

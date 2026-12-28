@@ -1,5 +1,7 @@
 """Reconciliation across the vector study, per-symbol engine and offline report."""
 import json,base64,gzip
+from frozen import BLOCK
+from candle_archive import PACK
 from frozen import Tape,OUT,PAIR,MODES,load_batch,read,doc,np,pd,VALID,BUY,SELL,SHORT_OK
 from follow import all_outcomes,CAT
 from catalogue import BASE
@@ -21,11 +23,25 @@ def replay_details(tape):
     expected=read("live_risk").query("view=='marked' & period=='full'").set_index("key")
     where={s:i for i,s in enumerate(tape.symbols.symbol)}
     acc={key:[] for key in KEYS}
+    future={(key,h):[] for key in KEYS for h in (5,10,20)}
+    candles=0
     for code,(sym,_,known,record) in ui["series"].items():
         v=tape.bars[where[sym]]
         member=json.loads(gzip.decompress(base64.b64decode(record)))
         prices=np.frombuffer(base64.b64decode(member["prices"]),"<f4")
         index=member["indices"]
+        bars=np.frombuffer(base64.b64decode(member["candles"]),dtype=PACK)
+        assert len(prices)==len(index)==len(bars)
+        assert np.array_equal(bars["flags"],v["flag"][index])
+        q=(bars["flags"]&VALID)>0
+        assert np.array_equal(bars["c"]>0,q)
+        assert (bars["l"][q]>0).all() and (bars["volume"][q]>0).all()
+        assert (bars["h"]>=np.maximum(bars["o"],bars["c"])).all()
+        assert (bars["l"]<=np.minimum(bars["o"],bars["c"])).all()
+        np.testing.assert_allclose(bars["o"][q]/bars["c"][q],
+            v["op"][index][q]/v["cl"][index][q],atol=1.e-5,rtol=1.e-4)
+        candles+=int(q.sum())
+        seen=set(index)
         np.testing.assert_allclose(prices,np.where((v["flag"][index]&VALID)>0,v["cl"][index],0.),rtol=1.e-6)
         for row,price in zip(member["rows"],member["op"]):
             key=KEYS[row[0]]
@@ -34,10 +50,26 @@ def replay_details(tape):
             net=out*.999/(1.001*price)-1 if row[1]>0 else .999-out*1.001/price
             assert abs(net-row[9])<1.e-8
             acc[key].append(net)
+            obj=dict(zip(ui["fields"],row))
+            assert row[2]-20 in seen
+            assert min(row[3]+20,len(v)-1) in seen
+            for h in (5,10,20):
+                u=row[3]+h
+                gain=obj["f"+str(h)]
+                crossed=(v["flag"][row[3]+1:u+1]&BLOCK).any()
+                if obj["status_name"]!="已平仓" or u>=len(v) or not (v["flag"][u]&VALID) or crossed:
+                    assert gain is None
+                else:
+                    assert abs(gain-(v["cl"][u]/out-1.))<1.e-9
+                    future[key,h].append(gain)
+    for r in ui["post"]:
+        group=future[r["key"],r["h"]]
+        assert len(group)==r["trades"]
+        assert abs(np.mean(group)-r["price"])<1e-8
     for k,values in acc.items():
         assert len(values)==expected.loc[k,"n"]
         assert abs(np.mean(values)-expected.loc[k,"net"])<1.e-9
-    return len(ui["series"]),sum(map(len,acc.values()))
+    return len(ui["series"]),sum(map(len,acc.values())),candles,sum(map(len,future.values()))
 
 
 def check_study(tape):
@@ -92,9 +124,9 @@ def main():
     for k in ["net","win","n","loss20","median"]:
         np.testing.assert_allclose(test[k],test[k+"_prev"],rtol=0,atol=1.e-10)
     assert len(decode("index")["summary"])==len(read("results"))
-    count,rows=replay_details(tape)
+    count,rows,candles,marks=replay_details(tape)
     report=dict(verified=True,executions=n,overlap_checks=observed,chronological_rows=len(d),
-                rules=len(CAT),stock_charts=count,records=rows)
+                rules=len(CAT),stock_charts=count,records=rows,candle_count=candles,exit_marks=marks)
     doc("verified",report)
     print(report)
 

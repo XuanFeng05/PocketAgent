@@ -35,6 +35,8 @@ def render(stem,payload):
     src=(HERE/(stem+".html")).read_text(encoding="utf8")
     style=(UI/"style.css").read_text(encoding="utf8")
     logic=(HERE/(stem+".js")).read_text(encoding="utf8")
+    if stem=="review":
+        logic=(HERE/"candles.js").read_text(encoding="utf8")+"\n"+logic
     data=json.dumps(payload,ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<",r"\u003c")
     code=(UI/"shared.js").read_text(encoding="utf8").replace("/*PAYLOAD*/null",data)
     doc=src.replace("/*STYLE*/",style).replace("/*LOGIC*/",logic).replace("/*SHARED*/",code)
@@ -89,8 +91,10 @@ def overview():
 
 
 def trades():
+    from candle_archive import Archive
     tape=Tape()
-    x=pd.read_parquet(OUT/"risk_details.parquet",filters=[("key","in",KEYS)])
+    archive=Archive()
+    x=pd.read_parquet(OUT/"after_exit.parquet",filters=[("key","in",KEYS)])
     x=x.sort_values(["s","signal","key"],kind="stable").reset_index(drop=True)
     lo=tape.periods["full"][0];syms=tape.symbols.fillna({"name":""})
     x["symbol"]=syms.symbol.to_numpy()[x.s]
@@ -105,27 +109,44 @@ def trades():
            entry_date="开仓日",mark_date="退出或计价日",status_name="状态",exit="原因",extend="延长",
            days="持有天数",net="净收益",mae="过程最低净收益",dd="单笔最大回撤",
            wait="受阻日",stale="末价滞后日",jump="异常跳价"),name)
+    post=x.assign(exit_label=x.reason.map(LABELS))
+    post=post[post.status=="closed"]
+    clean(post,dict(symbol="股票",name="名称",key="编号",method="规则",signal_date="提示日",
+        entry_date="入场日",mark_date="模拟退出日",exit_label="原因",net="交易净收益",
+        f5="退出后5日涨跌",state5="5日状态",f10="退出后10日涨跌",state10="10日状态",
+        f20="退出后20日涨跌",state20="20日状态",gaps20="20日内缺报数",jump20="异常跳价标记"),"退出后股价逐笔")
+    totals=read("post_exit")
+    why=read("post_reason")
+    why["why"]=why.source.map({**LABELS,"extended_time":"延后到期","guard":"收盘回本"})
+    clean(why,dict(key="编号",method="规则",why="退出原因",h="退出后交易日数",closed="已平仓笔数",
+        n="可计价笔数",pnl="每笔净收益",mean="退出后平均涨跌",median="退出后中位涨跌",
+        down="下跌占比",up="上涨占比",by_date="退出日等权涨跌"),"按原因评估退出")
+    clean(totals[totals.scope=="all"],dict(key="编号",method="规则",h="退出后交易日数",closed="已平仓",
+        trades="可评估",exits="退出日期数",not_mature="未到期",missing="终点无报价",isolated="复权隔离",
+        price="退出后平均涨跌",median="退出后涨跌中位数",up="后续上涨占比",down="后续下跌占比",
+        flat="持平占比",by_date="退出日等权涨跌",by_name="股票等权涨跌"),"退出后股价汇总")
     x["key"]=x.key.map({k:i for i,k in enumerate(KEYS)})
     x["extend"]=x.extend.astype(int)
 
-    fields="key side entry mark status_name exit extend style days net mae dd wait stale jump".split()
+    fields="key side entry mark status_name exit extend style days net mae dd wait stale jump f5 f10 f20 state5 state10 state20 jump20".split()
     chart={}
     for sid,g in x.groupby("s"):
         code=syms.symbol.iat[sid]
         name=syms.name.iat[sid]
         span=tape.bars[sid]
-        # Store one compressed block per stock. Relative paths are derived from
-        # the same price tape. The full path is available even when a trade ends early.
-        indices=np.unique(np.concatenate([np.arange(e,min(len(span),e+60)) for e in set(g.entry)]))
-        marks=np.unique(np.r_[indices,g.mark.to_numpy(int)])
+        # The close series preserves the reviewed scale. The extra raw candles
+        # are keyed by the exact same market sessions (including suspensions).
+        marks,candles=archive.fetch(sid,g,len(span))
         c=span["cl"][marks]
         ok=(span["flag"][marks]&VALID)>0
         payload=dict(rows=json.loads(g[fields].to_json(orient="values",force_ascii=False,double_precision=10)),
               op=span["op"][g.entry].tolist(),indices=marks.tolist(),
+              candles=base64.b64encode(candles.tobytes()).decode("ascii"),
               prices=base64.b64encode(np.where(ok,c,0.).astype("<f4").tobytes()).decode("ascii"))
         block=gzip.compress(json.dumps(payload,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode(),mtime=0)
         chart[code[:6]]=[code,name,bool(syms.metadata.iat[sid]),base64.b64encode(block).decode("ascii")]
-    render("review",dict(keys=KEYS,labels=TITLES,fields=fields,series=chart,dates=tape.days.tolist()))
+    render("review",dict(keys=KEYS,labels=TITLES,fields=fields,series=chart,dates=tape.days.tolist(),
+           post=records(totals[totals.scope=="all"]),reasonStats=records(why)))
 
 
 if __name__=="__main__":

@@ -49,3 +49,22 @@ node plans/signal_followthrough/check_report.cjs
 ~~~
 
 index.html 查看逐股结果、固定开仓、风险及时间对照。review.html 输入六位股号，比较同一天不同规则的退出。当规则改变后，不能给仍有旧仓的日期虚构一笔交易。CSV 中收益与比例为小数。所有行情、生成的完整网页和交易明细留在本地。
+
+## 按日 K 复盘退出
+
+复盘页默认显示前 20 个市场交易日、开仓至实际退出、退出之后 20 个市场交易日。蓝点开仓，紫色菱形是延期判断日收盘，橙点是退出或估值。K 线由原档案的开高低收统一复权，以退出或估值日价格为锚点。均线使用有报价的前复权收盘，成交量取本地原始日线的成交股数。折线模式仍可切换。
+
+卖出后涨跌按第 5、10、20 个市场交易日的前复权收盘除以模拟卖出价，再减 1。退出日不计入天数。开盘退出后当天的价格变化反映在之后的收益中，但当天不纳入随后 20 日的区间最高价或最低价。平空后同样显示原股方向。交易收益已经扣费，退出后的股价变化不额外扣费。未平仓、观察期未满、终点无报价、跨复权隔离分别列示，不把缺报价当成价格归零。按笔与按退出日等权都展示，后续行情不进入模拟指令。
+
+已有上一轮重放档案时，可以只重建本地复盘和案例。命令不下载行情。
+
+~~~powershell
+.\.venv\Scripts\python.exe -B -X utf8 plans/signal_followthrough/after_exit.py
+.\.venv\Scripts\python.exe -B -X utf8 plans/signal_followthrough/candle_archive.py
+.\.venv\Scripts\python.exe -B -X utf8 plans/signal_followthrough/bundle_data.py --review
+.\.venv\Scripts\python.exe -B -X utf8 plans/signal_followthrough/verify.py
+node plans/signal_followthrough/check_report.cjs
+node plans/signal_followthrough/render_candles.cjs
+~~~
+
+日 K 小图导出到本地研究目录的 candles 子目录。示例用固定的历史证券与日期来展示不同结果，单独核对成交价与原始行情。300125 的 2024 年 4 月 29 日为停牌日，见[公司公告](https://static.cninfo.com.cn/finalpage/2024-04-27/1219873742.PDF)。

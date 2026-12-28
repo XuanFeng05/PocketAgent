@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline' 'self' file:;connect-src 'none'">
+<title>逐项过滤 · 买卖因子增量</title><style>/*STYLE*/</style></head>
+<body><header><div><b>POCKETAGENT　/　单因子复核</b><nav><a href="#list">查因子</a><a href="#results">回放</a><a href="#single">逐股 K 线</a><a href="#signals">检验</a><a href="#limits">边界</a></nav></div></header>
+<main>
+<div class="flex lead"><div><h1>给现有信号加一个条件，收益能提高吗？</h1>
+<p>沪深前复权日线　·　主复核期 2019-01-02 至 2026-11-27　·　每日收盘判断，次开尝试成交</p></div></div>
+<div id="sides" class="tabs"><button data-side="1">买点 · 开多</button><button data-side="-1">卖点 · 持股退出与模拟空头</button></div>
+<section id="overview"><div class="flex"><h2 id="ovTitle"></h2><span class="badge">每次只改一项</span></div>
+<p id="lead"></p><div id="overviewTable" class="scroll"></div><p id="ovNote" class="note"></p></section>
+<section id="list"><div class="flex"><h2>查一个具体条件</h2><span id="amount" class="badge"></span></div>
+<div class="filters"><input type="search" id="search" placeholder="搜索 RSI、均线、MACD、放量…" aria-label="搜索因子">
+<select id="family" aria-label="指标分类"></select><select id="status" aria-label="证据等级"></select>
+<select id="sort" aria-label="排序"><option value="default">优先查看研究结论</option><option value="lift_net">笔均增量从高到低</option><option value="lift_win">胜率变化从高到低</option><option value="contribution">等额增量从高到低</option><option value="lift_p05">左尾改善从高到低</option><option value="n">交易数从多到少</option></select>
+<button id="reset">重置</button></div>
+<div id="catalog" class="scroll"></div><p class="note">点击任意一行查看下方明细。表内收益和胜率为逐股回放，增量用百分点表示。“证据不足”指不满足样本标准。“无法定向”指早段缺少可比交易。点击列出的高收益条件，先看日期集中度和左尾风险。</p>
+</section>
+<div id="results"></div>
+<section id="detail"><div class="flex"><small id="meta"></small><span id="stage" class="badge"></span></div>
+<h2 id="name"></h2><p id="reason"></p>
+<div id="metrics" class="metrics"></div>
+<div id="flow"></div><div id="warning"></div>
+<h3>时间回放 · 过滤对开仓的影响</h3><div id="period" class="scroll"></div>
+<p class="note">多头最多 20 日、模拟空头最多 60 日。出现原反向先平。每次只过滤本方向开仓，原买卖两侧的退出时钟都保留。双边各计 0.10%，持仓到期末按最后可用收盘估值。统计每笔交易，未做资金分配。</p>
+<div id="decomp"></div>
+<div id="sale"></div>
+</section>
+<section id="single"><div class="flex"><h2>逐股核对提示与模拟成交</h2>
+<form class="filters" id="tickerForm"><input id="ticker" aria-label="股票代码" placeholder="六位股票代码或简称" autocomplete="off"><button>查询</button></form></div>
+<div class="filters"><select id="example" aria-label="示例股票"></select><button id="priorSignal">上一条</button><button id="nextSignal">下一条</button><button id="lastSignal">最后一条</button></div>
+<div id="tickerStatus" role="status" class="note"></div>
+<div id="figure"><div class="flex"><h3 id="tickerName"></h3><small id="tickerRule"></small></div>
+<div id="chart"></div><div id="tickerDetail"></div></div>
+<div id="stockRows" class="scroll"></div>
+<p class="note">本区从 2019 年起按原时钟回放。点击表格行定位。圆点指下一市场日开盘，颜色表示条件判断。原来已经持仓时，同向提示仍可保留，但不重复开仓。表中股价是相对次开至第 20 日收盘的自然变化，净收益是按真实回放时钟计价的单笔方向收益。样本内末端未平仓按最后有效收盘估值。</p>
+</section>
+<section id="signals"><h2>同一条件对每一条原始提示有什么影响？</h2>
+<p id="caption"></p><div id="events" class="scroll"></div>
+<p class="note">方向净收益以对应操作获利为正。买侧是上涨，卖侧是下跌。原方向提示可重叠。两组对照只计算状态已知的记录，未知值在交易回放中按保留处理。区间为单项 95% 区间，p 为 1,299 项主检验的 Holm 校正值。空白表示缺少比较，或该期限只作描述。</p>
+<div id="strength"></div>
+<h3>只做排序，保持每日尝试名额相同</h3>
+<div id="ranks" class="scroll"></div>
+<p class="note">只在原交易池的同一天内排序。优先组不够时从其余提示中补齐，并列时用均匀抽取的期望。未成交按闲置处理。没有为跳过的持仓凭空增加下一笔机会。主名额是 5，校正限于这一组排序检查。</p>
+<h3>过滤后还能捕捉转折吗？</h3><div id="turns"></div>
+<details><summary>末次配对的事后结果</summary><p id="last" class="note"></p></details>
+</section>
+<section id="limits"><h2>哪些差异不能拿来直接交易？</h2><div id="specific"></div><div id="mechanism" class="scroll"></div>
+<p class="note" id="equity"></p>
+<details><summary>样本、证据等级与计算方法</summary>
+<p>母信号取上一轮“原始提示＋短期补报＋有条件延长”。近转折用前后各 20 日的开盘极值，两侧振幅至少 10%，次开与转折相隔至多 3 个交易日且价差不超过 3%。只在评分时使用。复盘中空白日不断串，平多和开空共用最后一条卖出提示，反向同理。</p>
+<p>539 个定义中部分存在买卖镜像。各侧各 433 项，含等同、互补、无区分能力和样本不足项。条件方向只看 2011—2018 年 20 日差异，卖侧 60 日沿用同一方向。主候选须有足够交易和配对日期，校正 p 小于 0.05，分期方向一致，保留至少两成提示，提示与逐股回放同时改善，后者日期等权为正，两段逐笔改善、第五百分位不能恶化超过一个百分点。低频观察未过提示保留门槛。“探索线索”仅显示部分证据。条件增量是以当前信号为起点的比较，不代表市场因果关系。</p>
+<p>按日期而非按独立个股日估计均值差，用 Newey–West 协方差处理持有期重叠。额外检查来源内配对、价格边界、波动和顺序、分阶段及重抽。持有期最差值以可用日内高低价估计，按开盘退出时不计退出日后续行情。非账户回撤。模拟空头没有借券、保证金及强平机制，名义亏损可能超过 100%。复权、退市和交易限制均有历史档案局限。</p>
+<p>市场冰点代理用本地上涨占比和大跌股票占比的 250 日滚动分位，不与外部跌停数量记录混用。技术看板和旧候选菜单存在重叠。历史经过反复研究，结果适合前瞻观察。</p></details>
+</section>
+<footer><div class="links"><a href="买点增量全表.csv">买点全表</a><a href="卖点增量全表.csv">卖点全表</a><a href="tests.csv">主检验</a><a href="replays.csv">逐股回放</a><a href="waiting.csv">延迟卖出</a><a href="ranks_by_day.csv">每日名额</a><a href="../turning_signals_20261127/index.html">原信号 K 线</a></div>
+本页为本地离线历史研究，未改变原有信号和交易规则。</footer></main>
+<script>const D=/*DATA*/null;
+/*JS*/</script></body></html>

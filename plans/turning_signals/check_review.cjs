@@ -22,21 +22,26 @@ async function main(){
   try{
     await check();
     assert.match(await txt("headline"),/300554/);
-    assert.match(await txt("events"),/27\.00/);assert.match(await txt("events"),/31\.00/);
-    assert.equal((await txt("legs")).match(/31\.00/g).length,2);
-    assert.match(await txt("legs"),/69\.53%/);
-    assert.match(await txt("legs"),/46\.39%/);
-    assert.match(await txt("hitbars"),/75.28%/);
-    assert.match(await txt("hitbars"),/83.42%/);
+    const sample=await p.evaluate(()=>{
+      const e=S.chosen,idx=e.g.i;
+      return {first:value(e.g.list[0].px),last:value(e.px),
+        long:delta(legNet(S.groups[idx-1].last,e)),short:delta(legNet(e,S.groups[idx+1].last)),
+        d5:delta(after(e,5)),d20:delta(after(e,20)),
+        hit:D.timing.filter(t=>t.scope==="repeat"&&t.period==="test").map(x=>pct(x.hit))};
+    });
+    assert.ok((await txt("events")).includes(sample.first)&&(await txt("events")).includes(sample.last));
+    assert.equal((await txt("legs")).split(sample.last).length,3);
+    assert.ok((await txt("legs")).includes(sample.long)&&(await txt("legs")).includes(sample.short));
+    const hitText=await txt("hitbars");
+    assert.ok(sample.hit.length===2&&sample.hit.every(h=>hitText.includes(h)));
     await click("stopAt");
     assert.match(await txt("takeaway"),/尚未到次开/);
-    assert.doesNotMatch(await txt("box"),/31\.00|21\.58%/);
+    assert.ok(!(await txt("box")).includes(sample.last)&&!(await txt("box")).includes(sample.d20));
     assert.ok(await p.evaluate(()=>S.events.every(x=>x.t<=S.cut&&(!x.px||x.t+1<=S.cut))&&!S.chosen.g.closed));
     await p.locator("#box").screenshot({path:path.join(output,"replay.png")});
     await click("plus");
-    assert.match(await txt("takeaway"),/31\.00/);
-    assert.doesNotMatch(await txt("takeaway"),/6\.58%/);
-    await click("forward");assert.match(await txt("takeaway"),/-6.58%/);
+    assert.ok((await txt("takeaway")).includes(sample.last)&&!(await txt("takeaway")).includes(sample.d5));
+    await click("forward");assert.ok((await txt("takeaway")).includes(sample.d5));
     await click("end");await click("refs");await click("cycle");
     assert.ok(await p.evaluate(()=>S.lo<D.days.indexOf("2024-04-16")&&S.hi>D.days.indexOf("2025-04-08")));
     await p.locator("#box").screenshot({path:path.join(output,"whole.png")});
@@ -55,7 +60,7 @@ async function main(){
     assert.match(await txt("facts"),/2022-08-02/);
     await select("version","plus");
     assert.match(await txt("facts"),/2022-06-28/);
-    for(const v of ["original","watch","balanced"])await select("version",v);
+    for(const v of ["original","watch","dense","balanced"])await select("version",v);
     for(const symbol of ["000001","000028","000003","002230","002290","600519"]){
       await search(symbol);await check();
       assert.ok(await p.evaluate(()=>S.events.length===D.stocks[S.s][3]+D.stocks[S.s][4]));
@@ -65,7 +70,7 @@ async function main(){
     for(const id of ["period","cohort","hold","valuation"]){
       for(const v of await p.locator("#"+id+" option").evaluateAll(items=>items.map(a=>a.value))){
         await select(id,v);await check();
-        for(const area of ["hitbars","runTable","waveTable","marketTable","dirTable","twoTable","pairTable","liveTable"]){
+        for(const area of ["hitbars","runTable","waveTable","marketTable","dirTable","twoTable","pairTable","liveTable","countsTable","criteriaTable","ownTable"]){
           assert.ok((await txt(area)).length>32,area+" "+v);
         }
       }

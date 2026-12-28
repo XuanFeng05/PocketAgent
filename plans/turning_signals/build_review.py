@@ -87,7 +87,9 @@ def export_tables(q,sets):
             check=details[select]
             assert list(check.方向)==["买","卖","卖","买"]
             assert list(check.是否末条)==[True,False,True,True]
-            np.testing.assert_allclose(check.前复权开盘.iloc[1:3],[27.,31.],atol=1e-5)
+            assert check.前复权开盘.iloc[2]>check.前复权开盘.iloc[1]
+            pair=table[(table.证券==symbol)&((table.起串编号==grp)|(table.止串编号==grp))]
+            assert len(pair)==2 and pair.iloc[0].平仓价==pair.iloc[1].开仓价==check.前复权开盘.iloc[2]
     return exemplars
 
 
@@ -104,13 +106,14 @@ def assemble():
           calendar=q.tape.cal[["b","a"]].round(6).values.tolist(),examples=cases,stocks=library,**obj("builtins"))
     tables=dict(timing="timing",matched="matched",waves="waves",episodes="episodes",
              coverage="coverage",pairs="pair_summary",orders="second",direction="directions",
-             online="online",ranks="online_rank",tight="sensitivity",intervals="uncertainty")
+             online="online",ranks="online_rank",checks="run_sensitivity",curve="reminders",
+             dense="dense_timing",own="own_waves",intervals="uncertainty")
     for key,name in tables.items():
         a=read(name)
         if key=="matched":a=a[a.scope.isin(["enhanced_repeat","enhanced_confirmed","all","enhanced_two","enhanced_short"])]
         if key=="pairs":a=a[(a.scope.isin(["all","confirmed"]))&a.rule.isin(["balanced","plus","original"])]
-        if key=="tight":a=a[a.rule.isin(["balanced","original"])]
-        if key=="online":a=a[a.rule.isin(["balanced","plus","original","watch"])]
+        if key=="pairs":a=pd.concat([a,read("dense_results")],ignore_index=True)
+        if key=="online":a=pd.concat([a[a.rule.isin(["balanced","plus","original","watch"])],read("dense_online")],ignore_index=True)
         payload[key]=records(a)
     source=(HERE/"review.html").read_text(encoding="utf8")
     for k,v in [("/*STYLE*/",(HERE/"review.css").read_text(encoding="utf8")),

@@ -47,7 +47,8 @@ async function decode(src){
 }
 function signal(q){
   const v=$("version").value,m=Math.abs(q.tier);
-  if(v==="watch")return m<=2&&m?q.tier:q.watch*4;
+  if(v==="dense"&&q.tier<0)return q.tier;
+  if(v==="watch"||v==="dense")return m<=2&&m?q.tier:(v==="dense"&&q.watch<0?0:q.watch*4);
   return m<=(v==="original"?1:v==="plus"?2:3)?q.tier:0;
 }
 function price(t,s){

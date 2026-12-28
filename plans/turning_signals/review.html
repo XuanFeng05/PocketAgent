@@ -11,7 +11,7 @@
 <section id="plot" class="card">
 <div class="bar split"><div class="bar"><form id="find" class="bar"><input aria-label="股票代码或名称" id="stock" list="symbols" autocomplete="off" placeholder="输入代码或名称"><datalist id="symbols"></datalist><button class="primary">查看</button></form>
 <select id="cases" aria-label="研究实例"></select></div>
-<div class="bar"><select id="version" aria-label="提示规则"><option value="balanced">原始＋短期补报＋有条件延长</option><option value="plus">原始＋短期补报</option><option value="original">只看原始提示</option><option value="watch">原始＋短期补报＋价格延长</option></select></div></div>
+<div class="bar"><select id="version" aria-label="提示规则"><option value="balanced">原始＋短期补报＋有条件延长</option><option value="dense">多报买点 · 卖侧保持有条件延长</option><option value="plus">原始＋短期补报</option><option value="original">只看原始提示</option><option value="watch">原始＋短期补报＋价格延长</option></select></div></div>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="box">
 <div class="chartHead"><div><div id="caseTitle"></div><h2 id="headline"></h2></div><div id="span"></div></div>
@@ -36,7 +36,18 @@
 <div class="card"><div class="bar split"><div><strong>局部低点和高点</strong><p class="note">前后各 20 日的极值，两侧幅度均至少 10%。次开与极值相差不超过 3 个交易日，价格差不超过 3%。</p></div><select id="cohort" aria-label="参与比较的信号串">
 <option value="enhanced_repeat">新方案至少两条的同一批串</option><option value="enhanced_confirmed">重复且已有反向确认</option><option value="all">全部同向串</option><option value="enhanced_two">恰好两次</option><option value="enhanced_short">重复且首末相隔 ≤20 日</option></select></div>
 <div id="hitbars"></div><div id="runTable" class="scroller"></div><p id="bands" class="note"></p>
-<h3>如果直接找整段行情的最优开盘</h3>
+<h3>保留多少条提示才有用？</h3>
+<p class="note">固定选择有条件延长方案中至少有两条提示的串，按时间顺序保留前 N 条，短串保留全部。下面两表只跟随统计时段切换。</p>
+<div id="countsTable" class="scroller"></div>
+<h3>换成 K 线影线的最高、最低价</h3>
+<p class="note">用同一批重复串和同样的次开模拟成交价，仅改变参考高低点及允许误差。参考盘中价时，以每日最高和最低价重新定义转折。</p>
+<div id="criteriaTable" class="scroller"></div>
+<h3>另一种选择，买侧多报，卖侧不变</h3>
+<p id="denseInfo" class="note"></p>
+<h3>用实际配对里的两个反向末条作边界</h3>
+<p class="note">在卖、买、卖之间找可买的最低开盘，在买、卖、买之间找可卖的最高开盘。只看中间有重复提示且三个端点均可计价的区间。每个版本按自身信号配对，分母会变化。“已确认”还要求最右端也已经见到下一串。过早和过晚两列指最优日期比首条早 3 日以上，或比末条晚 3 日以上。</p>
+<div id="ownTable" class="scroller"></div>
+<h3>再把转折两端固定，防止边界改变比较结果</h3>
 <p class="note">固定上一个和下一个原始反向节点作边界，在中间找最低可买或最高可卖开盘，仍要求时间和价格同时接近。只用两边齐全的区间。</p><div class="scroller" id="waveTable"></div>
 <h3>从全市场看，还漏了多少？</h3><div id="marketTable" class="scroller"></div>
 <p class="note">这里的分母是全市场独立标出的高低点，同一转折命中多次只计一次。提示命中率另以每一条提示为分母，无法次开成交仍然计入。只看已经提示过的股票会高估全市场覆盖。</p>
@@ -55,6 +66,7 @@
 <p><b>原始信号</b>　有效、原价收盘至少 2 元，近 20 日收盘价乘成交股数的均值至少 3,000 万。市场中低于 EMA26 超过 10% 的股票占比至少 20%，且下偏 3 ATR 的股票占比至少 10%，才在普通量超跌组里取折价最深的约五分之一。卖侧取放量且高出 EMA26 至少 10% 的股票中偏离最高的约五分之一。异常量指创 60 日量新高或量比不低于 3。</p>
 <p><b>短期补报</b>　从该股原始提示启动 20 日观察，遇原始反向停止。买侧隔至少 2 日、收盘比前次低并刷新 20 日低点。卖侧收盘比前次高且当日涨幅至少 3%。每个窗口最多补两条。所有原始提醒仍然保留。</p>
 <p><b>有条件延长</b>　直到原始反向出现。距离上一条至少 2 日。买侧须市场再次满足双重超跌，创 60 日收盘新低，比此前这串提示的最低收盘再低至少 3%。卖侧创 60 日收盘新高，收盘高出 EMA26 至少 20%，比这串最高提示收盘再高至少 3%。方向、流动性要求继续生效。两层补报在同日合并。</p>
+<p><b>多报买点</b>　买侧延长时去掉再次双重超跌的要求，卖侧条件不变。另有双侧都按价格延长的对照，买侧相同，卖侧须收盘创本串新高且比本串最高提示收盘再高 15%。这两种变化都只调整延长阶段。</p>
 <h3>怎样理解统计</h3>
 <p>使用本机沪深档案、前复权日线和已核对的分派修正。图表从 2011 年开始，1997—2010 年仅作旧段统计。买与卖分别计数。2011—2018 年用于筛选，2019 年起用于比较。补报和延长是在看过基线后继续探索的，不能当成从未观察过的样本。历史档案可能存在退市覆盖缺口、股票身份和涨跌停近似误差，未校验逐笔成交。</p>
 <p>随机补报保留原始提示，在同股同串、收盘同在均线一侧的合格日期里，不放回抽取等量可成交补报。先按各串精确计算至少一次命中的期望，再汇总。市场同日随机则在各日保持全市场可成交提示数量相同。观察窗需要左右资料完整，因此各表的样本数不同。</p>

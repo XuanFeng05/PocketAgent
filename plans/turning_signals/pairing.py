@@ -2,13 +2,20 @@
 from turns import *
 from landmarks import Frame
 
-NAMES={"original":"上一轮强信号","equal":"限原提示数","focus":"适中频率","wide":"高覆盖"}
+BASELINE=("original","equal","focus","wide")
+NAMES={"original":"原始信号","equal":"早期同额","focus":"适中频率","wide":"高覆盖",
+       "plus":"保留原信号并补报","cap3":"每段限三条","extra":"仅新增提示"}
 PERIODS=["early","test","full","middle","late","recent","old"]
 
 
-def load_sets():
+def load_sets(added=False,include_extra=False):
     with np.load(OUT/"events.npz") as src:
-        return {k:(src["buy_"+k],src["sell_"+k]) for k in NAMES}
+        sets={k:(src["buy_"+k],src["sell_"+k]) for k in BASELINE}
+    if added:
+        from repeat_windows import load_more
+        sets.update(load_more())
+        if not include_extra:del sets["extra"]
+    return sets
 
 
 def combined(buy,sell):
@@ -92,7 +99,7 @@ def aggregate(d):
 
 
 def main():
-    q=Study();sets=load_sets();flat=[];rows=[];changes=[]
+    q=Study();sets=load_sets(True);flat=[];rows=[];changes=[]
     for period in PERIODS:
         for name,(buy,sell) in sets.items():
             z,d=combined(q.restrict(buy,period),q.restrict(sell,period))

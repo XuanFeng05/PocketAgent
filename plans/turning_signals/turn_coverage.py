@@ -109,7 +109,7 @@ def reach(f,signals):
 
 
 def basic():
-    q=Study();sets=load_sets()
+    q=Study();sets=load_sets(True)
     rows=[];run_scores=[];details=[];sensitivity=[];collapse=[]
     for period in PERIODS:
         fs={s:Frame(q,period,s) for s in (1,-1)}
@@ -147,7 +147,7 @@ def basic():
 
 
 def variations():
-    q=Study();sets=load_sets();rows=[]
+    q=Study();sets=load_sets(True);rows=[]
     tests=[
         ("primary","core",3,.03,"both",False),("exact","core",0,.03,"both",False),
         ("tight","core",1,.01,"both",False),("wide","core",5,.05,"both",False),

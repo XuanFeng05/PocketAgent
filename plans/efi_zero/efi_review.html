@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>EFI2 靠近零轴，能提高胜率吗？</title>
+<style>
+:root{--ink:#173247;--mute:#526877;--line:#d9e4e9;--teal:#087663;--red:#bb4730;--blue:#175bab}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1110px,94%);margin:auto}header{background:#173247;color:white;padding:14px 0;font-size:14px;letter-spacing:1px}
+.flex,.tools,.heading{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(25px,3vw,34px);margin:20px 0 4px}h2,h3,p{margin:0}h2{font-size:21px}h3{font-size:16px}p{margin-bottom:8px}p,.note,small{color:var(--mute)}.note{font-size:13px;line-height:1.8;margin-top:7px}
+section{border:1px solid var(--line);border-radius:13px;background:white;margin:15px 0;padding:20px 24px}
+.tools{padding:12px 1px 0}.tools div{display:flex;gap:6px}
+button,select{font:inherit;border-radius:7px;padding:6px 15px;border:1px solid #c6d6df;color:var(--ink);background:white;cursor:pointer}button.on{color:white;background:#155b69;border-color:#155b69}select{max-width:100%}a{color:var(--blue)}
+.eyebrow{font-size:13px;font-weight:650;color:var(--teal);letter-spacing:.7px}
+#summary{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}.focus{background:#f1f5f8;padding:13px 17px;border-radius:9px}.focus:nth-child(2){background:#edf7f3}.focus>b{display:block;font-size:25px}.headline{color:var(--ink);font-size:16px;font-weight:600}
+.scroll{overflow:auto;margin:10px 0;border:1px solid var(--line);border-radius:8px}
+table{width:100%;text-align:right;font-size:14px;white-space:nowrap;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid #e3ebee}th{font-size:13px;color:var(--mute);background:#f4f7fa}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0}tr.active td{background:#edf7f3;font-weight:650}
+.tag{padding:3px 10px;border-radius:6px;background:#e9f2fb;color:#165ca3;font-size:13px;font-weight:600}
+#caseFrame{margin-top:12px;padding:15px 18px;background:#fff;border:1px solid var(--line);border-radius:10px}
+#caseFrame h2{font-size:23px}.fig{width:100%;display:block;height:auto}#caseHead{margin:3px 0;font-size:14px;color:var(--mute)}
+#caseFoot{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;font-size:14px;color:var(--mute);padding-top:10px;border-top:1px solid var(--line)}
+#caseFoot strong{display:block;font-size:16px;color:var(--ink)}.down{color:var(--teal)}.up{color:var(--red)}
+#forest,#priceFig{width:100%;overflow:hidden}.math{margin:12px 0;padding:10px 15px;background:#f5f8fb;border-left:4px solid var(--blue);border-radius:3px}.h{margin:14px 0 0}footer{font-size:13px;padding:6px 0 34px;color:var(--mute)}.links{display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:700px){main{width:95%}section{padding:13px 10px}h2{font-size:18px}.tools{gap:7px}button,select{padding:6px 10px;font-size:14px}#summary,#caseFoot{grid-template-columns:1fr}.focus{padding:9px 12px}.focus>b{font-size:21px}#caseFrame{padding:11px 7px}#caseFrame h2{font-size:20px}#caseHead,.note{font-size:12px}.flex,.heading{gap:6px}#caseFoot{gap:5px}}
+</style></head>
+<body><header><div class="flex"><strong>POCKETAGENT　/　EFI2</strong><span>沪深前复权 · 2019.01.02 — 2026.11.27</span></div></header>
+<main>
+<h1>EFI2 靠近零轴，能提高胜率吗？</h1>
+<p class="headline">连续靠近更常出现在局部转折附近。额外要求距离减半，没有表现出稳定的收益或胜率优势。</p>
+<p>沿用你的规则，连续两段严格靠近零轴，当天仍在同一侧，且到零距离小于前日的一半。收盘确认后按次开观察。</p>
+<div class="tools"><div id="sides"><button data-s="1" class="on">水下买点</button><button data-s="-1">水上卖点</button></div><div id="horizon"><button data-h="5">5 日</button><button data-h="10">10 日</button><button data-h="20" class="on">20 日</button><button data-h="60">60 日</button></div></div>
+<section><div class="eyebrow">01　/　同日可比股票</div>
+<div class="heading"><h2 id="primaryTitle"></h2><span id="sample" class="tag"></span></div>
+<div id="summary"></div><div id="interpret" class="note"></div>
+<h3 class="h">分别检验每一个条件</h3><div id="forest"></div>
+<p class="note">圆点为同日相对收益，线段为未校正的 95% 置信区间。指标右侧是 64 项双侧检验共同校正后的 p 值。左侧代表新条件落后，右侧代表领先。</p>
+<div id="main" class="scroll"></div><p class="note" id="basis"></p>
+<h3 class="h">同一规则在不同观察期的表现</h3><div id="timeTable" class="scroll"></div>
+</section>
+<section><div class="eyebrow">02　/　看折线</div>
+<div class="heading"><h2>靠近零轴可以发生在股价没动时</h2><select id="sampleCase" aria-label="切换真实个股例子"></select></div>
+<div id="caseFrame"><div class="heading"><h2 id="caseName"></h2><span class="tag" id="caseTag"></span></div>
+<div id="caseHead"></div><div id="priceFig"></div><div id="caseFoot"></div></div>
+<p class="note">图中三点标在信号形成的三个收盘。涨跌幅由次开至第 N 日收盘，次开当天计为第 1 日。案例独立于上方的统计方向与期限。科大讯飞及禾盛新材各取选定方向最近一次有完整 20 日结果的提示，平盘例子取最后可完整观察日中代码靠前的一只。</p>
+<div class="math"><b>今天的 EFI2 ＝ 昨天的 EFI2 ÷ 3 ＋ 2 × 今天的原始力量 ÷ 3</b><br>今天的原始力量 ＝ 今天与昨天的前复权收盘价之差 × 今天成交股数。若连续两日平收，−90 → −30 → −10 就会自然发生。</div>
+<div id="flat"></div>
+</section>
+<section><div class="eyebrow">03　/　转折与时机</div>
+<h2>等折线出现，能更接近高低点吗？</h2>
+<div id="turnTable" class="scroll"></div>
+<p class="note">参考高低点沿用上一轮口径。以开盘价为准，前后各 20 日内最高或最低，两侧各有至少 10% 波幅。次开与极值在 3 个交易日和 3% 以内才计入。按每条提示评估，同日等权。转折只在事后标注，不能提前得知。</p>
+<div class="math" id="wait"></div>
+<h3 class="h">回到原来的趋势策略</h3>
+<div id="trend" class="scroll"></div><p class="note" id="policy"></p>
+<h3 class="h">套到上一轮的买卖点</h3><div id="over" class="note"></div>
+</section>
+<section><div class="eyebrow">04　/　稳健性</div><h2>更换年份、筛选条件和对照股票</h2>
+<div id="calendar" class="scroll"></div><div id="robust" class="scroll"></div>
+<p class="note">同股与同日固定效应同时扣除股票和日期的平均差异。分组匹配只纳入有可比对象的提示。高度细分可能损失很多样本，不能将局部结果外推到所有信号。</p>
+<h3 class="h">如何复核</h3>
+<p class="note">主表使用同日且互不重叠的两组，先各自平均，再对共同交易日等权。按方向计价，买点涨为正，卖点跌为正。零涨跌不算命中。主检验比较股价毛变化，未模拟券源或仓位。成本表另按双边各 0.10% 估值。无法次开成交、跨复权隔离或缺少第 N 日收盘的观察不纳入。各组持有期允许重叠。按日期汇总后以 Newey–West 估计误差，滞后为 20 和两倍观察期两者中的较大值，另以连续 120 个市场日为单位做移动块自助法。两个方向、四种比较、四个期限、两种结果一起做 Holm 校正。其它分组仅作解释。行情已用于既往研究，不能当成真正未知样本。</p>
+<p class="note">本地股票档案可能存在退市覆盖、停牌与涨跌停近似误差。技术指标不能保证获利。以上为历史研究，未修改交易规则或发送委托。</p>
+</section>
+<footer><div class="links"><a href="family64.csv">64 项检验</a><a href="performance_code.csv">各组绝对表现</a><a href="turn_differences.csv">转折比较</a><a href="matching.csv">同条件比较</a><a href="yearly.csv">逐年差异</a></div></footer>
+</main><script>const D=/*DATA*/null;
+/*CODE*/</script></body></html>

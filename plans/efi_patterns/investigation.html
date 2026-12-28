@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>EFI 与放量 · 买卖信号的额外价值</title>
+<style>
+:root{--ink:#173545;--sub:#506975;--paper:#fff;--edge:#dae5e8;--accent:#126f69;--red:#b5412a}
+*{box-sizing:border-box}body{margin:0;background:#eff4f5;color:var(--ink);font:15px/1.72 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}header{background:var(--ink);color:white;padding:14px 0;font-size:14px}main,header>div{margin:auto;width:min(1150px,95%)}
+.flex,nav,.buttons{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{gap:20px}nav a{color:#efffff;text-decoration:none}a{color:#175bac}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,33px);padding:22px 0 3px}h2{font-size:23px}h3{font-size:17px;margin:15px 0 4px}p{color:var(--sub);margin:5px 0}.sub{font-size:13px;color:var(--sub)}small,.kicker{font-weight:650;letter-spacing:.6px;color:var(--accent);font-size:13px}
+section,.case{margin-top:16px;background:white;padding:22px 26px;border-radius:14px;border:1px solid var(--edge)}
+.tabs{margin-top:20px}.buttons{gap:6px}button,select{font:inherit;background:#fff;color:var(--ink);border-radius:7px;border:1px solid #bacdd3;padding:5px 15px;max-width:100%;cursor:pointer}
+button.active{color:white;background:var(--accent);border-color:var(--accent)}
+.cards,.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:13px 0}.cards div{padding:11px 16px;border:1px solid #e3e9ec;background:#f5f8fa;border-radius:10px}.cards div:first-child{background:#eaf5f2;border-color:#d0e7e3}
+.cards b{font-size:27px;display:block}.cards strong{font-size:14px}
+.cases{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:12px}.case{padding:13px 14px;margin:10px 0 0;min-width:0}.case h3{margin:0;font-size:17px}.case p{font-size:13px;line-height:1.7;margin:4px 0}.case svg{display:block;width:100%;height:auto}.casefoot{border-top:1px solid var(--edge);padding-top:7px;font-size:14px}
+.red{color:var(--red)}.green{color:var(--accent)}
+.call{background:#edf4fa;border-left:3px solid #3176ab;border-radius:2px 8px 8px 2px;padding:11px 14px;margin:12px 0}
+.scroll{width:100%;overflow:auto;border:1px solid #dce6eb;border-radius:9px;margin-top:8px}
+table{font-size:14px;border-collapse:collapse;text-align:right;width:100%;white-space:nowrap}th,td{padding:7px 12px;border-bottom:1px solid #e2e9ed}th{text-align:right;background:#f4f7f8;color:#4c6472;font-size:13px;font-weight:600}
+th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:none}tr.selected{background:#eaf6f2;font-weight:600}
+footer{margin:17px 0 36px;color:var(--sub);font-size:13px}.links{display:flex;gap:17px;flex-wrap:wrap;margin:13px 0}details{margin-top:12px}summary{cursor:pointer;font-weight:600}
+@media(max-width:760px){section{padding:15px 12px}.cases{grid-template-columns:1fr}.cards{gap:6px}.cards div{padding:8px 7px}.cards b{font-size:19px}.cards strong,.cards small{font-size:12px}h2{font-size:19px}.case{padding:10px 7px}nav{gap:10px;font-size:12px}button,select{padding:5px 10px;font-size:14px}.flex{gap:8px}td,th{padding:6px 8px}}
+</style></head><body><header><div class="flex"><b>POCKETAGENT　/　EFI 研究</b>
+<nav><a href="#buy">破低收回</a><a href="#risk">放量分层</a><a href="#sell">等待卖点</a><a href="../efi_zero_20261127/index.html">零轴检验 ↗</a></nav></div></header>
+<main>
+<h1>EFI 能帮我们避开哪些买卖陷阱？</h1>
+<p>本地沪深日线，前复权。主要比较期从 2019 年 1 月 2 日至 2026 年 11 月 27 日。收盘产生提示，下一市场日开盘计价。没有接入交易账户。</p>
+<div class="flex tabs"><span>切换股价观察期限　<span class="sub">图例和注明固定期限的部分除外</span></span>
+<div class="buttons" id="horizon"><button data-h="5">5 日</button><button data-h="10">10 日</button><button data-h="20" class="active">20 日</button><button data-h="60">60 日</button></div></div>
+<section id="buy"><div class="kicker">01　/　区分有用的筛选和独立买点</div>
+<div class="flex"><h2>跌破前低又收回，EFI 底背离有用吗？</h2>
+<select id="indicator" aria-label="选择背离指标"><option value="ef13">EFI13</option><option value="ef2">EFI2</option><option value="dp13">只看收盘变化 · EMA13</option><option value="dp2">只看收盘变化 · EMA2</option></select></div>
+<p id="context"></p><div class="cards" id="cards"></div>
+<div class="call" id="takeaway"></div>
+<div class="scroll" id="bench"></div>
+<p class="sub">每行只用三组都有数据的共同日期。随机基准是当日所有合格且次开可买、终点有有效价格的股票的平均回报。先在每天等权，再对日期等权。上涨比例是组内股票上涨占比的日均值。</p>
+<details><summary>如何定义两个低点、怎样检查价格本身的作用</summary>
+<p>参照此前 20 个交易日的盘中最低价，最近的同价优先，距现在至少 5 日。两次低点之间至少有一天收盘高于前低 5%。当日最低价跌破参照价、收盘严格高于它才入选。两个阶段分别取截至该日最近三根日线的最低指标值。两者均为负、后者较高即为底背离。</p>
+<p>原始力量为每日收盘差乘以真实成交股数。平滑周期取 2 或 13。价格版把成交量固定为常数。所有判断都在第二次试探当日收盘完成。背离组和对照组的指标值都必须在零轴下方，不混入不满足这一点的样本。</p>
+<div id="robust" class="scroll"></div><p class="sub">上表为 20 日和 60 日的额外检验。比较同形态下有无背离。检查了 24 项组合，表内为本检验族校正后的 p 值。共同比较日随指标和期限变化。各组分母不一，不能仅按这里的收益差排出优劣。</p></details>
+</section>
+<section id="divCases"><div class="flex"><h2>同一只股票的两次 EFI13 底背离</h2>
+<select id="pickDiv" aria-label="查看底背离案例"><option value="002290.SZ">禾盛新材 002290</option><option value="002230.SZ">科大讯飞 002230</option></select></div>
+<p class="sub">最近两次能观察满 20 日的记录。金色虚线连接价格低点，蓝线标出各自前三根（含当日）EFI13 的低值。右侧浅蓝底为信号后的行情。</p>
+<div class="cases" id="compareDiv"></div></section>
+<section id="risk"><div class="kicker">02　/　放量的时机</div><h2>第一次放量与近期再放量</h2>
+<p>当前成交量至少是前 20 日均量的两倍。此前 20 日出现过两倍量算重复，否则算首次。历史日只用当时的均量。分组不要求前一放量日的 EFI 与当日同向。此处固定观察 20 日股价。</p>
+<div id="spikes" class="scroll"></div>
+<p class="sub">“跌一成”指第 20 日收盘比次开低至少 10%，不是期间最大跌幅。控制价格走势后，风险差可能变小。</p>
+<div id="controls" class="scroll"></div>
+<p class="sub">调整过程按交易日给两组相同总权重，依次考虑板块和昨日波动、当日涨跌与先前走势，最后加当日量比、原有量价规模和振幅。比较的是历史关联，不推断因果。</p></section>
+<section id="sell"><div class="kicker">03　/　上一轮的有条件延长卖点</div>
+<h2>今天已经有卖点，要不要继续等？</h2>
+<p id="sellDesc"></p><div id="grades" class="scroll"></div>
+<p class="sub">上表是逐条提示的股价变化，每条提示等权。重复提示可以重叠。普通指未达两倍量。标记为放量的卖点可能已经通过了原信号中的量能条件，各层源自同一系统。</p>
+<h3>等待新卖点的代价</h3><div id="waiting" class="scroll"></div><div class="call" id="waitNote"></div>
+<p class="sub">假设已持股，遇普通卖点本可按次开卖。等待策略在首个放量卖点、反向买点或指定期限中取先到者，均在下一开盘尝试卖出。无法卖出则顺延。每股在相应期限内只留首次普通起点，排除两端无法比较的样本。每种期限起点数量不同。</p>
+<details><summary>只接纳放量卖点时的多空回放</summary><div class="scroll" id="dailyTrade"></div>
+<p class="sub">原多头提示保留，多头上限 20 日、模拟空头上限 60 日。双向逐股按日期处理，先见反向先退出。双边各 0.10%，含期末可估值持仓，不模拟券源、保证金、强平或资金管理。统计各笔净收益，不是账户年化。</p></details></section>
+<section id="waitCases"><div class="flex"><h2>同一只股票，等到与等不到的结果</h2>
+<select id="pickWait" aria-label="选择卖出案例"><option value="300549.SZ">优德精密 300549</option><option value="300766.SZ">每日互动 300766</option></select></div>
+<p class="sub">每只股票最近两次可比较的普通卖点，等待最多 20 日。圆点表示两种方案的次开价格。下方是当日成交量相对前 20 日均量的倍数。</p>
+<div class="cases" id="compareWait"></div></section>
+<section><h2>最初的 EFI2 折线规则</h2><p>水下连续两天上升，绝对值减到前一天的一半以内。水上镜像。以同日其余同侧股票作对照，另把连续两次靠近但没有减半的提示单列比较。</p><div id="original" class="scroll"></div>
+<div class="links"><a href="../efi_zero_20261127/index.html">回看原始折线与四个实例</a><a href="../turning_signals_20261127/index.html">逐股 K 线与末次配对</a></div></section>
+<footer>使用同日成组的 Newey–West 区间处理持有期重叠。表中 95% 区间针对单项。各项探索先后进行，校正限于各自的检验族。早期年代、近期分段及匹配属于额外检查。后续研究已经使用过同一批行情，不能当成独立样本外验证。归档可能包含退市覆盖不足和交易限制近似。<div class="links">
+<a href="底背离逐条明细.csv">底背离明细</a><a href="卖点量能与后续表现.csv">卖点与量比明细</a>
+<a href="probe24.csv">背离比较</a><a href="benchmarks.csv">随机基准</a><a href="volume12.csv">放量比较</a><a href="wait_sells.csv">等待结果</a></div></footer>
+</main><script>const D=/*DATA*/null;
+/*JS*/</script></body></html>

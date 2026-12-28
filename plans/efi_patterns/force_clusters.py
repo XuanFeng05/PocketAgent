@@ -83,16 +83,15 @@ def inspect(q,records,feature,history,period,side,h):
                 e,_=contrast(a,b,m,h)
                 tests.append(dict(**main,key=k,metric=name,method="clean",coverage=first.sum()/d.sum(),**e))
             z=x["s"].astype("i4")*q.T+x["t"]
-            for method in ["either_side"]:
-                selected=np.zeros(len(x),bool);last=-10000
-                for pos,when in enumerate(z.tolist()):
-                    if when>=last+h:
-                        selected[pos]=True;last=when
-                a=daily(dt[selected&d],dy[selected&d],n)
-                b=daily(dt[selected&~d],dy[selected&~d],n)
-                for m,name in ((1,"ret"),(2,"loss")):
-                    e,_=contrast(a,b,m,h)
-                    tests.append(dict(**main,key=k,metric=name,method="thin",coverage=(selected&d).sum()/d.sum(),**e))
+            selected=np.zeros(len(x),bool);last=-10000
+            for pos,when in enumerate(z.tolist()):
+                if when>=last+h:
+                    selected[pos]=True;last=when
+            a=daily(dt[selected&d],dy[selected&d],n)
+            b=daily(dt[selected&~d],dy[selected&~d],n)
+            for m,name in ((1,"ret"),(2,"loss")):
+                e,_=contrast(a,b,m,h)
+                tests.append(dict(**main,key=k,metric=name,method="thin",coverage=(selected&d).sum()/d.sum(),**e))
         del x,aux,grid
     return tests,cells,annual
 

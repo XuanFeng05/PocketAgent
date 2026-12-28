@@ -84,7 +84,7 @@ def chosen_sets(q,side,lock=None):
     data={"original":base}
     for label,plan in options.items():
         # Reset at the pre-2011 split. All modern subsets inherit the same live history.
-        data[label]=np.concatenate([expand(q,side,plan,p) for p in ("old","full")])
+        data[label]=np.sort(np.concatenate([expand(q,side,plan,p) for p in ("old","full")]))
     return data
 
 

@@ -43,6 +43,16 @@ def candidates(q,side,era,sets):
     df=pd.concat(rows,ignore_index=True)
     assert np.array_equal(df.loc[df.base,"id"].to_numpy(),z[d==side])
     assert (df.id.diff().dropna()>0).all()
+    ids=df.id.to_numpy()
+    feat=q.f.reshape(-1)[ids];m=feat["mask"]
+    extreme=(m&(LOW10 if side==1 else HIGH10))!=0
+    volume=(m&UPVOL)!=0
+    gate=q.tape.cal["gate" if side==1 else "hot"].to_numpy()[ids%q.T]
+    for k,v in {"move5":-side*feat["move"]>=.05,"move7":-side*feat["move"]>=.07,
+                "dist15":-side*feat["d"]>=.15,"dist20":-side*feat["d"]>=.20,
+                "atr4":-side*feat["z"]>=4,"volume":extreme&(~volume if side==1 else volume),
+                "market":gate}.items():
+        df[k]=df.new60&v
     return df
 
 
@@ -90,7 +100,11 @@ def rank(q,sets,side,barrier):
     assert (z[i[gi]]==heads).all() and (np.diff(gi)>0).all()
     assert (d[i[gi]]==side).all()
     assert np.all(z[i[gi]]//q.T==waves.s.to_numpy())
-    for kind,step,large in product(("record","new20","new60"),(3,5,10),(True,False)):
+    options=list(product(("record","new20","new60"),(3,5,10),(True,False)))
+    if side==-1:options+=list(product(("record","new20","new60"),(15,20),(True,False)))
+    extras=("move5","move7","dist15","dist20","atr4","volume","market")
+    options+=list(product(extras,(3,5,10),(False,)))
+    for kind,step,large in options:
         config=dict(kind=kind,step=-step*side,large=large)
         raw=extend(df,**config)
         extra=f.subset(raw)
@@ -105,16 +119,20 @@ def rank(q,sets,side,barrier):
         changes,_=forward(q,barrier,extra,side,n,f.hi)
         effect=changes.net.mean()
         date_equal=changes.groupby("t").net.mean().mean()
-        rows.append(dict(side=side,**config,n=len(extra),base=len(base),eligible=500<=len(extra)<=len(base),
+        rows.append(dict(side=side,**config,stage=2 if kind in extras else int(step>10),
+               n=len(extra),base=len(base),eligible=500<=len(extra)<=len(base),
                old_hits=int(close.sum()),new_hits=len(added),possible=len(close),hit=(close.sum()+len(added))/len(close),
                net=effect,by_date=date_equal,win=(changes.net>1.e-12).mean(),both=effect>0 and date_equal>0))
     d=pd.DataFrame(rows).sort_values(["new_hits","n","kind","large"],ascending=[False,True,True,True])
-    save(d,SIDES[side]+"_watch")
+    save(d[d.stage==0],SIDES[side]+"_watch")
+    save(d,SIDES[side]+"_watch_extended")
     print(side,len(df),flush=True)
-    print(d[d.eligible].head(4).round(4).to_string(index=False),flush=True)
+    print(d[d.eligible&d.both].head(4).round(4).to_string(index=False),flush=True)
     def choose(t):
         return t[["kind","step","large"]].to_dict("records")[0] if len(t) else None
-    return dict(watch=choose(d[d.eligible]),balanced=choose(d[d.eligible&d.both]))
+    original=choose(d[d.eligible&(d.stage==0)])
+    watch=original or choose(d[d.eligible&(d.stage==1)])
+    return dict(watch=watch,balanced=choose(d[d.eligible&d.both&(d.stage==2)]))
 
 
 def deploy(q,sets,lock):

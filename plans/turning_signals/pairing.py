@@ -31,7 +31,7 @@ def bounds(z,d,T,split=None):
 
 def silence(z,d,T,n,hi):
     """A live confirmation occurs at close t+n, only if t+1 through t+n were quiet."""
-    if not n:return z,d
+    if not n or not len(z):return z,d
     ok=np.r_[(np.diff(z)>n)|(z[1:]//T!=z[:-1]//T),True]&(z%T+n<hi)
     return z[ok]+n,d[ok]
 
@@ -39,8 +39,8 @@ def silence(z,d,T,n,hi):
 def group_points(q,z,d,last=True):
     i,j=bounds(z,d,q.T)
     use=j if last else i
-    next_=np.r_[z[j[1:]]//q.T==z[j[:-1]]//q.T,False]
-    prev=np.r_[False,next_[:-1]]
+    next_=np.r_[z[j[1:]]//q.T==z[j[:-1]]//q.T,False][:len(i)]
+    prev=np.r_[False,next_[:-1]][:len(i)]
     ok_price=z[use]%q.T+1<q.T
     prices=np.minimum(z[use]+1,len(q.flat)-1)
     action=np.where(d[use]==1,BUY,SELL)

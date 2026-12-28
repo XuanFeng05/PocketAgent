@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none'">
+<title>市场反弹与选股 · PocketAgent</title><style>/*CSS*/</style></head>
+<body><header><div class="row"><b>POCKETAGENT　/　市场择时</b>
+<nav><a href="#fund">资金账</a><a href="#timing">出手和空仓</a><a href="#case">行情回放</a><a href="#stress">稳健性</a></nav></div></header>
+<main>
+<div class="lead"><h1>反弹收益，有多少是市场给的？</h1>
+<p>沪深前复权日线 · 原有多头提示 · 次开尝试交易 · 数据截至 2026 年 11 月 27 日</p></div>
+<div class="row toolbar"><div class="buttons" id="period"><button value="test">2019 年起</button><button value="early">2011—2018</button><button value="full">2011 年起</button></div>
+<div class="buttons" id="weight"><button value="trade">每笔等权</button><button value="date">每日等权</button><button value="wave">每轮等权</button></div></div>
+<section id="attribution">
+<div class="row"><div><small>01　/　先固定原交易</small><h2>拆开同一笔收益</h2></div><div id="count" class="tag"></div></div>
+<div id="total"></div>
+<div id="parts"></div>
+<div id="style" class="call"></div>
+<p class="sub">普通市场取同一信号年份的所有可观察开仓日，按每笔实际持有长度及终点开收盘方式匹配。同期市场减普通市场得到择时差额。策略减同期市场得到选股差额。它包含板块、波动、流动性和超跌程度的差异。这里只按每笔或每批的平均回报拆分，固定本金账户另列。</p>
+</section>
+<section>
+<div class="row"><h2>换一组对照股票</h2><span id="ctrlTitle" class="tag"></span></div>
+<div class="wrap" id="peers"></div>
+<p class="sub">相似组在同板块、当日没有买入提示的合格股票里，取此前波动、流动性、EMA26 偏离、5 日及 20 日涨跌排名最接近的 15 只。每行仅比较双方都有数据的样本。匹配是一种统计归因，不能据此证明某项指标造成收益。</p>
+<details><summary>价格指数、历史年代和固定持有期限</summary>
+<div class="wrap" id="indexTable"></div><p class="sub">指数价格仅作参照，没有计入复制误差或产品费用。按原交易进出时刻估值，两边同扣千分之一。历史指数可能含发布前回溯资料。</p>
+<div class="wrap" id="eraTable"></div><div class="wrap" id="fixed"></div>
+<p class="sub" id="shift"></p><div id="shortSide" class="sub"></div></details>
+</section>
+<section id="fund"><div class="row"><div><small>02　/　固定一笔本金</small><h2>资金有限，收益来源会变</h2></div>
+<div class="buttons" id="cap"><button value="1">每批均分</button><button value="5">至少 5 个名额</button></div></div>
+<p class="sub">初始资金分 5 份，每日最多启用一份，不加杠杆。每批均分给当晚有原始系统买点且未持有的股票。不够最低名额时，空缺资金留现金。每批全部退出后，该份才可再次使用。</p>
+<div id="numbers" class="metrics"></div>
+<div id="curve"></div><p id="cashText" class="call"></p>
+<div class="wrap" id="funded"></div><p class="sub">以每次实际投入金额乘同期市场篮子净收益，累计为市场贡献。剩余为选股差额，两者相加等于累计利润。市场替代曲线独立复利，不能直接将两个年化收益率相除。</p>
+<h3>收盘回撤与盘中风险</h3>
+<div class="wrap" id="drawdown"></div><p class="sub">开收盘列把每日开盘和收盘净值依次排列。压力列假设当日所有持仓先同时处于各自最高价，再同时跌至各自最低价。它给出极端情形，真实账户盘中路径无法由日线精确还原。</p>
+</section>
+<section id="timing"><small>03　/　只在已有买点时决定是否入场</small>
+<h2>市场中有多少股票低于自己的 EMA26？</h2>
+<p id="regime"></p>
+<div class="wrap" id="split"></div>
+<p id="evidence" class="call"></p>
+<div class="wrap" id="levels"></div>
+<p class="sub">每行都是对原买点日期的观察，比较日内股票均值。后续回放则重新决定是否入场，跳过一次可能让下一条提示变成可执行的交易。门槛周边为敏感性检查，不能将样本内最高的一行直接视为最优策略。</p>
+<h3>需要先等市场回暖吗？</h3>
+<div class="wrap" id="delay"></div>
+<p class="sub">固定同一只股票和第 20 日终点，最晚修复日仍未见上涨占比高于前一天则留现金。信号日已经改善时可以次开买入。等待期间不会补发同一笔买入。此表只评价时机，不改变原策略出场规则。</p>
+</section>
+<section id="case"><div class="row"><div><small>04　/　逐日回看 · 2019 年以来</small><h2>市场冰点之后，还会继续跌吗？</h2></div>
+<div class="buttons"><select id="example" aria-label="历史片段"></select><input id="date" type="date" aria-label="历史信号日"></div></div>
+<div class="row selectors"><div class="buttons"><select id="index" aria-label="选择行情指数"></select><button id="prev">← 上个买点日</button><button id="next">下个买点日 →</button></div><span class="tag">原有信号 · 次日开盘</span></div>
+<div id="historic"><div id="dayHead" class="row"></div><div id="candle"></div><div id="action"></div></div>
+<p class="sub">价格图为本机指数日 K。橙线为 80% 参考线，曲线为 EMA26 下方股票占比。圆点标在决策收盘日，实际成交要等次开。底部两条时间轴均为五份资金，区别只在同轮开仓间隔。选择交易日查看当时可见的状态和后续历史结果。</p>
+</section>
+<section id="stress"><small>05　/　防止把某一次反弹当成规律</small><h2>资金安排与行情段复核</h2>
+<div class="wrap" id="sample"></div>
+<p class="sub">每批固定 5 个名额，从当天有资格的股票中不放回抽取，少于 5 只的部分留现金。同一个日历重复 2,000 次，固定第 20 日收盘计价，未满期不启动新批。随机范围只反映这段历史里挑哪几只的差异，不代表未来收益区间。</p>
+<div class="wrap" id="periods"></div>
+<div class="wrap" id="allGates"></div>
+<p class="sub">各条件在当日收盘才生效。双重超跌指超过两成或正好两成有效股票低于 EMA26 的 90%，且至少一成低于 EMA26 减 3 ATR。代理冰点用上涨比例和跌幅至少 9% 的家数占比，按过去 250 日滚动分位定义。市场大跌指等权均值跌至少 3%。</p>
+<details><summary>不同的反弹事件、资金档数和观察边界</summary><div class="wrap" id="episodes"></div>
+<div class="wrap" id="slots"></div>
+<p>原始交易以每笔次开可买为起点。市场篮子用信号时有效、原价收盘至少 2 元、近 20 日均成交额代理至少 3,000 万元且次开可买的沪深股票，入场时等额，不在期间每日重置。股票价格按已有分派复核修正。缺报价以最后已知价估值，遇不明复权区段不跨段回算。市场篮子不能视为可直接购买的产品。</p>
+<p>原计划最多持有 20 个市场日，出现反向提示先退出。受限退出顺延，截止未平按最后报价估值，双边各计 0.10%。资金试验以每日收盘的净清算价值计算回撤，允许股票份额为小数，没有计入买卖价差、最低佣金和冲击成本。四日间隔是在看到风险集中的日期后追加的探索。没有使用账户或实盘指令。</p>
+<p>按完整日历和日期权重计算，使用 Newey–West 误差与 120 日时间块重抽。14 个市场开关同时在市场日期、原有开仓日期两组上检验，28 项一起做 Holm 校正。单项 95% 区间未按多重比较扩大。历史已用于早先研究，不能作为全新样本外证据。市场日与策略日期不同，不能互换二者的概率。空仓仅表示此项模拟不持有多头。</p></details></section>
+<footer><nav><a href="逐笔多头归因.csv">逐笔多头归因</a><a href="多头开仓日.csv">全部开仓日</a><a href="择时开关对照.csv">14 个条件</a><a href="逐日市场温度.csv">逐日广度</a><a href="pace.csv">入场间隔实验</a><a href="clock_shifts.csv">时间平移对照</a></nav>
+<p>历史归因只适用于对应统计口径。本地档案不含 2026-11-27 之后的行情，不能据此判断今天是否应持仓。</p></footer>
+</main><script>const D=/*DATA*/null;
+/*SCRIPT*/</script></body></html>

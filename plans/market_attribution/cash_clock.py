@@ -101,16 +101,18 @@ class Book:
         self.cache[key]=result
         return result
 
-    def apply(self,gate,k,fee=.001,trace=False,min_names=1):
+    def apply(self,gate,k,fee=.001,trace=False,min_names=1,guard=None):
         lo,hi=self.lo,self.hi;T=hi-lo
         accounts=np.ones((k,T));twin=np.ones_like(accounts);exposure=np.zeros_like(accounts)
         released=np.full(k,lo-1);busy=np.zeros(self.q.S,int)
         factors=(1.-fee)/(1.+fee)
-        rows=[];locked=0
+        rows=[];locked=0;previous=None;veto=0
         for t in self.days:
             if not gate[t]:continue
             slot=int(np.argmin(released))
             if released[slot]>t:locked+=1;continue
+            if guard is not None and previous is not None and not guard(t,*previous):
+                veto+=1;continue
             g=self.groups[t]
             take=busy[g["stock"]]<=t
             if not take.any():continue
@@ -118,6 +120,7 @@ class Book:
             if path is None:continue
             picked=take[g["ok"]]
             busy[g["filled"][picked]]=g["release"][picked]
+            previous=(t,g["filled"][picked],g["release"][picked])
             end=path["last"]
             released[slot]=end
             now=t-lo;start=now+1;stop=end-lo+1
@@ -142,7 +145,7 @@ class Book:
         invested=exposure.sum(0)>0
         obs=performance(self.q,self.p,price);other=performance(self.q,self.p,market)
         outcome=dict(**obs,**{"market_"+m:v for m,v in other.items()},batches=len(rows),
-              deployed=sum(r["fill"] for r in rows),unknown=sum(r["marked"] for r in rows),locked=locked,
+              deployed=sum(r["fill"] for r in rows),unknown=sum(r["marked"] for r in rows),locked=locked,veto=veto,
               no_buy=(1.-invested.mean()),flat=int((~invested).sum()),trading=T,
               average_alloc=(exposure.sum(0)/accounts.sum(0)).mean())
         return outcome,pd.DataFrame(rows),price,market,invested

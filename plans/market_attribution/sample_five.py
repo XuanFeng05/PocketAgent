@@ -35,7 +35,7 @@ def equity(P,s,t,h=20):
     return result,int(bought.sum()),restricted
 
 
-def schedule(q,x,p,gate,k=5,h=20):
+def schedule(q,x,p,gate,k=5,h=20,gap=1):
     """Every trial shares the same dates. Names offered in an active batch cannot be offered twice."""
     lo,hi=q.span(p);ticks=x.t
     release=np.full(k,lo-1);held=np.zeros(q.S,int)
@@ -43,6 +43,7 @@ def schedule(q,x,p,gate,k=5,h=20):
     out=[]
     for t in np.unique(ticks[ids]):
         if not gate[t]:continue
+        if out and t-out[-1][0]<gap:continue
         slot=int(np.argmin(release))
         if release[slot]>t:continue
         names=x.s[ids[ticks[ids]==t]]
@@ -54,8 +55,8 @@ def schedule(q,x,p,gate,k=5,h=20):
     return out
 
 
-def simulate(q,P,x,p,gate,mkt=False,reps=REPS,k=5,h=20):
-    lo,hi=q.span(p);days=schedule(q,x,p,gate,k,h)
+def simulate(q,P,x,p,gate,mkt=False,reps=REPS,k=5,h=20,gap=1):
+    lo,hi=q.span(p);days=schedule(q,x,p,gate,k,h,gap)
     equity_by_lane=np.full((reps+1,k),1./k)
     move=np.zeros((reps+1,hi-lo))
     names=filled=limited=0

@@ -63,4 +63,4 @@ def study(q,sets,prefix="",periods=PERIODS):
         "rule side n horizon win net date_net name_net".split()].round(4).to_string(index=False))
 
 
-if __name__=="__main__":study(Study(),load_sets(True,True))
+if __name__=="__main__":study(Study(),load_sets(True,True,True))

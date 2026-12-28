@@ -51,7 +51,7 @@ def vector(q,f,e,mask,anchors):
 
 
 def study():
-    q=Study();sets=load_sets(True)
+    q=Study();sets=load_sets(True,longer=True)
     rows=[];details=[]
     for era,periods in [("full",[k for k in PERIODS if k!="old"]),("old",["old"])]:
         for s in (1,-1):

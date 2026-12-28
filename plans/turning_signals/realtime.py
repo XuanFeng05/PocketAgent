@@ -57,7 +57,7 @@ def simulate(q,sets,periods=PERIODS,prefix=""):
     for period in periods:
         for key,pair in sets.items():
             cases=["live","limits"]
-            if key not in ("equal","wide","cap3") and period in ("test","full","late"):
+            if key not in ("equal","wide","cap3","watch") and period in ("test","full","late"):
                 cases=list(CASES)
             for case in cases:
                 keep=period in ("full","test") and case in ["live","limits"]
@@ -68,4 +68,4 @@ def simulate(q,sets,periods=PERIODS,prefix=""):
            "rule method side n win net median med_days marked stale_count".split()].round(4).to_string(index=False))
 
 
-if __name__=="__main__":simulate(Study(),load_sets(True),["test","full","late","recent","early","middle","old"])
+if __name__=="__main__":simulate(Study(),load_sets(True,longer=True),["test","full","late","recent","early","middle","old"])

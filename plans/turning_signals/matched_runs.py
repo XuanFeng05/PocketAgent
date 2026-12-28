@@ -10,7 +10,7 @@ def synchronized(q,sets,period):
     frames={s:Frame(q,period,s) for s in (1,-1)}
     f=frames[1]
     x={}
-    for rule in ("original","plus","cap3"):
+    for rule in (r for r in ("original","plus","cap3","watch","balanced") if r in sets):
         # Preserve context before the left boundary and clip on the right without looking ahead.
         start=0 if period=="old" else q.span("full")[0]
         z,d=combined(*(a[(a%q.T>=start)&(a%q.T<f.right)] for a in sets[rule]))
@@ -54,7 +54,7 @@ def synchronized(q,sets,period):
         idx=np.argmin(np.where(possible,side*prices,np.inf))
         best=a+1+idx;ref=prices[idx]
         # Record closeness by price alone and with the same three-session tolerance.
-        row=dict(gi=gi,s=int(a//q.T),side=int(side),left=a%q.T,right=b%q.T,
+        row=dict(gi=gi,s=int(a//q.T),start=int(z[i[gi]]%q.T),side=int(side),left=a%q.T,right=b%q.T,
                  best=best%q.T,best_px=ref,length=b-a-1)
         for key,(r,_,u0,v0) in x.items():
             moments=r[u0[gi]:v0[gi]+1]+1
@@ -74,6 +74,7 @@ def synchronized(q,sets,period):
 
 def summarize(a,b,period):
     output=[];waves=[]
+    methods=[k for k in ("original","plus","cap3","watch","balanced") if k+"_n" in a]
     for s in (1,-1):
         subset=a[a.side==s]
         m={"all":subset,"base_repeat":subset[subset.original_n>1],"repeat":subset[subset.plus_n>1],
@@ -82,9 +83,14 @@ def summarize(a,b,period):
              "inner":subset[subset.inner],"confirmed":subset[subset.confirm],
              "exact_two":subset[subset.plus_n==2],"triple":subset[subset.plus_n==3],
              "four_plus":subset[subset.plus_n>=4]}
+        if "balanced_n" in subset:
+            m["enhanced_repeat"]=subset[subset.balanced_n>1]
+            m["enhanced_confirmed"]=subset[(subset.balanced_n>1)&subset.confirm]
+            m["enhanced_two"]=subset[subset.balanced_n==2]
+            m["enhanced_short"]=subset[(subset.balanced_n>1)&(subset.balanced_span<=20)]
         for name,x in m.items():
             if x.empty:continue
-            for k in ["original","plus","cap3"]:
+            for k in methods:
                 hits=x[k+"_hit"];last=x[k+"_last"];first=x[k+"_first"]
                 old=x.original_hit
                 common=(x.original_fill&x.plus_fill)
@@ -97,10 +103,12 @@ def summarize(a,b,period):
                    fills=int(x[k+"_fill"].sum()),same=int(common.sum()),
                    median_count=x[k+"_n"].median(),max_count=x[k+"_n"].max()))
         subset=b[b.side==s]
-        for name,x in [("all",subset),("repeat",subset[subset.plus_n>1]),
-                       ("moderate",subset[(subset.plus_n>1)&(subset.length<=250)])]:
+        cases=[("all",subset),("repeat",subset[subset.plus_n>1]),
+                       ("moderate",subset[(subset.plus_n>1)&(subset.length<=250)])]
+        if "balanced_n" in subset:cases.append(("enhanced_repeat",subset[subset.balanced_n>1]))
+        for name,x in cases:
             if x.empty:continue
-            for k in ["original","plus","cap3"]:
+            for k in methods:
                 waves.append(dict(side=s,scope=name,rule=k,period=period,n=len(x),length=x.length.median(),
                      any_hit=x[k+"_any"].mean(),last=x[k+"_last"].mean(),
                      price_only=x[k+"_price"].mean(),last_price=x[k+"_end_price"].mean(),
@@ -109,7 +117,7 @@ def summarize(a,b,period):
 
 
 def main():
-    q=Study();sets=load_sets(True)
+    q=Study();sets=load_sets(True,longer="--seed" not in sys.argv)
     report=[];turns=[];raw=[];whole=[]
     for period in PERIODS:
         a,b=synchronized(q,sets,period)

@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' 'self' file:;style-src 'unsafe-inline';img-src data:;connect-src 'none'">
+<title>买卖点离转折有多近 · PocketAgent</title><style>/*STYLE*/</style></head>
+<body><header><div><span class="brand">POCKETAGENT</span><span class="tag">本地日线研究</span>
+<nav><a href="#plot">逐股复盘</a><a href="#study">同组比较</a><a href="#trades">多空分账</a><a href="#how">研究口径</a></nav></div></header>
+<main>
+<section class="lead"><div><h1>买卖点离转折有多近？</h1>
+<p>重复提示都画出来。相邻两笔交易共用中间那一串的最后一条，按次日开盘价复盘。</p></div>
+<div class="badge">沪深 · 前复权 <br><b>2011.01 — 2026.11.27</b></div></section>
+<section id="plot" class="card">
+<div class="bar split"><div class="bar"><form id="find" class="bar"><input aria-label="股票代码或名称" id="stock" list="symbols" autocomplete="off" placeholder="输入代码或名称"><datalist id="symbols"></datalist><button class="primary">查看</button></form>
+<select id="cases" aria-label="研究实例"></select></div>
+<div class="bar"><select id="version" aria-label="提示规则"><option value="balanced">原始＋短期补报＋有条件延长</option><option value="plus">原始＋短期补报</option><option value="original">只看原始提示</option><option value="watch">原始＋短期补报＋价格延长</option></select></div></div>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="box">
+<div class="chartHead"><div><div id="caseTitle"></div><h2 id="headline"></h2></div><div id="span"></div></div>
+<div class="legend"><i class="red"></i>红涨 <i class="green"></i>绿跌 <i class="blue"></i>EMA26
+<span class="buy">▲ 买点</span><span class="sell">▼ 卖点</span><span>箭头指次开 · 浅色为同串较早提示</span></div>
+<div id="canvasWrap"><canvas id="canvas" aria-label="日线蜡烛图、交易节点及成交量"></canvas><div id="hover"></div></div>
+<div id="takeaway"></div>
+</div>
+<div class="bar split controls"><div class="bar"><button id="prev" title="定位到上一条提示">← 上条</button><button id="next">下条 →</button><button id="zoomIn">放大</button><button id="zoomOut">缩小</button><button id="cycle">完整一段</button><button id="latest">最近</button></div>
+<label class="bar"><input type="checkbox" id="refs"> 显示事后高低点</label></div>
+<div class="replay"><div class="bar split"><div class="bar"><strong>逐日回放</strong><button id="stopAt">停在选中提示</button><button id="minus">−1 日</button><button id="plus">＋1 日</button><button id="forward">＋5 日</button><button id="end">恢复全段</button></div><input id="date" type="date" aria-label="回放截止日"></div>
+<input id="cut" aria-label="逐日回放" type="range"><div id="timeHint"></div></div>
+<div id="facts"></div>
+<div class="bar split"><h3>同向提示与之后的股价</h3><div class="bar"><button id="around">选中一串</button><button id="showAll">全部提示</button><button id="endpoints">只看末条</button></div></div>
+<div id="events" class="scroller"></div>
+<p class="note">点击一行可定位。涨跌幅从次开算到第 N 个交易日收盘，次开当天为第 1 日，未扣费用。股价下跌有利于卖出。若当次开盘无法成交，保留提示并标明原因。</p>
+<h3>末次配对 · 相邻两笔</h3>
+<div id="legs" class="scroller"></div>
+<p class="note">末次要等反向提示出现才能确认，最后一串可能继续变长。这里展示事后标注，不代表当时能以这个价格完成交易。两端各按 0.10% 计费。</p>
+</section>
+<section id="study"><div class="bar split"><div><small>01 / 相同股票与时间段</small><h2>每串里，至少有一次报准了吗？</h2></div><select id="period" aria-label="统计时段"></select></div>
+<div class="card"><div class="bar split"><div><strong>局部低点和高点</strong><p class="note">前后各 20 日的极值，两侧幅度均至少 10%。次开与极值相差不超过 3 个交易日，价格差不超过 3%。</p></div><select id="cohort" aria-label="参与比较的信号串">
+<option value="enhanced_repeat">新方案至少两条的同一批串</option><option value="enhanced_confirmed">重复且已有反向确认</option><option value="all">全部同向串</option><option value="enhanced_two">恰好两次</option><option value="enhanced_short">重复且首末相隔 ≤20 日</option></select></div>
+<div id="hitbars"></div><div id="runTable" class="scroller"></div><p id="bands" class="note"></p>
+<h3>如果直接找整段行情的最优开盘</h3>
+<p class="note">固定上一个和下一个原始反向节点作边界，在中间找最低可买或最高可卖开盘，仍要求时间和价格同时接近。只用两边齐全的区间。</p><div class="scroller" id="waveTable"></div>
+<h3>从全市场看，还漏了多少？</h3><div id="marketTable" class="scroller"></div>
+<p class="note">这里的分母是全市场独立标出的高低点，同一转折命中多次只计一次。提示命中率另以每一条提示为分母，无法次开成交仍然计入。只看已经提示过的股票会高估全市场覆盖。</p>
+</div></section>
+<section id="trades"><small>02 / 区分方向判断与成交</small><h2>买后怎样，卖后怎样？</h2>
+<div class="card"><h3>逐条信号的后续表现</h3><div class="bar"><select id="hold" aria-label="持有窗口"><option value="0">多 20 日 · 空 60 日</option><option value="5">5 个交易日</option><option value="10">10 个交易日</option><option value="20">20 个交易日</option><option value="60">60 个交易日</option></select></div>
+<div id="dirTable" class="scroller"></div><p class="note">每条提示独立计价，观察期可以重叠。股价列未扣费用，其余方向收益已扣两边费用。日期等权先对同日股票取均值，再对各日等权。期限收盘仅作估值。</p>
+<h3>买、卖①、卖②、买，第二次真的更好吗？</h3><div id="twoTable" class="scroller"></div><p class="note">前后都有反向信号、两次次开都可以比较的串。买入更低或卖出更高视为改善。只有事后才知道一串恰好有两次。</p>
+<h3>严格取每串末条 · 事后复盘</h3><div id="pairTable" class="scroller"></div>
+<p class="note">不同向串之间只配相邻端点，平多与开空共用同一卖点，平空与开多共用同一买点。不可成交、跨复权隔离的组合剔除且不跨串拼单。确认等待按已有下个反向提示的样本取中位数。</p>
+<h3>当时能执行的规则 · 逐股按日模拟</h3>
+<div id="execution" class="bar"><select id="valuation" aria-label="计价方式"><option value="priced">含期末可估值项</option><option value="closed">只看已平仓</option></select></div>
+<div id="liveTable" class="scroller"></div><p class="note">首次反向按下一开盘尝试。等第二条从该串第二次起才接纳信号。等待 1、3、5 日以没有新提示的收盘为确认，若遇反向先取消。多 20 空 60 到期按收盘尝试，遇反向先平。开仓受限跳过，退出受限顺延。末端未平仓按最后可用收盘估值，包含可能滞后的旧报价。各笔未合并成账户。</p></div></section>
+<section id="how"><small>03 / 定义与边界</small><h2>研究口径</h2><div class="card prose">
+<h3>三层提示怎样产生</h3>
+<p><b>原始信号</b>　有效、原价收盘至少 2 元，近 20 日收盘价乘成交股数的均值至少 3,000 万。市场中低于 EMA26 超过 10% 的股票占比至少 20%，且下偏 3 ATR 的股票占比至少 10%，才在普通量超跌组里取折价最深的约五分之一。卖侧取放量且高出 EMA26 至少 10% 的股票中偏离最高的约五分之一。异常量指创 60 日量新高或量比不低于 3。</p>
+<p><b>短期补报</b>　从该股原始提示启动 20 日观察，遇原始反向停止。买侧隔至少 2 日、收盘比前次低并刷新 20 日低点。卖侧收盘比前次高且当日涨幅至少 3%。每个窗口最多补两条。所有原始提醒仍然保留。</p>
+<p><b>有条件延长</b>　直到原始反向出现。距离上一条至少 2 日。买侧须市场再次满足双重超跌，创 60 日收盘新低，比此前这串提示的最低收盘再低至少 3%。卖侧创 60 日收盘新高，收盘高出 EMA26 至少 20%，比这串最高提示收盘再高至少 3%。方向、流动性要求继续生效。两层补报在同日合并。</p>
+<h3>怎样理解统计</h3>
+<p>使用本机沪深档案、前复权日线和已核对的分派修正。图表从 2011 年开始，1997—2010 年仅作旧段统计。买与卖分别计数。2011—2018 年用于筛选，2019 年起用于比较。补报和延长是在看过基线后继续探索的，不能当成从未观察过的样本。历史档案可能存在退市覆盖缺口、股票身份和涨跌停近似误差，未校验逐笔成交。</p>
+<p>随机补报保留原始提示，在同股同串、收盘同在均线一侧的合格日期里，不放回抽取等量可成交补报。先按各串精确计算至少一次命中的期望，再汇总。市场同日随机则在各日保持全市场可成交提示数量相同。观察窗需要左右资料完整，因此各表的样本数不同。</p>
+<p>模拟空头用开仓名义金额作分母，未考虑券源、保证金、借券成本或强平。交易规则模拟与实际成交可能有差异。本页仅展示历史研究，未配置资金分配，均值不可连乘为年化。</p>
+<div class="bar files"><a href="全部提示与反向节点.csv">每一条提示</a><a href="两端末次配对.csv">相邻多空配对</a><a href="timing.csv">同串随机对照</a><a href="sensitivity.csv">不同转折定义</a><a href="online.csv">逐日模拟</a></div>
+</div></section>
+<footer>POCKETAGENT　/　离线研究　·　完整图表目录需保留 book 文件夹。六个示例内嵌，可单独打开。</footer>
+</main><script>const D=/*PAYLOAD*/null;
+/*SCRIPT*/</script></body></html>

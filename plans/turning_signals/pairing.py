@@ -4,17 +4,22 @@ from landmarks import Frame
 
 BASELINE=("original","equal","focus","wide")
 NAMES={"original":"原始信号","equal":"早期同额","focus":"适中频率","wide":"高覆盖",
-       "plus":"保留原信号并补报","cap3":"每段限三条","extra":"仅新增提示"}
+       "plus":"原信号＋短期补报","cap3":"每段限三条","extra":"仅短期补报",
+       "watch":"延长观察","balanced":"有条件延长","watch_only":"仅延长观察的新增提示",
+       "balanced_only":"仅有条件延长的新增提示"}
 PERIODS=["early","test","full","middle","late","recent","old"]
 
 
-def load_sets(added=False,include_extra=False):
+def load_sets(added=False,include_extra=False,longer=False):
     with np.load(OUT/"events.npz") as src:
         sets={k:(src["buy_"+k],src["sell_"+k]) for k in BASELINE}
     if added:
         from repeat_windows import load_more
         sets.update(load_more())
         if not include_extra:del sets["extra"]
+    if longer:
+        from long_watch import load_watch
+        sets.update(load_watch(include_extra))
     return sets
 
 
@@ -99,7 +104,7 @@ def aggregate(d):
 
 
 def main():
-    q=Study();sets=load_sets(True);flat=[];rows=[];changes=[]
+    q=Study();sets=load_sets(True,longer=True);flat=[];rows=[];changes=[]
     for period in PERIODS:
         for name,(buy,sell) in sets.items():
             z,d=combined(q.restrict(buy,period),q.restrict(sell,period))

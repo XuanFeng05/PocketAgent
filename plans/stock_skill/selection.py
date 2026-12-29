@@ -42,7 +42,7 @@ def estimate(t,y,n,chosen,ref,h,fills):
       ref_positive=(ref*(y>1.e-12)).sum()/seats,loss10=(chosen*(y<=-.1)).sum()/seats,
       ref_loss10=(ref*(y<=-.1)).sum()/seats,fill=(chosen*fills).sum()/seats,
       by_date=np.nanmean(safe(z,quota)),**e)
-    return result,pd.DataFrame(dict(t=common,basic=b[common]/quota[common],model=a[common]/quota[common],
+    return result,pd.DataFrame(dict(t=common,basic=b[common]/quota[common],selected_net=a[common]/quota[common],
                               diff=z[common]/quota[common],slots=quota[common]))
 
 

@@ -1,0 +1,22 @@
+#exerciseForm{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#exerciseForm label{display:flex;gap:8px;align-items:center;color:var(--quiet);font-size:13px}
+#exerciseForm input{background:white;border:1px solid var(--line);border-radius:7px;width:auto;padding:8px 12px;line-height:1.35;height:36px}
+#exerciseForm #practiceCode{width:104px}
+#exerciseForm input:focus-visible{outline:2px solid #41a393}
+#exerciseAlert{padding:15px;background:#fff0d9;color:#8a4b0d;border-radius:8px;margin-bottom:10px}
+#practice p{line-height:1.85;margin:8px 0}
+#blindChart{height:370px;touch-action:pan-y;outline-offset:3px}
+#blindChart svg{font-size:11px}
+#candleRead{margin:16px 0 10px}
+#options,.board,.decision{margin-top:16px}
+#options{display:flex;gap:9px}
+#options button{flex:1;min-height:44px;border-color:#549789;font-size:14px;font-weight:600;color:var(--accent)}
+#options button:hover{color:white;background:var(--accent)}
+#verdict{border-top:1px solid var(--line);padding-top:14px}
+#verdict h3{font-size:18px}
+#verdict p{font-size:13px}
+.board{background:#f3f7f6;padding:14px;border-radius:8px}
+#marks{font-size:14px;line-height:1.8}
+#practice .layout{align-items:start}
+@media(max-width:1030px){nav{gap:2px}.top{gap:10px}nav button{padding:6px 8px}.source b{display:none}}
+@media(max-width:740px){nav{justify-content:space-between}nav button{font-size:12px;padding:5px 4px}#exerciseForm{gap:8px}#exerciseForm label{gap:4px}#exerciseForm #practiceCode{width:82px}#exerciseForm input{padding:6px}#exerciseForm button{font-size:12px}#blindChart{height:300px}}

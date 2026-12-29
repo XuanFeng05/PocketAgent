@@ -1,5 +1,5 @@
 """Independent stock signals. Evaluation stops at the last fully marked window."""
-from rolling import *
+from skill_model import *
 
 
 def marks(P,t,names,h,side):

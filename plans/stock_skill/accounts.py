@@ -1,5 +1,5 @@
 """Unlevered, side-by-side one-stock accounts. All decisions consume the previous close."""
-from evaluate import *
+from alert_review import *
 from pair_data import STRICT_BC,STRICT_SC
 from dataclasses import dataclass
 
@@ -47,7 +47,7 @@ class Accounts:
         self.start=np.array([r.action in ("hold","avoid") for r in rules])[:,None]
         self.early=np.array([r.action=="early" for r in rules])[:,None]
         self.cap=np.array([r.cap for r in rules])[:,None]
-        self.recovery=np.array([r.recovery for r in rules])[:,None]
+        self.recovery=np.array([r.recovery for r in rules],dtype="f4")[:,None]
         self.lockdays=np.array([r.lockdays for r in rules])[:,None]
         self.dynamic=self.recovery>=0.
         self.check_recovery=bool(self.dynamic.any())

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<title>PocketAgent · 个股交易复盘</title>
+<style>@@CSS@@</style></head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#15594f"/><path d="M7 24v-7m6 7V8m6 16V14m6 10V5" stroke="#e3fbdf" stroke-width="2.5"/></svg>
+ <div>PocketAgent<small>个股交易复盘</small></div></div>
+ <nav><button id="singleTab" class="on">个股复盘</button><button id="practiceTab">遮住后市</button><button id="allTab">全样本检验</button><button id="methodTab">规则与限制</button></nav>
+ <div class="source"><b>本地历史</b>　前复权　截至 @@END@@</div>
+</div></header>
+<main class="wrap">
+<section id="single">
+ <div class="tools">
+   <form id="searchForm" autocomplete="off"><label class="search"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7.2" cy="7.2" r="5.3"/><path d="m11.2 11.2 5 5"/></svg>
+   <input id="search" aria-label="股票代码或名称" placeholder="输入六位股号或股票名称" maxlength="22"></label><button class="accent" type="submit">查看</button><div hidden id="results"></div></form>
+   <div class="quick"><small>对照案例</small><button data-case="002230/2022-03-15">讯飞 · 避开下跌</button><button data-case="002290/2025-09-15">禾盛 · 卖飞</button></div>
+   <button id="last">查看样本末日</button>
+ </div>
+ <p id="notice" aria-live="polite" hidden></p>
+ <div id="ticker" hidden>
+  <section class="metrics" id="metrics"></section>
+  <div class="layout">
+   <article class="card chartCard">
+    <div class="cardTitle"><div><h2 id="chartTitle">区间复盘</h2><small id="chartRange"></small></div>
+     <div class="arrows"><button id="prev" aria-label="更早一笔">←</button><select aria-label="选择提示日期" id="choose"></select><button id="next" aria-label="更晚一笔">→</button></div>
+    </div>
+    <div class="controls">
+     <div class="key"><span class="swatch sell">卖出</span><span class="swatch buy">买回</span><span class="swatch ema">EMA26</span><span class="swatch cash">空仓</span></div>
+     <div class="segments" id="scope"><button value="full" class="on">看全程</button><button value="out">卖出附近</button><button value="in">买回附近</button></div>
+    </div>
+    <div id="strip" class="strip"></div>
+    <div id="plot" tabindex="0" role="img" aria-label="日 K 线与当日技术评分，左右方向键可逐日阅读"></div>
+    <small class="hint">红涨绿跌。虚线为评分第 10 和第 50 百分位。移动光标或用左右键逐日查看。</small>
+   </article>
+   <aside class="card" id="detail"></aside>
+  </div>
+  <div class="card performance"><div class="cardTitle"><h2>同一只股票，连续持有与主动暂避</h2><small id="term"></small></div>
+   <div class="perfBody"><div><div class="key"><span class="swatch guard">恢复后买回</span><span class="swatch hold">一直持有</span><small>初始资金为 1</small></div><div id="curve"></div></div>
+   <div id="comparison" class="scroller"></div></div>
+   <small class="hint" id="warning"></small>
+  </div>
+  <div class="card history" id="trades">
+   <div class="cardTitle"><div><h2>每次暂避的结果</h2><small id="counter"></small></div>
+    <div class="arrows"><select id="filter" aria-label="筛选交易"><option value="all">全部记录</option><option value="saved">扣费后多买回</option><option value="miss">扣费后少买回</option><option value="wait">期末未买回</option></select><button id="export">导出本股 CSV</button></div></div>
+   <div id="table" class="scroller"></div>
+   <small class="hint">点选一行查看当时的 K 线。卖后涨跌从卖出开盘到第 N 日收盘，包含卖出日，可能晚于实际买回日。首次暂缓买入不计入完成往返。</small>
+  </div>
+ </div>
+</section>
+<section id="practice" hidden>
+ <div class="tools">
+   <form id="exerciseForm" autocomplete="off"><label>股号 <input aria-label="练习股号" id="practiceCode" maxlength="16" inputmode="numeric"></label>
+    <label>观察日 <input type="date" id="practiceDate"></label>
+    <label>暂避 <select id="horizon"><option value="5">5 日</option><option value="10">10 日</option><option value="20" selected>20 日</option><option value="60">60 日</option></select></label>
+    <button type="submit">指定日期</button><button type="button" id="random" class="accent">随机一天</button></form>
+ </div>
+ <p id="exerciseAlert" aria-live="polite" hidden></p>
+ <div id="round" hidden>
+  <div class="layout"><article class="card">
+   <div class="cardTitle"><div><h2 id="exerciseName"></h2><small id="exercisePeriod"></small></div><span class="tag" id="exerciseMode">后市已遮住</span></div>
+   <div id="candleRead" class="strip"></div>
+   <div id="blindChart" role="img" aria-label="练习日以前的日 K 线" tabindex="0"></div>
+   <small class="hint">红涨绿跌，紫线为 EMA26。移动光标或用左右方向键逐日查看。前复权价格按本地档案显示。</small>
+  </article>
+  <aside class="card"><h2>如果你已经持有这只股票</h2>
+   <div id="prompt"></div>
+   <div id="options"><button id="stay">继续持有</button><button id="leave">卖出暂避</button></div>
+   <div id="verdict" aria-live="polite" hidden></div>
+   <div class="board"><h3>本页练习记录</h3><div id="marks"></div><small>同股、同日、同期限只记第一次。刷新页面后清空。</small></div>
+  </aside></div>
+ </div>
+ <section class="card"><h3>如何练习</h3><p>按指定股号随机抽取当时有评分且日历期限足够的交易日，或手动指定日期。先看观察日以前及当天的数据，选择后才显示后市和模型判断。选中结局更好的方案记为答对，比较的是暂避结束后可以持有的股数。</p>
+ <p>假设次开卖出，第 N 日收盘买回，每边成本 0.1%。次开卖出受限则不计分，买回受限则顺延到可买开盘。模型只看当晚分位是否在后 10%。这里单独考察一个时点，省略连续账户的冷却期和分位恢复条件。记录仅在本页内存中，不能用作策略胜率。</p></section>
+</section>
+<section class="study" id="all" hidden>@@FINDINGS@@</section>
+<section class="study" id="method" hidden>@@NOTES@@</section>
+<footer><span>沪深 A 股 · 本地历史研究</span><span>未连接账户　｜　截止日后没有数据　｜　历史回放不代表未来收益</span></footer>
+</main>
+<script>const db=@@INFO@@, direct=@@IN@@;</script>
+<script>@@JS@@</script>
+</body></html>

@@ -10,6 +10,8 @@ from timing_data import (np,pd,Study,inputs,ELIG,VALID,BUY,SELL,BUY_C,SELL_C,SHO
 from rank_check import pool
 from efi_stats import contrast
 from market_gates import definitions
+# Parent studies add compatibility paths of their own. Keep this study first.
+sys.path.insert(0,str(HERE))
 OUT=OLD.parent/"stock_skill_20261127"
 MODELS={"A":"普通量价","B":"相对强弱","C":"联合逐年更新","D":"联合固定系数"}
 PERIODS=["test","middle","late","recent"]

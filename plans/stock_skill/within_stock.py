@@ -1,5 +1,5 @@
 """Hold ticker identity constant and retain market dates for uncertainty estimates."""
-from evaluate import *
+from alert_review import *
 
 NAMES=list(MODELS)+["Self"]
 

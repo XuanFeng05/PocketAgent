@@ -1,5 +1,5 @@
 """Reorder the previous tradable-opportunity list, keeping the same dates and capacities."""
-from rolling import *
+from skill_model import *
 from factor_replay import features
 
 OLD_FILTER={1:"menu_buy_broad",-1:"jump1"}

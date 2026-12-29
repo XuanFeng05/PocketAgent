@@ -1,5 +1,5 @@
 """Decompose stable stock characteristics from changes, with labels released only after maturity."""
-from evaluate import *
+from alert_review import *
 from collections import deque
 
 

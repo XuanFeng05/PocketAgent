@@ -1,5 +1,5 @@
 """Compare a stock's score with its own previous observations. Never use later dates for decisions."""
-from evaluate import *
+from alert_review import *
 ABLATION="Self"
 
 

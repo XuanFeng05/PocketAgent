@@ -13,8 +13,14 @@ def run(trial):
     print(f"{period} {order} complete",flush=True)
 
 
-if __name__=="__main__":
-    trials = [(p,o) for p in ["early","main"] for o in ["original","reverse"]]
-    trials += [("main",str(i)) for i in range(1,11)]
-    with ThreadPoolExecutor(max_workers=3) as executor:
-        list(executor.map(run,trials))
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT):
+        trials = [(p,o) for p in ["early","main"] for o in ["original","reverse"]]
+        trials += [("main",str(i)) for i in range(1,11)]
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            list(executor.map(run,trials))

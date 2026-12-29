@@ -49,4 +49,11 @@ def main():
   print(period,'hit',selected.loc[selected.target.eq(True),'strategy'].tolist())
   print(selected[selected.strategy.isin(['cash','buy_hold_start_equal','csi300_price','momentum10','defensive5','anchor5_own','recover','joint','triple_full','ict_2R','ema_OR_open_OHLC','ema_bandAND_open_OHLC','ema_wideAND_open_OHLC'])][['strategy','total_return','cagr','mdd','closed','fills']].round(4).to_string(index=False))
  print(cov)
-if __name__=='__main__':main()
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from app_layer.research_storage import study_command
+
+    with study_command(J):
+        main()

@@ -49,4 +49,9 @@ def main():
             else:execute(step,args.resume)
 
 
-if __name__=="__main__":main()
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT):
+        main()

@@ -93,5 +93,11 @@ def main():
         pd.DataFrame(rows).to_csv(OUT/(label+".csv"),index=False)
 
 
-if __name__=="__main__":
-    main()
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT):
+        main()

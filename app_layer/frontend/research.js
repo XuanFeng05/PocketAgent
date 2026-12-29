@@ -90,6 +90,11 @@ function plot(series) {
   const rows=series[0].rows;for(const i of [0,rows.length-1]){const date=String(rows[i]?.date || rows[i]?.time || '').slice(0,10);svg+=`<text x="${x(i)}" y="${height-6}" text-anchor="${i===0?'start':'end'}" font-size="10" fill="#7b8981">${escapeHtml(date)}</text>`;}
   $('chart').innerHTML=svg+'</svg>';
 }
+function storageNote(record){
+  const count=Number(record.storage?.compressed||0);
+  const saved=Number(record.storage?.saved_bytes||0)/1048576;
+  return count>0?`已无损压缩 ${count} 个文件，节省 ${saved.toFixed(1)} MiB。`:'';
+}
 function renderComparison(record, result, label='单次回测') {
   if(!result?.strategy){$('resultContent').hidden=true;$('fifoPanel').hidden=true;$('tradesPanel').hidden=true;return;}
   $('emptyResult').hidden=true;$('resultContent').hidden=false;$('tradesPanel').hidden=false;
@@ -104,7 +109,7 @@ function renderComparison(record, result, label='单次回测') {
   plot(entries.map(([,r,color])=>({rows:r.equity_curve || [],color})));
   const assumptions=main.assumptions || result.assumptions || [];
   $('assumptions').innerHTML=(Array.isArray(assumptions)?assumptions:Object.entries(assumptions).map(([k,v])=>`${k}: ${v}`)).map(item=>`<li>${escapeHtml(typeof item==='string'?item:JSON.stringify(item))}</li>`).join('');
-  $('resultPath').textContent=`结果位置：${record.result_path}`;
+  $('resultPath').textContent=`结果保存在 ${record.result_path}　${storageNote(record)}`;
   $('fills').innerHTML=(main.fills || []).slice(-200).map(f=>`<tr><td>${escapeHtml(f.execution_time || f.time || f.timestamp || '')}</td><td>${escapeHtml(f.side || f.direction)}</td><td>${escapeHtml(f.shares ?? f.quantity ?? '')}</td><td>${amount(f.execution_price ?? f.price)}</td><td>${escapeHtml(f.status)}</td><td>${escapeHtml(f.reason || '')}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">该实验没有成交或拒单记录</td></tr>';
   renderFifo(main.fifo_report);
 }
@@ -155,14 +160,15 @@ function renderResult(record){
 async function showRun(jobId) {
   const record=await api(`/api/research/runs/${encodeURIComponent(jobId)}`);
   if(record.result)renderResult(record);
-  if(record.status==='completed')status('实验完成，所有尝试、配置与结果已保存。');
+  if(record.storage_pending)status('实验结果已保存，正在整理本次研究文件。');
+  else if(record.status==='completed')status('实验完成，所有尝试、配置与结果已保存。'+storageNote(record));
   else if(record.status==='failed')status(`实验失败：${record.error}`,true);
   else {const p=record.progress;status(`实验${stateLabel(record.status)}。${p?.message || ''}${p?.total?` ${p.completed || 0}/${p.total}`:''}`);}
   return record;
 }
 async function poll() {
   if(!activeJob)return;
-  try{const record=await showRun(activeJob);await refreshRuns();if(['completed','failed','cancelled','interrupted'].includes(record.status)){activeJob=null;$('runButton').disabled=false;$('cancelRun').hidden=true;return;}}
+  try{const record=await showRun(activeJob);await refreshRuns();if(record.storage_pending)$('cancelRun').hidden=true;else if(['completed','failed','cancelled','interrupted'].includes(record.status)){activeJob=null;$('runButton').disabled=false;$('cancelRun').hidden=true;return;}}
   catch(error){status(error.message,true);activeJob=null;$('runButton').disabled=false;$('cancelRun').hidden=true;return;}
   polling=setTimeout(poll,650);
 }

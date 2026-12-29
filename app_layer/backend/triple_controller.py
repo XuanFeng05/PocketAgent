@@ -15,6 +15,7 @@ from weakref import WeakValueDictionary
 
 import psutil
 from app_layer.backend.jobs import JobManager
+from app_layer.research_storage import completed_experiment
 from strategy_layer.triple_screen import resolve_triple_settings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -223,6 +224,12 @@ class TripleDashboardService:
                 except Exception as exc:
                     warning=f"结果已保存，但HTML报告未生成：{exc}"
             self._update(job_id,status=final,run_id=result["run_id"],result_path=str(result["path"]),report_warning=warning)
+            try:
+                storage=completed_experiment(result,root)
+                if storage is not None:
+                    self._update(job_id,storage=storage)
+            except Exception as exc:
+                self.jobs.add_log(job_id,f"Storage summary skipped: {type(exc).__name__}",level="warning")
             self.jobs.update_job(job_id,status=final,progress=1.0,message=final)
             return {"status":final,"path":str(result["path"])}
         except InterruptedError as exc:
@@ -291,6 +298,10 @@ class TripleDashboardService:
     def detail(self,job_id):
         with self._lock:
             record=self._reconcile(_read(self._path(job_id)))
+        if record["status"]=="completed" and "storage" not in record:
+            job=self.jobs.get_job(job_id)
+            if job and job["status"]=="running":
+                record["storage_pending"]=True
         root=self._result_root(record)
         if root and record["status"] in TERMINAL:
             file=root/"summary.json"

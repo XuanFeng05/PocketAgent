@@ -20,10 +20,14 @@ STAGES={
 
 
 def run(names):
-    for phase in names:
-        for step in STAGES[phase]:
-            print(phase,step,flush=True)
-            subprocess.run([sys.executable,"-B","-X","utf8",str(HERE/(step+".py"))],cwd=ROOT,check=True)
+    sys.path.insert(0, str(ROOT))
+    from app_layer.research_storage import study_command
+
+    with study_command(REPORT):
+        for phase in names:
+            for step in STAGES[phase]:
+                print(phase,step,flush=True)
+                subprocess.run([sys.executable,"-B","-X","utf8",str(HERE/(step+".py"))],cwd=ROOT,check=True)
 
 
 def main():

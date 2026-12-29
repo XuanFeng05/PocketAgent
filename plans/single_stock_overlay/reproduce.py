@@ -51,7 +51,7 @@ def verify():
     print("Verified summaries, 30 fresh annual starts, capital tests, full stock coverage, all four input hashes and local lookup.")
 
 
-def main():
+def _replay(storage):
     if "--verify" in sys.argv:
         verify()
         return
@@ -60,15 +60,24 @@ def main():
     for source,exe in [("engine","idle_rule"),("limits","inventory_rule"),("reopen","reopen_rule"),
                        ("stagger","stagger"),("budget","event_budget")]:
         subprocess.run(["cl","/nologo","/O2","/EHsc","/std:c++17",str(HERE/(source+".cpp")),
-                        "/Fo"+str(tmp/(exe+".obj")),"/Fe"+str(tmp/(exe+".exe"))],cwd=R,check=True)
+                        "/Fo"+str(storage.compiler_object(tmp/(exe+".obj"))),"/Fe"+str(tmp/(exe+".exe"))],cwd=R,check=True)
     for name,args in [
         ("study",[]),("dividends",[]),("study",["--div"]),("inventory",[]),("check_inventory",[]),
         ("reopen",[]),("stagger",[]),("recurring",[]),("gap",[]),("gap_stress",[]),("before_close",[]),
         ("budget",[]),("audit_budget",[]),("combined",[]),("event_evidence",[]),("annual_starts",[]),
         ("capital_stress",[]),("final_checks",[]),("stock_review",[])]:
         print(name,*args,flush=True)
-        subprocess.run([sys.executable,"-u",str(HERE/(name+".py")),*args],cwd=R,check=True)
+        subprocess.run([sys.executable,"-B","-u",str(HERE/(name+".py")),*args],cwd=R,check=True)
     verify()
 
 
-if __name__=="__main__":main()
+def main():
+    sys.path.insert(0, str(R))
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT) as storage:
+        _replay(storage)
+
+
+if __name__ == "__main__":
+    main()

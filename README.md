@@ -66,16 +66,20 @@ python -m app_layer.cli.run_dashboard --host 127.0.0.1 --port 8000
 
 美股下载与合并配置见 [US_MERGE](plans/triple_screen/US_MERGE.zh-CN.md)，市场口径见 [US_SCOPE](plans/triple_screen/US_SCOPE.zh-CN.md)。100股清单为 `config/universe/us_research100.txt`，日线独立存入 `runtime_layer/data_us`；数据和运行结果不进Git。
 
-CLI 固定规则配置：
+## 研究结束后的空间管理
+
+工作台与已接入的研究脚本会在成功后清理本次登记的临时文件，并在本地 NTFS 上无损压缩符合条件的大型研究数据。正式训练缓存、模型、行情、历史归档和断点继续保留。手动运行时推荐使用下列命令，详见[数据生命周期与恢复说明](docs/RESEARCH_STORAGE.zh-CN.md)。
+
+固定规则研究使用下列配置。
 
 ```text
-python -m research_layer.cli.triple_screen --config config/research/triple_screen_v1.json
+python -m app_layer.cli.research triple --config config/research/triple_screen_v1.json
 ```
 
-此命令要求本机已有 `runtime_layer/data`。带 `--demo` 的旧 CPU 回测入口可用于合成行情检查：
+此命令要求本机已有 `runtime_layer/data`。可用下列命令在合成行情上验证 CPU 回测。
 
 ```text
-python -m backtest_layer.cli.run --demo --strategy sma_trend
+python -m app_layer.cli.research backtest --demo --strategy sma_trend
 ```
 
 ## 测试与证据边界

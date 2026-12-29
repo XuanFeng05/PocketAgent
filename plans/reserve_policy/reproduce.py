@@ -59,7 +59,7 @@ def verify():
     print(f"Verified {len(paired)} rows, 26 announcements, 21 confirmations and audit summaries.")
 
 
-def rerun():
+def _replay(storage):
     from study_policy import PANEL, BASE, PRIOR, PREVIOUS, STAGED
     required = [PANEL / name for name in ("bars.bin", "market.txt", "names.txt", "calendar.txt")]
     required += [BASE / "price_shocks/sellcal_lifetime.txt", PRIOR / "failure_lifetime.txt",
@@ -73,18 +73,30 @@ def rerun():
     for target, source in (("stage_reclaim", HERE.parent / "staged_recovery/staged.cpp"),
                            ("reserve_policy", HERE / "policy.cpp")):
         subprocess.run(["cl", "/nologo", "/O2", "/EHsc", "/std:c++17", "/utf-8",
-                        f"/Fo{tmp / target}.obj", f"/Fe{tmp / target}.exe", str(source)],
+                        "/Fo" + str(storage.compiler_object(tmp / f"{target}.obj")), f"/Fe{tmp / target}.exe", str(source)],
                        cwd=tmp, check=True)
     for task in ("study_policy", "study_policy --match", "reaction", "funding", "funding --null",
                  "timing", "robustness", "extensions", "extensions --rolling", "extensions --null",
                  "bounds", "audit", "audit_variants", "finish"):
         script, *args = task.split()
-        subprocess.run([sys.executable, str(HERE / f"{script}.py"), *args], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, "-B", str(HERE / f"{script}.py"), *args], cwd=ROOT, check=True)
+
+
+def rerun(*, verify_after=False):
+    from study_policy import OUT
+    sys.path.insert(0, str(ROOT))
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT) as storage:
+        _replay(storage)
+        if verify_after:
+            verify()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rerun", action="store_true", help="rebuild executables and regenerate tables")
     if parser.parse_args().rerun:
-        rerun()
-    verify()
+        rerun(verify_after=True)
+    else:
+        verify()

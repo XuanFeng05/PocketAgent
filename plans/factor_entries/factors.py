@@ -144,5 +144,8 @@ def main():
     print("Original signals verified",flush=True)
 
 
-if __name__=="__main__":
-    main()
+if __name__ == "__main__":
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT):
+        main()

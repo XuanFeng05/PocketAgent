@@ -23,4 +23,9 @@ def main():
         print("seconds",round(time.monotonic()-now,2),flush=True)
 
 
-if __name__=="__main__":main()
+if __name__ == "__main__":
+    sys.path.insert(0, str(HERE.parents[1]))
+    from app_layer.research_storage import study_command
+
+    with study_command(HERE.parents[1] / "runtime_layer/reports/bearish_signals_20261127"):
+        main()

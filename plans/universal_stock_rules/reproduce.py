@@ -13,7 +13,7 @@ def cmd(args):
     subprocess.run(list(map(str,args)),cwd=R,check=True)
 
 def py(file):
-    print("Running",file,flush=True);cmd([sys.executable,"-u",HERE/(file+".py")])
+    print("Running",file,flush=True);cmd([sys.executable,"-B","-u",HERE/(file+".py")])
 
 def packet():
     summary=pd.read_csv(HERE/"primary_coverage.csv");q=summary[(summary.period=="main")&(summary["sample"]=="inception")].iloc[0]
@@ -38,15 +38,24 @@ def packet():
         table_hashes={f.name:sha(f) for f in sorted(HERE.glob("*.csv"))}))
     print("All headline evidence, individual results and independent ledger checks verified.",flush=True)
 
-def main():
+def _replay(storage):
     if "--packet" in sys.argv:packet();return
     TMP.mkdir(exist_ok=True)
     for file,exe in [("replay","universal_rules"),("calendar","holiday_rules"),("dual","universal_dual"),("wallet","universal_wallet"),("profits","universal_profit")]:
-        cmd(["cl","/nologo","/O2","/EHsc","/std:c++17",HERE/(file+".cpp"),"/Fo"+str(TMP/(exe+".obj")),"/Fe"+str(TMP/(exe+".exe"))])
+        cmd(["cl","/nologo","/O2","/EHsc","/std:c++17",HERE/(file+".cpp"),"/Fo"+str(storage.compiler_object(TMP/(exe+".obj"))),"/Fe"+str(TMP/(exe+".exe"))])
     for job in ["market","old_data","days","run","older_test","calendar_run","pairs","wallet","reserved","frequency","profit_test",
                 "independent","distribution","season_test","focal","audit","lot_test","downside","conditions","frontier",
                 "lifetime","audit_lifetime","self_history","paired_baselines","prefix_check","lookup"]:py(job)
     cmd(["powershell.exe","-NoProfile","-File",HERE/"chart.ps1","-Annual",HERE/"primary_years.csv","-Image",HERE/"annual_coverage.png"])
     packet()
 
-if __name__=="__main__":main()
+def main():
+    sys.path.insert(0, str(R))
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT) as storage:
+        _replay(storage)
+
+
+if __name__ == "__main__":
+    main()

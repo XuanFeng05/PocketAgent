@@ -19,6 +19,7 @@ from backtest_layer.execution import ExecutionConfig
 from research_layer.runner import run_experiment, preflight_experiment
 from strategy_layer.registry import strategy_catalog
 from app_layer.backend.jobs import JobManager
+from app_layer.research_storage import StudyStorage, completed_experiment, offline_complete
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = PROJECT_ROOT / "runtime_layer" / "research"
@@ -182,11 +183,17 @@ class ResearchService:
 
     def aggregate_offline(self, payload: dict) -> dict:
         from research_layer.offline import aggregate_results
-        return aggregate_results(payload["collection"], payload["plan"])
+        with StudyStorage(payload["collection"]) as storage:
+            result = aggregate_results(payload["collection"], payload["plan"])
+            if not offline_complete("aggregate", result):
+                storage.incomplete()
+        return result
 
     def resume(self, payload: dict) -> dict:
         from research_layer.resume import resume_experiment
-        return resume_experiment(payload["run"], payload.get("output"), retry_failed=bool(payload.get("retry_failed", False)))
+        result = resume_experiment(payload["run"], payload.get("output"), retry_failed=bool(payload.get("retry_failed", False)))
+        completed_experiment(result, payload.get("output") or Path(payload["run"]).parent)
+        return result
 
     def start(self, payload: dict) -> dict:
         config = self._normalize(payload)
@@ -222,7 +229,6 @@ class ResearchService:
                                     cancel_check=lambda: self.jobs.is_cancel_requested(record["job_id"]))
             record.update(status="completed", updated_at=_now(), run_id=result["run_id"], result_path=str(result["path"]))
             _write_json(path, record)
-            return {"job_id": record["job_id"], "run_id": result["run_id"], "path": result["path"]}
         except InterruptedError as exc:
             record.update(status="cancelled", updated_at=_now(), error=str(exc))
             _write_json(path, record)
@@ -231,6 +237,15 @@ class ResearchService:
             record.update(status="failed", updated_at=_now(), error=str(exc))
             _write_json(path, record)
             raise
+        # Publish completion before optional maintenance. A crash or I/O error
+        # during compression must not turn an already valid run into an orphan.
+        try:
+            storage = completed_experiment(result, self.output_root / "runs")
+            if storage is not None:
+                _write_json(path, {**record, "storage": storage})
+        except Exception as exc:
+            self.jobs.add_log(record["job_id"], f"Storage summary skipped: {type(exc).__name__}", level="warning")
+        return {"job_id": record["job_id"], "run_id": result["run_id"], "path": result["path"]}
 
     def cancel(self, job_id: str) -> dict:
         record = self.detail(job_id)
@@ -257,6 +272,10 @@ class ResearchService:
         if not path.exists():
             raise FileNotFoundError("研究记录不存在")
         record = self._reconcile(_read_json(path))
+        if record["status"] == "completed" and "storage" not in record:
+            job = self.jobs.get_job(job_id)
+            if job and job["status"] == "running":
+                record["storage_pending"] = True
         if record.get("status") in {"completed", "failed", "cancelled", "interrupted"} and record.get("result_path"):
             run_path = Path(record["result_path"]).resolve()
             if not run_path.is_relative_to(self.output_root / "runs"):

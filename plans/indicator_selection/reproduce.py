@@ -15,15 +15,18 @@ TMP=R/"runtime_layer/tmp"
 
 
 def py(script):
-    subprocess.run([sys.executable,str(script)],cwd=R,check=True)
+    subprocess.run([sys.executable,"-B",str(script)],cwd=R,check=True)
 
 
-def compile_program(source,name):
+def compile_program(source, name, storage=None):
     if not shutil.which("cl"):
         raise RuntimeError("MSVC x64 developer shell required for compilation.")
     TMP.mkdir(exist_ok=True)
+    obj = TMP / f"{name}.obj"
+    if storage is not None:
+        obj = storage.compiler_object(obj)
     subprocess.run(["cl","/nologo","/O2","/EHsc","/std:c++17",str(source),
-                    "/Fo"+str(TMP/f"{name}.obj"),"/Fe"+str(TMP/f"{name}.exe")],cwd=R,check=True)
+                    "/Fo"+str(obj),"/Fe"+str(TMP/f"{name}.exe")],cwd=R,check=True)
 
 
 def chart():
@@ -88,7 +91,7 @@ def packet():
     print("Verified evidence bundle",len(stamp),"aggregate CSV files",flush=True)
 
 
-def main():
+def _replay(storage):
     ap=argparse.ArgumentParser();ap.add_argument("--packet-only",action="store_true")
     ap.add_argument("--screenshot",help="Original 1212x2616 broker image for the optional local path extraction")
     args=ap.parse_args()
@@ -100,8 +103,9 @@ def main():
         raise FileNotFoundError("Supply --screenshot to create the local visible-curve coordinates.")
     prior=HERE.parent/"stock_indicator_replay"
     py(prior/"ma60_audit.py");py(prior/"validate.py");py(HERE/"data.py")
-    compile_program(prior/"replay.cpp","selection_stock")
-    compile_program(HERE/"signals.cpp","selection_signals");compile_program(HERE/"portfolio.cpp","selection_port")
+    compile_program(prior/"replay.cpp", "selection_stock", storage)
+    compile_program(HERE/"signals.cpp", "selection_signals", storage)
+    compile_program(HERE/"portfolio.cpp", "selection_port", storage)
     names,dates,_=loadpan("all")
     for name,until in [("full","2026-11-27"),("prefix","2021-12-31")]:
         subprocess.run([str(TMP/"selection_signals.exe"),str(J/"all"),str(OUT/name),until,str(len(names)),str(OUT/"calendar.txt")],check=True)
@@ -115,8 +119,17 @@ def main():
                    "exit_check","audit_inputs","audit_orders","ledger","prefix_test","broker_audit","peak_market","peak_rank"]:
         py(HERE/(script+".py"))
     for script in ("ledger","audit_orders"):
-        subprocess.run([sys.executable,str(HERE/(script+".py")),"--peak"],cwd=R,check=True)
+        subprocess.run([sys.executable,"-B",str(HERE/(script+".py")),"--peak"],cwd=R,check=True)
     chart();packet()
 
 
-if __name__=="__main__":main()
+def main():
+    sys.path.insert(0, str(R))
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT) as storage:
+        _replay(storage)
+
+
+if __name__ == "__main__":
+    main()

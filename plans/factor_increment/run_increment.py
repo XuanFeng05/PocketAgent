@@ -29,4 +29,9 @@ def run_all():
         subprocess.run(["node",str(HERE/"check_catalog.cjs")],env=env,cwd=HERE.parents[1],check=True)
 
 
-if __name__=="__main__":run_all()
+if __name__ == "__main__":
+    sys.path.insert(0, str(HERE.parents[1]))
+    from app_layer.research_storage import study_command
+
+    with study_command(HERE.parents[1] / "runtime_layer/reports/factor_increment_20261127"):
+        run_all()

@@ -75,8 +75,8 @@ FIFO 按先进先出匹配实际成交，买卖费用按匹配股数分摊。它
 在项目目录运行示例：
 
 ```powershell
-.\.venv\Scripts\python.exe -m research_layer.cli.run --config docs/examples/research-batch-demo.json --output runtime_layer/reports/research
-.\.venv\Scripts\python.exe -m research_layer.cli.run --config docs/examples/research-walkforward-demo.json --output runtime_layer/reports/research
+.\.venv\Scripts\python.exe -m app_layer.cli.research run --config docs/examples/research-batch-demo.json --output runtime_layer/reports/research
+.\.venv\Scripts\python.exe -m app_layer.cli.research run --config docs/examples/research-walkforward-demo.json --output runtime_layer/reports/research
 ```
 
 示例配置：[批量演示](examples/research-batch-demo.json)、[滚动验证演示](examples/research-walkforward-demo.json)。改为真实数据时设置 `source_type` 为 `market` 或 `csv`，指定 `source_path`、股票及日期区间。窗口和预算字段保持相同。

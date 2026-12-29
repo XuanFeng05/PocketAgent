@@ -17,5 +17,11 @@ def wire(label):
    vs[m['flags'][:,a:b].T==2]=-2.
    np.stack([m[k][:,a:b].T for k in ('open','high','low','close')]+[vs],axis=-1).astype('<f8',copy=False).tofile(f)
  print(label,len(ds),len(sy),flush=True)
-if __name__=='__main__':
- wire('frozen100');wire('all')
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from app_layer.research_storage import study_command
+
+    with study_command(J):
+        wire('frozen100');wire('all')

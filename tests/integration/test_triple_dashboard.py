@@ -160,3 +160,30 @@ def test_cancel_before_worker_starts(dashboard):
     record=wait_run(base,job)
     assert record["status"]=="cancelled"
     assert record["result_path"] is None
+
+
+def test_completed_dashboard_storage_is_outside_the_run(market, tmp_path, monkeypatch):
+    from app_layer import research_storage as policy
+    from app_layer.backend.jobs import JobManager
+    from app_layer.backend.triple_controller import TripleDashboardService
+
+    root = tmp_path / "runtime_layer"
+    monkeypatch.setattr(policy, "RUNTIME", root)
+    monkeypatch.setattr(policy, "MIN_BYTES", 1)
+    monkeypatch.delenv(policy.MODE_ENV, raising=False)
+    jobs = JobManager()
+    service = TripleDashboardService(jobs, output_root=root/"reports/triple_dashboard", data_root=market)
+    try:
+        job = service.start(payload())["job_id"]
+        deadline = time.monotonic()+15
+        while time.monotonic() < deadline and jobs.get_job(job)["status"] in {"queued", "running"}:
+            time.sleep(.02)
+        record = service.detail(job)
+        assert record["status"] == "completed"
+        assert record["storage"]["state"] == "completed"
+        output = Path(record["result_path"])
+        assert (root/"maintenance/research_storage.jsonl").exists()
+        assert not (output/"research_storage.jsonl").exists()
+        assert (output/"artifacts.json").exists() and record["report_links"]
+    finally:
+        jobs.shutdown()

@@ -19,6 +19,12 @@ def run(item):
     print(key,flush=True)
 
 
-if __name__=="__main__":
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-        list(pool.map(run,PERIODS.items()))
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from app_layer.research_storage import study_command
+
+    with study_command(OUT):
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            list(pool.map(run,PERIODS.items()))

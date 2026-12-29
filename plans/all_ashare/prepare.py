@@ -82,4 +82,8 @@ def run():
  pd.DataFrame(aud,columns=['symbol','matched_returns','median_abs_error','p99_error','max_error','days_over_10bp','max_relative_shape_error']).to_csv(J/'qfq_audit.csv',index=False)
  pd.DataFrame(events,columns=['symbol','ex_date','source_next_bar','previous_close','forward_factor_step']).to_parquet(J/'actions_applied.parquet',index=False)
  a=pd.read_csv(J/'qfq_audit.csv'); print('symbols',len(cat),'sessions',len(dates),'matched stocks',len(a),'returns',a.matched_returns.sum(),'days error >10bps',a.days_over_10bp.sum(),'p99 per-stock median',a.p99_error.median(),'worst',a.nlargest(3,'max_error').to_dict('records'))
-if __name__=='__main__':run()
+if __name__ == "__main__":
+    from app_layer.research_storage import study_command
+
+    with study_command(J):
+        run()

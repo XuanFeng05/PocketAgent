@@ -98,4 +98,11 @@ def main():
     er[p]=float(np.abs(cur.nav.to_numpy()-ref.nav.to_numpy()).max())
    write(J/'baseline_monthly_reproduction.json',er);print('reproduce',er,flush=True)
   print(label,window,len(df),len(c),flush=True)
-if __name__=='__main__':main()
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from app_layer.research_storage import study_command
+
+    with study_command(J):
+        main()

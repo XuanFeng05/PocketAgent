@@ -51,13 +51,13 @@ symbol,date,open,high,low,close,volume,is_st
 演示回测：
 
 ```powershell
-.\.venv\Scripts\python.exe -m backtest_layer.cli.run --demo --strategy sma_trend
+.\.venv\Scripts\python.exe -m app_layer.cli.research backtest --demo --strategy sma_trend
 ```
 
 读取现有本地行情：
 
 ```powershell
-.\.venv\Scripts\python.exe -m backtest_layer.cli.run --db runtime_layer/data --symbol 000001.SZ --start 2025-01-02 --end 2025-02-28 --strategy sma_trend --output runtime_layer/reports/research
+.\.venv\Scripts\python.exe -m app_layer.cli.research backtest --db runtime_layer/data --symbol 000001.SZ --start 2025-01-02 --end 2025-02-28 --strategy sma_trend --output runtime_layer/reports/research
 ```
 
 使用 `--csv <路径>` 可读取 CSV。`--parameters` 接受 JSON，例如 `'{"fast_window":5,"slow_window":20}'`；`--execution` 接受显式执行参数，`--no-baselines` 仅用于不需要对照的调试。Windows shell 的 JSON 引号处理与终端版本有关，Dashboard 可直接填写参数。

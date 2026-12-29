@@ -31,4 +31,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.path.insert(0, str(ROOT))
+    from app_layer.research_storage import study_command
+
+    with study_command(ROOT / "runtime_layer/reports/breadth_exits_20261127"):
+        main()

@@ -75,4 +75,10 @@ test('US child report links remain visible and reject unsafe paths',()=>{
  assert.match(text,/\/api\/triple-us\/runs\/job\/reports\/0/);
  assert.doesNotMatch(text,/escape|external|bad\.example/);
 });
+test('storage summary is optional and formats measured savings',()=>{
+ const old=ui.summaryMarkup({summary:{}});
+ const text=ui.summaryMarkup({summary:{},storage:{compressed:3,saved_bytes:2621440}});
+ assert.doesNotMatch(old,/无损压缩/);
+ assert.match(text,/已无损压缩 3 个文件，节省 2\.5 MiB/);
+});
 console.log(`${passed} UI behavior tests passed`);

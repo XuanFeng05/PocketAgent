@@ -45,11 +45,11 @@ DSR 的 trial count 默认是该记录中成功候选数量，只有在明确给
 
 ## 离线机器任务
 
-使用 `python -m research_layer.cli.offline prepare` 固化任务计划。包内含输入 CSV、任务配置、源代码快照、依赖说明、数据／实现身份和 shard。worker 使用已安装的 PocketAgent 计算代码，包内 source 只供审阅，不会自动执行。
+使用 `python -m app_layer.cli.research offline prepare` 固化任务计划。包内含输入 CSV、任务配置、源代码快照、依赖说明、数据／实现身份和 shard。worker 使用已安装的 PocketAgent 计算代码，包内 source 只供审阅，不会自动执行。
 
 worker 可按 shard 或 task ID 运行；完成标记有 SHA-256，重复运行会复用完整任务，失败任务需要显式 `--retry-failed`。结果包导入时校验计划、配置、数据和实现身份；同语义重复结果去重，冲突拒绝，缺任务汇总状态为 incomplete。
 
-`python -m research_layer.cli.resume --run <run_dir>` 会创建新恢复 run。只有有 `artifacts.json` 且 SHA-256 全部通过的候选／fold 才复用；旧 run 不覆盖，旧 run 缺索引时明确重新计算，不把重算说成恢复。单次账户任务按完整账户边界恢复，不切半段账户拼接收益。
+`python -m app_layer.cli.research resume --run <run_dir>` 会创建新恢复 run。只有有 `artifacts.json` 且 SHA-256 全部通过的候选／fold 才复用；旧 run 不覆盖，旧 run 缺索引时明确重新计算，不把重算说成恢复。单次账户任务按完整账户边界恢复，不切半段账户拼接收益。
 
 ## 训练路径边界
 

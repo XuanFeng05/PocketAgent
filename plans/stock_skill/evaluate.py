@@ -96,7 +96,7 @@ def evaluate(q,path="signals"):
     cal=calendar(q);p=panel()
     stats=[];dates=[];panels=[]
     for (m,side),d in data.groupby(["model","side"]):
-        name=list(MODELS)[m] if m<4 else "Self"
+        name=(list(MODELS)+["Self","Delta","EMA"])[m]
         meta=dict(model=name,side=side)
         for period in PERIODS:
             lo,hi=q.span(period)

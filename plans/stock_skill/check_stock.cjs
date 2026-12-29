@@ -54,6 +54,11 @@ async function main(){
    await p.locator("#search").fill("600519");await p.locator("#search").press("Enter");await ready("600519");
    await testWidth();
    await p.locator("#search").fill("平安银行");await p.locator("#results button").first().click();await ready("000001");
+   await p.locator("#search").fill("000418");await p.locator("#search").press("Enter");await ready("000418");
+   await p.click("#last");await testWidth();assert.match(await txt("detail"),/历史终点/);
+   const excluded=database.catalog.find(v=>v[2]===-1)[0];
+   await p.fill("#search",excluded);await p.locator("#search").press("Enter");
+   assert.match(await txt("notice"),/隔离/);assert(!await p.locator("#ticker").isVisible());
    await p.locator("#search").fill("999999");await p.locator("#search").press("Enter");assert.match(await txt("notice"),/没有匹配/);
    await p.locator("#search").fill("科大讯飞");await p.locator("#search").press("Enter");await ready("002230");
    await p.click("#practiceTab");await p.waitForSelector("#blindChart svg");
@@ -83,7 +88,7 @@ async function main(){
    await p.click("#methodTab");await testWidth();
    await p.click("#practiceTab");await p.waitForSelector("#blindChart svg");await testWidth();
    await p.goto(target+"#002290/2025-09-15");await p.reload();await ready("002290");await testWidth();
-   console.log("OK local only, 4 stocks, interval navigation, keyboard, filter, CSV, blind/reveal, duplicate scoring, research tabs, 390px");
+   console.log("OK offline, 6 stock paths, stale prices, isolation, keyboard, filter, CSV, blind/reveal, duplicate scoring, tabs, 390px");
   }catch(ex){await snap("failure");console.error(errors,await txt("notice"));throw ex}
  }finally{await browser.close()}
 }

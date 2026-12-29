@@ -75,6 +75,17 @@ def facts():
         rows.append([label,pc(v["median"]),pc(v.draw),pc(v.invest),pc(v.beat)])
     page+=section("改变门槛、开始方式和费用",table(["对照规则","年化中位数","回撤中位数","平均持股时间","跑赢持有"],rows)+
                  "<p>这些是看过历史结果后增加的比较。相同阈值在不同股票上的效果有明显差异。</p>")
+    g=read("price_long").query("group=='initial'").set_index("rule")
+    v=read("price_windows").set_index("atr")
+    rows=[]
+    for n in (1,2):
+        item=g.loc["atr"+str(n)];trade=v.loc[n]
+        rows.append([str(n)+" ATR14",f"{int(trade.early):,}",f"{int(trade.saved):,}",f"{int(trade.cost):,}",
+                  pc(item.annual),pc(item.dd)])
+    page+=section("卖出后股价上涨，要不要追着买回",
+       "<p>用卖出前已知的 ATR14，收盘超过卖价加给定距离则次开尝试买回。先在原有空仓窗口里核算买贵和买便宜的次数，再完整回放全部进出。</p>"+
+       table(["提前恢复门槛","提前次数","买得更便宜","买得更贵","连续年化中位数","最大回撤中位数"],rows)+
+       "<p>提前买回减少了错过大涨的次数，却也更容易在价格回落前重新持股。两种门槛都没有提高单股年化中位数。</p>")
     v=read("recovery_groups").query("period=='later'").set_index("group")
     rows=[]
     for key,title in [("board_main","主板"),("board_gem","创业板"),("board_star","科创板"),
@@ -84,6 +95,7 @@ def facts():
         rows.append([title,int(r.n),pc(r.actual),pc(r.hold),pc(r.peer),pp(r.edge),f"{int(r.up)} / {int(r.years)}"])
     page+=section("本股信号在哪些组更有用",table(["年初分组","股票年度数","本股信号","持有","相似股信号","比相似股 / 百分点","领先年段"],rows)+
        "<p>按当时板块或年初个股 ATR 比例、成交额分组。同一股票可在不同年份属于不同组。</p>")
+    page+=section("查看明细",'<p><a href="个股连续回测.csv">所有股票的连续回测表</a>　<a href="focus_windows.csv">两只示例股票的逐笔记录</a>　<a href="结论.md">研究结论</a></p>')
     return page
 
 

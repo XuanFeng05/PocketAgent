@@ -13,6 +13,9 @@ from within_stock import orthogonal,other_days
 from time_control import attribution,roll_gain
 from delta import Deviations
 from calendar_control import donors
+from price_guard import advance,TRIALS
+from risk_check import test_paths as replay_stress
+from types import SimpleNamespace
 
 Q=VALID|BUY|SELL|BUY_C|SELL_C
 
@@ -172,6 +175,28 @@ class Funds(unittest.TestCase):
         np.testing.assert_allclose(part.sum(0),((b.astype(float)-1)*x).sum(0),atol=1.e-13)
         v=roll_gain(x,x,b,b,np.zeros(3))
         np.testing.assert_allclose(v[0],np.expm1(2*(x*b).sum(0)),atol=1.e-13)
+
+    def test_price_guard_waits_for_following_open(self):
+        p=np.zeros((8,1),dtype=[("close","f8"),("flag","u2")])
+        p["flag"]=Q;p["close"][:,0]=[9,10,11,12,13,12,13,15]
+        p["flag"][4,0]=Q^BUY
+        self.assertEqual(advance(p,0,1,7,11.),5)
+        self.assertEqual(advance(p,0,1,4,11.),4)
+        self.assertEqual(advance(p,0,1,2,9.),2)
+
+    def test_rebound_replay_uses_original_atr(self):
+        # The risk signal is at index 1. Sale at 10 and known ATR=1 imply a
+        # close above 11 can cause a fresh purchase, but not on the same day.
+        p=np.zeros((8,1),dtype=[("open","f8"),("close","f8"),("flag","u2"),("atr","f8")])
+        p["flag"]=Q;p["open"][:,0]=[10,10,10,10,12,15,16,17]
+        p["close"][:,0]=[10,10,10,11.5,11.9,15.5,16.5,17]
+        p["atr"][:]=.9;p["atr"][2,0]=.1
+        h=np.zeros((8,1,6),dtype="f4")
+        h[:,0,2]=[.6,.1,.15,.2,.2,.6,.4,.5]
+        a=replay_stress(SimpleNamespace(span=lambda period:(0,8)),p,h,h,np.array([0]),np.array([1]),7,TRIALS).set_index("rule")
+        self.assertEqual(a.loc["middle","sells"],1)
+        self.assertAlmostEqual(a.loc["atr1","value"]/a.loc["middle","value"],16/12)
+        self.assertAlmostEqual(a.loc["atr2","value"],a.loc["middle","value"])
 
 
 if __name__=="__main__":unittest.main()

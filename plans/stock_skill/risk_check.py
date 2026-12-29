@@ -12,6 +12,7 @@ class Trial:
     fee:float=.001
     delay:int=0
     max_wait:int=0
+    atr:float=0.
     first:str="held"
     strict:bool=False
 
@@ -35,6 +36,9 @@ def test_paths(q,p,h,d,s,first,end,trials=CASES,trace=False):
     units=draw.copy();time_in=np.zeros((k,n),"i4");count=time_in.copy();sells=time_in.copy()
     cooldown=time_in.copy();order_to=np.full((k,n),-1,int);out_since=order_to.copy()
     off=np.zeros((k,n),bool);armed=off.copy();curve=[];last=None
+    multiple=prop("atr");with_price=bool(multiple.any())
+    if with_price:
+        trigger=np.full((k,n),np.inf);vol=np.full((k,n),np.nan)
     for t in range(int(first.min()),end+1):
         live=t>=first;initial=t==first
         flag=p["flag"][t,s];op=p["open"][t,s];cl=p["close"][t,s]
@@ -51,8 +55,13 @@ def test_paths(q,p,h,d,s,first,end,trials=CASES,trace=False):
         cooldown=np.where(alarm,t+spacing,cooldown)
         new_alarm=alarm&(held|initial)
         order_to=np.where(new_alarm,t+18,order_to)
+        if with_price:
+            known_atr=p["atr"][t,s]*p["close"][t-1,s]
+            vol=np.where(new_alarm,known_atr,vol)
         want_exit=held&(order_to>=t)
         must_sell=want_exit&((flag&np.where(strict,STRICT_SELL,SELL))!=0)
+        if with_price:
+            trigger=np.where(must_sell&(multiple>0),op+vol*multiple,trigger)
         # The end-of-day mark of a live position includes the cost of selling it.
         i,a=np.where(must_sell)
         value[i,a]=units[i,a]*op[a]*(1-fee[i,0])
@@ -63,6 +72,8 @@ def test_paths(q,p,h,d,s,first,end,trials=CASES,trace=False):
         armed|=alarm
         first_order=initial&~alarm&(start=="held")
         react=off&~held&((score>level)|((limit>0)&(t-out_since>=limit)))
+        if with_price:
+            react|=off&~held&((p["flag"][t-1,s]&VALID)!=0)&(p["close"][t-1,s]>trigger)
         react&=(start!="cycle")|armed
         should_enter=(first_order|react)&live
         # Strict 5% stress applies to new signals. The common first open is
@@ -72,6 +83,7 @@ def test_paths(q,p,h,d,s,first,end,trials=CASES,trace=False):
         units[i,a]=value[i,a]/(op[a]*(1+fee[i,0]))
         count+=fill
         off[fill]=False;order_to[fill]=-1
+        if with_price:trigger[fill]=np.inf
         invested=units>0
         value=np.where(invested,units*cl*(1-fee),value)
         time_in+=invested

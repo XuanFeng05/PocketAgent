@@ -30,6 +30,11 @@ function priceChart(){
   if(w<100)return;
   const e=current(),bars=page.bars;
   let i=lastDay-113,j=lastDay;
+  if(!e&&!Number.isFinite(bars[j].c)){
+    j=bars.findLastIndex(b=>Number.isFinite(b.c));
+    i=j-113;
+    $("chartTitle").textContent="最后有效报价";
+  }
   if(e){
     let pad=innerWidth<740?18:27;
     if(page.mode==="full"){i=e.sig-pad;j=(e.back??lastDay)+pad}

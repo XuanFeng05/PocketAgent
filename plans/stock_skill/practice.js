@@ -18,7 +18,7 @@ async function startQuestion(random){
  const seq=++quiz.id;
  $("round").hidden=true;
  try{
-  const x=$("practiceCode").value.trim(),s=indexByCode.get(x)||indexByCode.get(x.slice(0,6))||suggestions(x)[0];
+  const x=$("practiceCode").value.trim(),s=indexByCode.get(x)??indexByCode.get(x.slice(0,6))??suggestions(x)[0];
   if(s===undefined||db.catalog[s][2]!==1)throw Error("请填写有连续账户的沪深股票代码。");
   if(!itemStore.has(s))await chunk(Math.floor(s/db.width));
   const it=itemStore.get(s),b=await bars(it.candles);

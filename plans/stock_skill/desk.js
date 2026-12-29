@@ -145,7 +145,7 @@ function describe(e){
   const ok=e.back!==null;
   const title=e.initial?"首次暂缓":!ok?"尚未买回":e.shares>0?"避开下跌":"错过上涨或费用损耗";
   const reason=`${dt(e.sig)} 收盘分位为 ${fmt(e.score*100)}，进入后 10%。`;
-  const trigger=ok?`${dt(e.back-1)} 升至第 ${fmt(e.renew*100)} 百分位，下一开盘买回。`:"到期末仍未完成买回，期间涨跌按期末估值。";
+  const trigger=ok?`${dt(e.back-1)} 处于第 ${fmt(e.renew*100)} 百分位，下一开盘买回。`:"到期末仍未完成买回，期间涨跌按期末估值。";
   return `<div><div class="between"><h2>${e.days} 个交易日${ok?"空仓":"仍在等待"}</h2><span class="tag ${e.shares<=0?"bad":""}">${title}</span></div>
    <div class="tradepair" style="margin-top:12px"><div><small>${e.initial?"暂缓日开盘":"实际卖出"}</small><b>${fmt(e.sale,3)}</b><small>${dt(e.out)}</small></div>
     <div><small>${ok?"实际买回":"末日估值"}</small><b>${fmt(e.repurchase,3)}</b><small>${dt(e.back??lastDay)}</small></div></div></div>

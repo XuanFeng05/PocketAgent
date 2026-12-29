@@ -110,7 +110,9 @@ def outcomes(m,book):
         out[f"mae{h}"]=np.where(known,np.nanmin(y[:,:h],axis=1),np.nan)
     for h,u,l in ((60,.20,-.10),(20,.10,-.10)):
         # The first threshold reached on quoted closes. A suspended day cannot trigger.
-        hit_up=y[:,:h]>=u;hit_down=y[:,:h]<=l
+        # Decimal price ratios such as 12/10 and 9/10 are not exactly
+        # representable. A close on the barrier counts as a touch.
+        hit_up=y[:,:h]>=u-1.e-10;hit_down=y[:,:h]<=l+1.e-10
         first_up=np.where(hit_up.any(1),hit_up.argmax(1),h)
         first_down=np.where(hit_down.any(1),hit_down.argmax(1),h)
         done=(t+h<=book.hi)&(ok[:,:h].sum(axis=1)>=int(.8*h))

@@ -80,8 +80,8 @@ def focus(m):
            k+"_sell":sold_price,k+"_closing":later,k+"_back":np.where(v.back==m.n,"",m.days[np.minimum(v.back,m.n-1)]),
            k+"_new_change":v.change.to_numpy(),k+"_additional_shares":np.expm1(v.delta),k+"_selected":v.chosen}))
         for seg,keep in {"all":~d.initial,"hot":(features.r5>.05+1.e-10)&~d.initial,
-                       "break60":features.new60&~d.initial,"hot_break":features.new60&(features.r5>.10)&features.highday&~d.initial,
-                       "others":(features.r5<=.05)&~d.initial,"soft":(features.bias<0)&~d.initial}.items():
+                       "break60":features.new60&~d.initial,"hot_break":features.new60&(features.r5>.10+1.e-10)&features.highday&~d.initial,
+                       "others":(features.r5<=.05+1.e-10)&~d.initial,"soft":(features.bias<0)&~d.initial}.items():
             ok=keep&d.closed;selected=ok&v.chosen
             a=np.maximum(-np.log(d.exit_price[ok]/d.in_price[ok]*.999/1.001),0.)
             z=np.maximum(-v.share_log[ok],0.)

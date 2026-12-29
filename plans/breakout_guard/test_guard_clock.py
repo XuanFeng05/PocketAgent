@@ -204,3 +204,84 @@ def test_all_policy_fills_are_prefix_invariant(rules, strict, delay):
         partial = policy_fills(synthetic_prefix(rules, end), delay, strict)
         for name, trades in full.items():
             assert partial[name] == [row for row in trades if row[0] < end], (name, end)
+
+@pytest.mark.parametrize("first,second,up,down",[(12.,9.,1,0),(9.,12.,0,1),(10.,10.,0,0)])
+def test_decimal_touch_and_warmup(rules,first,second,up,down):
+    from guard_features import outcomes
+    market=SyntheticMarket(rules,[.6]*70)
+    market.c[3,0]=first
+    market.c[4,0]=second
+    tape=pd.DataFrame(dict(s=[0],sold=[2]))
+    book=SimpleNamespace(tape=tape,hi=70)
+    v=outcomes(market,book).iloc[0]
+    assert (v.run20,v.fail20)==(up,down)
+    assert (v.run60,v.fail60)==(up,down)
+    book.hi=61
+    assert np.isnan(outcomes(market,book).iloc[0].run60)
+
+
+def test_one_decision_cluster_not_counted_as_certain(rules):
+    num=np.zeros(420)
+    den=np.zeros(420)
+    num[10]=1.;den[10]=10.
+    result=rules.api.inference(num,den)
+    assert result["effect"]==pytest.approx(.1)
+    assert np.isnan(result["p"]) and np.isnan(result["lo"])
+
+
+def test_date_pairing_gives_half_credit_for_ties(rules):
+    from separation import ranked
+    y=np.array([True,False,True,False,True,False])
+    score=np.array([3.,1.,.5,.5,0.,.1])
+    t=np.array([1,1,3,3,5,5])
+    z=ranked(y,score,t)
+    assert z["matched"]==pytest.approx(.5)
+    assert z["days"]==3
+
+@pytest.mark.parametrize("gap,expected", [(9.09, 68), (9.02, 66), (9.42, 68)])
+def test_discount_uses_a_prior_limit_then_rechecks(rules, gap, expected):
+    from discount import first_orders
+    from discount_live import run_live
+    scores = [.6] * 60 + [.1] + [.3] * 29 + [.6] * 8
+    scores[80] = .09
+    m = SyntheticMarket(rules, scores)
+    m.c[60,0] = m.o[61,0] = 12.
+    m.c[61:68,0] = [9.,8.8,8.6,8.7,9.,8.8,9.25]
+    m.o[66,0] = gap
+    m.o[68,0] = 9.22
+    m.high = lambda u, s: np.maximum(m.c[u,s],m.o[u,s])
+    b = m.book()
+    assert list(b.tape.sold)==[61] and list(b.tape.back)==[91]
+    plans = {k: fill for k,fill,_ in first_orders(m,b,[True])}
+    assert list(plans["turn10"])==[expected]
+    assert list(plans["uncapped10"])==[66]
+    assert list(next(first_orders(m,b,[False]))[1])==[91]
+    for mode, count in [("base",1),("shadow",1),("active",2)]:
+        paths,extra = run_live(m,b,mode)
+        assert paths.sells.iat[0]==count
+        assert extra["fill"].tolist()==([] if mode=="base" else [expected])
+    # No look-ahead to the normal recovery day or a future intraday low.
+    m.flag[66,0] &= ~rules.api.BUY
+    m.c[66,0] = 8.70
+    assert list(next(first_orders(m,b,[True]))[1])==[68]
+    m.flag[68,0] &= ~rules.api.BUY
+    m.c[68:,0] = 11.
+    assert list(next(first_orders(m,b,[True]))[1])==[91]
+
+
+def test_five_minute_filter_checks_calendar_adjustment_and_volume(rules):
+    from minute_prices import on_day, SLOTS
+    day = np.datetime64("2026-01-05")
+    daily = np.array([10.,11.,9.,10.5,48000.])
+    expected = daily[:4]*.9
+    prices = np.tile([10.,11.,9.,10.5,1000.],(48,1))
+    dates = np.tile(day,48)
+    data = (dates,SLOTS.copy(),prices.copy())
+    assert on_day(data,day,daily,expected)[0]=="complete"
+    assert on_day(None,day,daily,expected)[0]=="missing"
+    assert on_day(data,day+np.timedelta64(1,"D"),daily,expected)[0]=="outside"
+    assert on_day(data,day,daily,expected+[0.,0.,0.,.1])[0]=="scale_mismatch"
+    assert on_day(data,day,daily+[0,0,0,0,400],expected)[0]=="volume_mismatch"
+    assert on_day(data,day,daily+[0,1,0,0,0],expected)[0]=="ohlc_mismatch"
+    data[1][3] = SLOTS[4]
+    assert on_day(data,day,daily,expected)[0]=="partial"

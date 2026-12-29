@@ -44,6 +44,47 @@ def analyze(m,b):
     return data,feat
 
 
+def balanced_barriers(m):
+    """Use symmetric price thresholds to separate continuation from extra downside."""
+    levels=[];gaps=[]
+    for name in ["dev","early","late","full"]:
+        d=pd.read_parquet(OUT/(name+"_base.parquet"))
+        f=pd.read_parquet(OUT/(name+"_features.parquet"))
+        y=pd.read_parquet(OUT/(name+"_outcomes.parquet"))
+        choose=f.new60&~d.initial&y.run20.notna()
+        z=f[choose];v=y[choose];t=z.t.to_numpy()
+        fast=(z.highday&(z.r5>.10+1.e-10)).to_numpy()
+        for group,mask in [("fast",fast),("other",~fast)]:
+            a=v[mask]
+            levels.append(dict(period=name,group=group,n=len(a),days=len(np.unique(t[mask])),
+                up=a.run20.mean(),down=a.fail20.mean(),neither=(1-a.run20-a.fail20).mean(),
+                up_count=int(a.run20.sum()),down_count=int(a.fail20.sum()),mean_change=a.f20.mean()))
+        # Pair the same number on each side within every cell. Then give dates equal weight.
+        board=z.board.to_numpy()
+        vol=np.searchsorted([.03,.045,.06],z.atrp.to_numpy())
+        for style,key in [("date",t),("board",t*3+board),("risk",(t*3+board)*4+vol)]:
+            sid,idx=np.unique(key,return_inverse=True)
+            day=sid//{"date":1,"board":3,"risk":12}[style]
+            for metric in ("run20","fail20","f20"):
+                val=v[metric].to_numpy();available=np.isfinite(val)
+                def collect(mask):
+                    x=mask&available
+                    n=np.bincount(idx[x],minlength=len(sid))
+                    return n,np.bincount(idx[x],weights=val[x],minlength=len(sid))/np.maximum(n,1)
+                a,price=collect(fast);b,base=collect(~fast)
+                sizes=np.minimum(a,b)
+                n=np.bincount(day,weights=sizes,minlength=m.n)
+                def means(x):
+                    tot=np.bincount(day,weights=x*sizes,minlength=m.n)
+                    return np.divide(tot,n,out=np.full(m.n,np.nan),where=n>0)
+                l=means(price);r=means(base)
+                test=hac(l-r,40)
+                gaps.append(dict(period=name,matching=style,metric=metric,n=int(sizes.sum()),
+                      fast=np.nanmean(l),other=np.nanmean(r),**test))
+    save(pd.DataFrame(levels),"balanced_barriers")
+    save(pd.DataFrame(gaps),"balanced_pairs")
+
+
 def detail(m):
     rec=[];windows=[]
     for key in ("dev","late","early","full"):
@@ -79,5 +120,5 @@ if __name__=="__main__":
         for p in ["early","dev","late"]:
             x,y=analyze(m,reference(m,p));rows+=x;years+=y
         t=pd.DataFrame(rows)
-        save(t,"discrimination");save(pd.DataFrame(years),"discrimination_years");detail(m)
+        save(t,"discrimination");save(pd.DataFrame(years),"discrimination_years");detail(m);balanced_barriers(m)
         print(t[t.predictor=="up_minus_down"][["period","group","n","up_rate","auc","matched","lo","hi"]].round(4).to_string(index=False))

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<title>突破还是过热 · PocketAgent</title><style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap toolbar">
+ <div class="brand"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#123c49"/><path d="M7 24 V15 M13 21 V8 M20 27 V14 M27 18 V5" stroke="#a5eddc" stroke-width="2.7"/></svg><strong>PocketAgent<small>个股交易研究</small></strong></div>
+ <nav><button data-tab="cases" class="on">同日突破</button><button data-tab="replay">逐笔复盘</button><button data-tab="results">全样本检验</button><button data-tab="rules">口径与限制</button></nav>
+ <div class="cutoff">沪深 · 前复权　截至 2026-11-27</div>
+</div></header>
+<main class="wrap">
+ <section id="cases">
+  <div id="caseCapture">
+   <div class="heading">
+    <div class="eyebrow">2025-09-15 收盘告警　／　2025-09-16 开盘卖出</div>
+    <h1>同一天缩量涨停、突破前高，后来怎么走？</h1>
+    <p>当晚同时符合四项条件的三只实卖样本。收盘高于此前 60 日最高价，成交量低于此前 20 日均量，触及收盘涨停代理，评分进入后 10%。</p>
+   </div>
+   <div class="spread controls">
+    <div id="intervals" class="switches"><button value="0">只看信号前</button><button value="5">第 5 日</button><button value="20">第 20 日</button><button value="60" class="on">第 60 日</button><button value="-1">直到买回</button></div>
+    <div class="legend"><span class="up">阳线</span><span class="down">阴线</span><span class="base">原卖价</span><span class="cross">突破前高</span></div>
+   </div>
+   <div id="examples" class="cards"></div>
+   <div class="note" id="caseNote"></div>
+   <div class="footline">从参考卖出开盘计算，卖出当日记为第 1 日。每张图独立缩放，百分比相对各自卖价。日期按上海时区。</div>
+  </div>
+  <article class="card">
+   <div class="spread"><h2>相同起点的相对走势</h2><div id="lineLegend" class="legend"></div></div>
+   <div id="lineView" role="img" aria-label="从卖出日起三只股票相对卖价的百分比走势"></div>
+   <p id="lineText" class="small"></p>
+  </article>
+ </section>
+ <section id="replay" hidden>
+   <div class="bar">
+    <form id="find"><input id="query" placeholder="六位股号或证券名" autocomplete="off" aria-label="查询股号或证券名称" maxlength="20"><button type="submit" class="solid">查看</button>
+    <div id="suggest" hidden></div></form>
+    <div id="shortcuts"><button data-show="600570/2025-06-13">改善 · 恒生电子</button><button data-show="002290/2022-08-01">失误 · 禾盛新材</button><button data-show="002230/2022-03-15">讯飞 · 普跌</button><button data-show="002290/2025-09-15">禾盛 · 翻倍</button><button data-show="300466/2024-02-05">赛摩 · 反弹</button></div>
+   </div>
+   <div id="warning" hidden role="status"></div>
+   <div id="selected" hidden>
+    <div id="profile"></div>
+    <section id="tradeCapture">
+     <div class="spread config">
+      <div><h2 id="replayTitle"></h2><div id="dateText" class="small"></div></div>
+      <div class="pickers"><select id="policy" aria-label="切换对照规则"></select><select id="episode" aria-label="选择告警日"></select></div>
+     </div>
+     <div id="position"></div>
+     <div class="detailGrid">
+      <article class="card chart">
+       <div class="spread"><div class="legend"><span class="base">原卖出</span><span class="proposed">候选卖出</span><span class="entry">买回</span><span class="cross">前高</span></div>
+        <div class="switches" id="zoom"><button value="interval" class="on">全程</button><button value="first">卖点附近</button><button value="last">买回附近</button></div></div>
+       <div id="detailOHLC"></div><div id="candles" tabindex="0" role="img" aria-label="原版与候选卖点在日 K 线上的位置"></div>
+       <div class="small">下栏为成交量相对之前 20 日均量的倍数，超过 6 倍按 6 倍截顶。悬停或用方向键查看每日行情。</div>
+      </article>
+      <article class="card info" id="actions"></article>
+     </div>
+    </section>
+    <article class="card"><div class="spread"><h2>连续账户的比较</h2><small>费用每边 0.1%　现金不计息</small></div><div class="scroll" id="accounts"></div></article>
+    <article class="card"><div class="spread"><h2>全部告警与后续涨跌</h2><select id="filter" aria-label="筛选记录"><option value="all">全部</option><option value="break">60 日突破</option><option value="changed">候选有调整</option><option value="miss">空仓涨幅至少 20%</option></select></div>
+      <div id="history" class="scroll"></div>
+      <div class="small">点击记录查看该笔 K 线。固定期涨跌从原卖出开盘算起，可能晚于实际买回日。历史不足或缺少报价时留空。</div>
+    </article>
+   </div>
+ </section>
+ <section class="reading" id="results" hidden>@@RESULTS@@</section>
+ <section class="reading" id="rules" hidden>@@METHODS@@</section>
+ <footer class="spread"><span>历史模拟，未改变原策略。个股收益和概率不能外推到未来。</span><span>仅限本机　·　<a href="../stock_skill_20261127/index.html">原个股复盘与盲测</a></span></footer>
+</main>
+<script>const DB=@@DATA@@, DEMO=@@DEMO@@;</script>
+<script>@@JS@@</script></body></html>

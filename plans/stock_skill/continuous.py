@@ -14,7 +14,7 @@ def participation(q,p,h):
     return s,first,clean
 
 
-def continuous(q,rules=MAIN,fee=.001,name="continuous",collect=True):
+def continuous(q,rules=MAIN,fee=.001,name="continuous",collect=True,decision=position_signal):
     p=panel();h=load("history");d=load("delta");c=calendar(q)
     lo,hi=q.span("test")
     s,first,ok=participation(q,p,h)
@@ -31,14 +31,14 @@ def continuous(q,rules=MAIN,fee=.001,name="continuous",collect=True):
     for t in range(lo+1,hi):
         live=t>=first
         j=t-1-lo;r=ranking(j,s,h,d)
-        b,w=position_signal(r,rules,below[t-1],gate[t-1])
+        b,w=decision(r,rules,below[t-1],gate[t-1])
         b&=live;w&=live
         op=p["open"][t,s];cl=p["close"][t,s]
         if collect:
             alert=w[ridx]&(t>=book.sell_after[ridx])
             before=book.shares[ridx]>0
         # For stocks not yet listed, no position exists and all marks are neutral.
-        value=book.step(t,op,np.where(live,cl,1.),p["flag"][t,s],b,w,t==first)
+        value=book.step(t,op,np.where(live,cl,1.),p["flag"][t,s],b,w,t==first,r["C"])
         if collect:
             row=book.shares[ridx]>0
             # Store every actionable risk alert and its trade dates separately.

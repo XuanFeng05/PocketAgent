@@ -11,6 +11,8 @@ class Rule:
     forecast:str="C"
     gate:str="all"
     cap:int=20
+    recovery:float=-1.
+    lockdays:int=1
 
 
 RULES=[Rule("hold","hold"),Rule("b80","buy","market","b80"),Rule("panic","buy","market","panic")]
@@ -45,6 +47,10 @@ class Accounts:
         self.start=np.array([r.action in ("hold","avoid") for r in rules])[:,None]
         self.early=np.array([r.action=="early" for r in rules])[:,None]
         self.cap=np.array([r.cap for r in rules])[:,None]
+        self.recovery=np.array([r.recovery for r in rules])[:,None]
+        self.lockdays=np.array([r.lockdays for r in rules])[:,None]
+        self.dynamic=self.recovery>=0.
+        self.check_recovery=bool(self.dynamic.any())
         self.buy_after=np.zeros(shape,"i4");self.sell_after=self.buy_after.copy()
         self.cash=np.ones(shape);self.shares=np.zeros(shape)
         self.peak=np.ones(shape);self.dd=np.zeros(shape)
@@ -73,7 +79,7 @@ class Accounts:
             self.sells[i,s]+=1
             self.sell_pending[i,s]=False
 
-    def step(self,t,op,cl,flags,buy,risk,first=None):
+    def step(self,t,op,cl,flags,buy,risk,first=None,quality=None):
         # t is the exchange day of execution. Every signal is from t-1.
         self.ids+=1
         if first is None:first=self.ids==1
@@ -95,11 +101,18 @@ class Accounts:
         self.sell(sell_open,op)
         # At most one order per symbol per opening. A blocked ordinary entry is lost.
         restore=self.avoid&(self.skip_to>=0)&(t>self.skip_to)
+        if self.check_recovery:
+            if quality is None:raise ValueError("Prior close score is required")
+            waiting=(self.skip_to>=0)&(t>self.skip_to-self.cap+self.lockdays)
+            restore=np.where(self.dynamic,self.avoid&waiting&(quality>self.recovery),restore)
         initial=self.start&first&~off
         want_buy=~held&(initial|restore|arm)
         fill=want_buy&can_buy
         self.miss+=want_buy&~can_buy
         self.buy(fill,op)
+        # A recovery entry completes the old warning. Do not sell the restored
+        # shares on the next day just because the old 20-day date is still ahead.
+        if self.check_recovery:self.skip_to[fill&restore&self.dynamic]=-1
         new=fill&~self.start
         self.due[new]=np.broadcast_to(t+self.cap-1,self.shape)[new]
         self.day_held=self.shares>0
@@ -110,7 +123,7 @@ class Accounts:
         self.rejected+=due&~sell_close
         self.sell(sell_close,cl)
         self.sell_pending|=due&~sell_close
-        buyback=self.avoid&(t==self.skip_to)&(self.shares==0)
+        buyback=self.avoid&~self.dynamic&(t==self.skip_to)&(self.shares==0)
         allow=(flags&BC)>0
         self.miss+=buyback&~allow
         self.buy(buyback&allow,cl)
@@ -142,19 +155,23 @@ def cohort(q,p,h,yr,strict=False,delay=0):
     return at,first,end,ids[paired],dict(eligible=len(names),locked=int((~valid).sum()),uncertain=int((~paired).sum()))
 
 
-def run(q,rules=RULES,fee=.001,strict=False,delay=0,name="accounts",collect=True):
+def run(q,rules=RULES,fee=.001,strict=False,delay=0,name="accounts",collect=True,archive=None,
+        signal_factory=None):
     lo,hi=q.span("test")
-    p=panel();h=load("history");d=load("delta");c=calendar(q)
+    p=panel();c=calendar(q)
+    h,d=(load("history"),load("delta")) if archive is None else archive
     below=c.below.to_numpy();gate=c.gate.to_numpy(bool)
     curves=[];details=[];pool=[];labels=[r.label for r in rules]
-    for yr in range(2019,2027):
+    for yr in range(q.years[lo],q.years[hi-1]+1):
         start,first,end,s,notes=cohort(q,p,h,yr,strict,delay)
         sample=dict(year=yr,n=len(s),first=q.days[first],end=q.days[end],duration=end-first+1,**notes)
         book=Accounts(len(s),rules,fee,strict)
+        decision=signal_factory() if signal_factory else position_signal
         for t in range(first,end+1):
             st=t-1-delay
-            a,b=position_signal(ranking(st-lo,s,h,d),rules,below[st],gate[st])
-            value=book.step(t,p["open"][t,s],p["close"][t,s],p["flag"][t,s],a,b)
+            context=ranking(st-lo,s,h,d)
+            a,b=decision(context,rules,below[st],gate[st])
+            value=book.step(t,p["open"][t,s],p["close"][t,s],p["flag"][t,s],a,b,quality=context["C"])
             if collect:curves.append(pd.DataFrame(dict(year=yr,t=t,rule=labels,
                   nav=value.mean(1),held=(book.shares>0).mean(1))))
         np.testing.assert_allclose(value[0],p["close"][end,s]/p["open"][first,s]*(1-fee)/(1+fee),rtol=1.e-11)

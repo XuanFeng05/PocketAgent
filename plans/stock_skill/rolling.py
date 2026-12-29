@@ -40,12 +40,12 @@ def labels(P,t,s,h=20):
     return ok,np.clip(change,-.30,.30)
 
 
-def fit(q,P,start,offs,stocks,ready,ranked):
+def fit(q,P,start,offs,stocks,ready,ranked,years=range(2019,2027),window_file="windows"):
     d=2*len(TAGS);x2=np.zeros((d,d));xy=np.zeros(d);terms=np.arange(d)
     family=np.arange(d)%len(TAGS)
     blocks=[terms[family<len(A)],terms[family>=len(A)],terms]
     history=[];weights=[];count=0;n=0;cursor=start
-    for year in range(2019,2027):
+    for year in years:
         switch=int(np.flatnonzero(q.years==year)[0])
         for t in range(cursor,switch-20):
             idx=offs[t-start:t-start+2]
@@ -62,12 +62,12 @@ def fit(q,P,start,offs,stocks,ready,ranked):
         Bmat=np.zeros((d,4))
         for i,b in enumerate(blocks):
             Bmat[b,i]=np.linalg.solve(x2[np.ix_(b,b)]/count+np.eye(len(b))*PENALTY,xy[b]/count)
-        Bmat[:,3]=Bmat[:,2] if year==2019 else weights[0][:,2]
+        Bmat[:,3]=Bmat[:,2] if not weights else weights[0][:,2]
         weights.append(Bmat)
         history.append(dict(year=year,first=q.days[start],last_signal=q.days[cursor-1],
           last_label=q.days[cursor-1+20],first_test=q.days[switch],stocks_days=n,dates=count))
         print("trained",year,count,n,flush=True)
-    save(pd.DataFrame(history),"windows")
+    save(pd.DataFrame(history),window_file)
     return np.stack(weights)
 
 

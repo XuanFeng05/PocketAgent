@@ -114,6 +114,12 @@ def inference(x,w,lag=120,boots=5000):
     assert abs(s["diff"]-d)<1.e-10
     r=dict(effect=d,n=int(w.sum()),n_days=int((w>0).sum()),lo=s["lo"],hi=s["hi"],p=s["p"])
     j=int(x.argmax());a=w.sum()-w[j];r["drop_best"]=(x.sum()-x[j])/a if a>0 else np.nan
+    used=np.flatnonzero(w>0)
+    r["blocks"]=len(np.unique(used//lag))
+    r["effective_days"]=float(w.sum()**2/(w@w))
+    if len(used)<2 or used[-1]-used[0]<lag or not np.isfinite(s["se"]) or s["se"]<=1.e-14:
+        r.update(lo=np.nan,hi=np.nan,p=np.nan)
+        return r
     if boots:
         size=min(lag,n);k=math.ceil(n/size)
         rng=np.random.default_rng(261127)
